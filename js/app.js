@@ -19,7 +19,8 @@ import * as G from './gps.js';
 import { whyEx, daySummary } from './why.js';
 import { MOB, MOB_IDS, MCATS, REGIONS, MOMENTS, LVL, SPORT_REG, buildRoutine, phasesOfRoutine, cleanRoutineMob, regionsOfMuscles } from './mobility.js';
 import { VERT, VY, VR, SAG0, spineOf, spineEmpty, dragSpine, spineSummary, complements, spineTips } from './spine.js';
-import { loadLang, startI18n, LANG, LANGS, setLang } from './i18n.js';
+import { loadLang, startI18n, LANG, LANGS, setLang, tr } from './i18n.js';
+const SPEECH_LANG = LANG === 'en' ? 'en-US' : LANG === 'es' ? 'es-ES' : 'pt-BR';
 await loadLang(); startI18n();
 const buildPlan = p => plan_(p, S.prog);
 // trocas feitas pela pessoa (exercício estagnado) na rotina recomendada: {de: para}
@@ -1770,9 +1771,10 @@ function clap() {
 function say(text) {
   if (!S.timer.voice || !('speechSynthesis' in window)) return;
   try {
-    if (!VOICE) VOICE = speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^pt/i.test(v.lang)) || null;
+    if (!VOICE) VOICE = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === SPEECH_LANG) || speechSynthesis.getVoices().find(v => v.lang.startsWith(LANG)) || null;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = 1.25; if (VOICE) u.voice = VOICE;
+    text = tr(text) ?? text;
+    const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH_LANG; u.rate = 1.25; if (VOICE) u.voice = VOICE;
     speechSynthesis.speak(u);
   } catch (e) { }
 }
@@ -2802,7 +2804,7 @@ function micToggle(ta, btn) {
   const finish = () => { rec = null; recOn = false; btn.classList.remove('on'); btn.innerHTML = MIC; btn.setAttribute('aria-label', 'Falar'); ta.placeholder = ph; ta.value = voiceFix(ta.value.trim()); ta.dispatchEvent(new Event('input')); };
   const start = () => {
     const r = new SR(); rec = r;
-    r.lang = 'pt-BR'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    r.lang = SPEECH_LANG; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
     let fin = '';
     r.onresult = ev => {
       let f = '', mid = '';
