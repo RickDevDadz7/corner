@@ -33,7 +33,11 @@ export function startTour(go, steps = TOUR, key = 'tour') {
   document.body.appendChild(root); document.body.classList.add('touring');
   st = { i: 0, steps, go, root, el: null, key };
   root.addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (!b) { e.stopPropagation(); return; } const a = b.dataset.tr; if (a === 'skip') return endTour(); move(a === 'next' ? 1 : -1); });
-  st.onScroll = () => place(); window.addEventListener('resize', st.onScroll); window.addEventListener('scroll', st.onScroll, { passive: true });
+  // modo apresentação: a tela fica parada; só o Próximo/Voltar mexe
+  st.onScroll = () => place(); window.addEventListener('resize', st.onScroll);
+  st.block = e => { if (!e.target.closest?.('.tr-card')) e.preventDefault(); };
+  window.addEventListener('touchmove', st.block, { passive: false }); window.addEventListener('wheel', st.block, { passive: false });
+  document.documentElement.classList.add('tourlock');
   show();
 }
 function move(d) { let i = st.i + d; if (i >= st.steps.length) return endTour(); st.i = Math.max(0, i); show(d); }
@@ -50,10 +54,9 @@ function show(dir = 1) {
     // título só quando não há parte destacada (senão repete o nome que já está na tela)
     const tt = c.querySelector('.tr-t'); tt.textContent = el ? '' : s.t; tt.hidden = !!el; c.querySelector('.tr-d').textContent = s.d;
     if (el && !inBar(el)) {
-      // rola pra parte ficar logo abaixo do topo, com espaço pra explicação embaixo dela
-      c.style.cssText = 'visibility:hidden;top:0'; const ch = c.offsetHeight, r = el.getBoundingClientRect();
-      const fits = r.height + ch + 30 <= barBottom() - TOP;
-      window.scrollTo(0, Math.max(0, r.top + window.scrollY - (fits ? TOP + 14 : 70)));
+      // põe a parte logo abaixo do topo (a explicação vai embaixo dela ou no rodapé)
+      const r = el.getBoundingClientRect();
+      window.scrollTo({ top: Math.max(0, r.top + window.scrollY - topY() - 10), behavior: 'instant' });
     }
     c.querySelector('[data-tr=back]').hidden = st.i === 0;
     c.querySelector('[data-tr=next]').textContent = st.i === st.steps.length - 1 ? 'Concluir' : 'Próximo';
@@ -61,6 +64,7 @@ function show(dir = 1) {
   }));
 }
 const TOP = 64;
+const topY = () => { const t = document.querySelector('#topbar'); return t ? Math.max(0, t.getBoundingClientRect().bottom) : TOP; };
 const barBottom = () => { const n = document.querySelector('#nav'); return n ? n.getBoundingClientRect().top - 8 : innerHeight - 8; };
 const inBar = el => !!el.closest('#nav,#topbar');
 function place() {
@@ -68,18 +72,21 @@ function place() {
   const h = st.root.querySelector('.tr-hole'), c = st.root.querySelector('.tr-card');
   st.root.classList.toggle('dim', !st.el);
   if (!st.el) { h.style.cssText = 'display:none'; c.style.cssText = ''; c.className = 'tr-card mid'; return; }
-  const r = st.el.getBoundingClientRect(), p = 6, top = Math.max(4, r.top - p), bot = Math.min(innerHeight - 4, r.bottom + p);
-  h.style.cssText = `display:block;left:${Math.max(4, r.left - p)}px;top:${top}px;width:${Math.min(innerWidth - 8, r.width + 2 * p)}px;height:${Math.max(20, bot - top)}px`;
-  // explicação colada na parte, do lado que tiver espaço: embaixo, senão em cima; sem espaço (parte enorme), no rodapé
   c.className = 'tr-card'; c.style.cssText = 'visibility:hidden;top:0';
-  const ch = c.offsetHeight, below = bot + 10, above = top - 10 - ch, lim = barBottom();
-  const y = below + ch <= lim ? below : above >= TOP ? above : lim - ch;
+  const ch = c.offsetHeight, lim = barBottom(), r = st.el.getBoundingClientRect(), p = 6, bar = inBar(st.el);
+  // parte grande demais: o destaque vai só até onde cabe, e a explicação fica fixa no rodapé
+  const top = bar ? Math.max(4, r.top - p) : Math.max(topY() + 2, r.top - p);
+  let bot = bar ? Math.min(innerHeight - 4, r.bottom + p) : Math.min(r.bottom + p, lim - ch - 12);
+  bot = Math.max(bot, top + 24);
+  h.style.cssText = `display:block;left:${Math.max(4, r.left - p)}px;top:${top}px;width:${Math.min(innerWidth - 8, r.width + 2 * p)}px;height:${bot - top}px`;
+  const y = bar ? (r.top - 10 - ch >= topY() ? r.top - 10 - ch : lim - ch) : Math.min(bot + 10, lim - ch);
   c.style.cssText = `top:${Math.round(y)}px`;
 }
 export function endTour() { try { localStorage.setItem('ronin:tour', 'done'); } catch (e) { } const k = st?.key; stopTour(); try { store.done(k); } catch (e) { } }
 export function stopTour() {
   if (!st) return;
-  window.removeEventListener('resize', st.onScroll); window.removeEventListener('scroll', st.onScroll);
+  window.removeEventListener('resize', st.onScroll); window.removeEventListener('touchmove', st.block); window.removeEventListener('wheel', st.block);
+  document.documentElement.classList.remove('tourlock');
   st.root.remove(); document.body.classList.remove('touring'); st = null;
 }
 export const tourSeen = () => { try { if (store.seen()) return true; return localStorage.getItem('ronin:tour') === 'done'; } catch (e) { return true; } };

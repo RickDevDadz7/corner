@@ -1094,3 +1094,4 @@ body.loginv{min-height:0}
 .why[open]>summary::after{content:' ‹'}
 .why p{margin:4px 0 0}
 .daysum p{margin:4px 0 0}
+html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
