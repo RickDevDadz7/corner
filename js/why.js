@@ -6,7 +6,7 @@ import { EXERCISES, MUSCLES } from './data.js';
 
 const SLOT = {
   power_l: 'Potência de perna: ensina o corpo a gerar força rápido. Fica no começo do treino, com você descansado.',
-  power_r: 'Potência rotacional: o quadril e o tronco giram rápido, o mesmo motor de um soco, arremesso ou chute.',
+  power_r: 'Potência rotacional: o quadril e o tronco giram rápido, o mesmo motor de um arremesso, de uma raquetada ou de uma mudança de direção.',
   power_p: 'Potência de empurrar: força aplicada rápido com o tronco e os braços.',
   squat: 'Agachamento: base de força de perna (quadríceps e glúteos). Muito músculo trabalhando numa série só.',
   lunge: 'Unilateral de perna: uma perna por vez. Corrige diferença entre os lados e treina equilíbrio.',
@@ -38,7 +38,7 @@ const SLOT = {
   neck: 'Pescoço: aguenta impacto e protege a cervical.',
   er: 'Rotadores do ombro: o "manguito" que mantém o ombro no lugar. Prevenção barata.',
   lowback: 'Lombar: resistência dos músculos que seguram a coluna.',
-  grip: 'Pegada: mão e antebraço fortes. Ajuda em toda puxada e na luta agarrada.',
+  grip: 'Pegada: mão e antebraço fortes. Ajuda em toda puxada e em carregar peso.',
   adductor: 'Adutores (parte de dentro da coxa): protege a virilha, comum de lesionar em mudança de direção.',
   pogo: 'Saltitos: tendão mais elástico e reativo, pé mais leve.'
 };
@@ -59,7 +59,7 @@ const SPORT_NOTE = {
   core_rot: { combat: 'Na luta: controle do giro em socos e chutes.' },
   rear: { combat: 'Na luta: equilibra o ombro de quem soca muito pra frente.' },
   er: { combat: 'Na luta: protege o ombro de quem soca e agarra.' },
-  grip: { combat: 'No jiu-jitsu e no clinch: pegada que não solta.' },
+  grip: { combat: 'Na luta agarrada e no clinch: pegada que não solta.' },
   calf: { corrida: 'Na corrida: menos risco de canelite e lesão no Aquiles.' },
   lunge: { corrida: 'Na corrida: cada passada é uma perna só.' },
   adductor: { combat: 'Na luta e no futebol: protege a virilha.' }

@@ -273,7 +273,7 @@ function planosView(feat) {
   <div class="segs plany"><button class="${!y ? 'on' : ''}" data-act="planY" data-v="0">Mensal</button><button class="${y ? 'on' : ''}" data-act="planY" data-v="1">Anual <small>até −${save('premium')}%</small></button></div>
   <div class="plans">
     <div class="card plan top"><span class="ptag">Recomendado</span><h3>Premium</h3><p class="pprice">${per('premium')}</p>
-      <ul class="pl"><li><b>Tudo do Pro</b></li><li><b>Tairen IA</b>: tira dúvida de treino, luta e dieta com quem conhece o seu plano</li></ul>
+      <ul class="pl"><li><b>Tudo do Pro</b></li><li><b>Tairen IA</b>: tira dúvida de treino, esporte e dieta com quem conhece o seu plano</li></ul>
       <button class="btn primary block" data-act="subscribe" data-p="premium">Assinar Premium</button></div>
     <div class="card plan"><h3>Pro</h3><p class="pprice">${per('pro')}</p>
       <ul class="pl">${Object.values(FEAT).map(x => `<li>${esc(x)}</li>`).join('')}<li class="no">Tairen IA: 3 perguntas por mês</li></ul>
@@ -488,13 +488,17 @@ function waterWarn(wl, w, goal) {
   else if (!lim && w > Math.max(goal * 1.5, goal + 1500)) out.push(`<b>Já passou bastante do necessário.</b> ${fmt(w / 1000, 1)} L é ${fmt(w / goal, 1)}× o seu ideal. Beber além disso não traz benefício: daqui pra frente, só se tiver sede (ou se suou muito no calor ou num treino longo).`);
   return out.map(m => `<p class="care h2o small">${m}</p>`).join('');
 }
+// Ciência personalizada: carta de esporte só pra quem pratica aquele esporte (quem não luta não vê nada de luta)
+const EV_SPORT_CAT = { 'Boxe': ['boxe'], 'Muay thai': ['muaythai'], 'Karatê': ['karate'], 'Jiu-jitsu': ['jiu'], 'MMA': ['mma'], 'Corrida': ['corrida'] };
+const COMBAT_IDS = ['boxe', 'muaythai', 'karate', 'jiu', 'mma'];
+const EV_SPORT_ID = { 'carb-combate': COMBAT_IDS, met: COMBAT_IDS, 'core-luta': COMBAT_IDS, 'core-soco': COMBAT_IDS, 'core-corrida': ['corrida'] };
+function evMine(e, sp = mySports()) { const need = EV_SPORT_ID[e.id] || EV_SPORT_CAT[e.cat]; return !need || need.some(x => sp.includes(x)); }
+const myEvidence = () => { const sp = mySports(); return EVIDENCE.filter(e => evMine(e, sp)); };
 // ciência do dia: alterna assuntos (só os esportes que a pessoa pratica)
 function scienceOfDay() {
-  const sportCats = { boxe: 'Boxe', muaythai: 'Muay thai', jiu: 'Jiu-jitsu', mma: 'MMA', corrida: 'Corrida' };
-  const mine = new Set(mySports().map(id => sportCats[id]));
-  const cats = [...new Set(EVIDENCE.map(e => e.cat))].filter(c => !Object.values(sportCats).includes(c) || mine.has(c));
+  const EV = myEvidence(), cats = [...new Set(EV.map(e => e.cat))];
   const n = Math.floor(new Date(today() + 'T12:00') / 864e5), cat = cats[n % cats.length];
-  const list = EVIDENCE.filter(e => e.cat === cat);
+  const list = EV.filter(e => e.cat === cat);
   return list[Math.floor(n / cats.length) % list.length];
 }
 const readMin = e => Math.max(1, Math.round((e.do + ' ' + e.why).split(/\s+/).length / 180));
@@ -607,8 +611,8 @@ views.onboarding = () => {
       ${Object.entries(EQUIP).map(([k, v]) => `<label class="check"><input type="checkbox" name="equip" value="${k}" ${(p.equip || []).includes(k) ? 'checked' : ''}><span>${esc(v)}</span></label>`).join('')}
       <small class="muted">Sem nada marcado = só peso corporal (${gl('calistenia', 'calistenia')}). O Tairen escolhe os exercícios pelo que você tem.</small>
     </fieldset>
-    <label>Objetivo do treino ${sel('tgoal', { '': `Automático (${TGOALS[tgoalOf({ ...p, tgoal: '' })].n.toLowerCase()})`, ...Object.fromEntries(Object.entries(TGOALS).map(([k, v]) => [k, v.n])) }, p.tgoal || '')}</label>
-    <label>Objetivo secundário <small>(opcional)</small>${sel('tgoal2', { '': 'Nenhum', ...Object.fromEntries(Object.entries(TGOALS).map(([k, v]) => [k, v.n])) }, p.tgoal2 || '')}<small class="muted">Na rotina recomendada, as sessões alternam: uma no principal, a seguinte no secundário. Dá pra ganhar os dois sem misturar tudo no mesmo treino.</small></label>
+    <label>Objetivo do treino ${sel('tgoal', { '': `Automático (${TGOALS[tgoalOf({ ...p, tgoal: '' })].n.toLowerCase()})`, ...Object.fromEntries(Object.entries(TGOALS).filter(([k]) => k !== 'luta' || p.tgoal === 'luta' || mySports().some(x => COMBAT_IDS.includes(x))).filter(([k]) => k !== 'corrida' || p.tgoal === 'corrida' || mySports().includes('corrida')).map(([k, v]) => [k, v.n])) }, p.tgoal || '')}</label>
+    <label>Objetivo secundário <small>(opcional)</small>${sel('tgoal2', { '': 'Nenhum', ...Object.fromEntries(Object.entries(TGOALS).filter(([k]) => k !== 'luta' || p.tgoal2 === 'luta' || mySports().some(x => COMBAT_IDS.includes(x))).filter(([k]) => k !== 'corrida' || p.tgoal2 === 'corrida' || mySports().includes('corrida')).map(([k, v]) => [k, v.n])) }, p.tgoal2 || '')}<small class="muted">Na rotina recomendada, as sessões alternam: uma no principal, a seguinte no secundário. Dá pra ganhar os dois sem misturar tudo no mesmo treino.</small></label>
     <fieldset class="equip"><legend>Dor ou lesão que precisa poupar</legend>
       ${Object.entries(INJURIES).map(([k, v]) => `<label class="check"><input type="checkbox" name="inj" value="${k}" ${(p.inj || []).includes(k) ? 'checked' : ''}><span>${esc(v.n)}</span></label>`).join('')}
       <small class="muted">Marque no dia em que doer: o treino troca na hora o que piora a região. Desmarcou, volta ao normal. Não substitui fisioterapeuta.</small></fieldset>
@@ -2741,13 +2745,13 @@ views.tecnica = (tid) => {
 views.planos = planosView;
 let evCat = '';
 views.ciencia = () => {
-  const cats = [...new Set(EVIDENCE.map(e => e.cat))];
+  const EV = myEvidence(), cats = [...new Set(EV.map(e => e.cat))];
   if (!cats.includes(evCat)) evCat = '';
-  return `<section class="head"><h1>Ciência</h1><div class="chip">${EVIDENCE.length} cartas</div></section>
+  return `<section class="head"><h1>Ciência</h1><div class="chip">${EV.length} cartas</div></section>
   <p class="small muted pad">Nível <b>A</b>: meta-análises e posições oficiais · <b>B</b>: revisões e ensaios · <b>C</b>: dados observacionais ou de outro público.</p>
   <input id="evSearch" placeholder="Buscar (proteína, sono, chute, corrida…)" autocomplete="off">
   <div class="chips evcats"><button class="chipbtn ${!evCat ? 'on' : ''}" data-act="evCat" data-c="">Todas</button>${cats.map(c => `<button class="chipbtn ${c === evCat ? 'on' : ''}" data-act="evCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div id="evList" class="grouped">${(evCat ? [evCat] : cats).map(c => `<small class="cat pad">${esc(c)}</small>${EVIDENCE.filter(e => e.cat === c).map(e => evCard(e)).join('')}`).join('')}</div>`;
+  <div id="evList" class="grouped">${(evCat ? [evCat] : cats).map(c => `<small class="cat pad">${esc(c)}</small>${EV.filter(e => e.cat === c).map(e => evCard(e)).join('')}`).join('')}</div>`;
 };
 
 // ---------------- Coach ----------------
@@ -2766,15 +2770,15 @@ PLANO DE FORÇA: ${plan.split}: ${plan.days.map(d => d.name + ' [' + d.items.map
 RECUPERAÇÃO (o Tairen soma as séries dos últimos treinos registrados, inclusive as indiretas pela fração do músculo, ex.: supino conta parte pro ombro e tríceps; 3+ séries efetivas = músculo ainda descansando até 48 h; Schoenfeld 2016 sugere 48–72 h): ${(() => { const r = recentMuscles(); const l = Object.entries(r).map(([m, h]) => `${MUSCLES[m]} treinado há ${Math.round(h)} h`); return l.join(', ') || 'nenhum músculo treinado pesado nas últimas 48 h'; })()}.
 PONTOS FRACOS: ${S.weak.map(id => { const w = weakAll.find(x => x.id === id); return w ? `${SPORTS[w.sport].n}: ${w.n}` : ''; }).filter(Boolean).join(', ') || 'não informados'}.
 CARTAS DE EVIDÊNCIA:
-${EVIDENCE.map(e => `- [${e.level}] ${e.title}: ${e.do} (${e.refs.join('; ')})`).join('\n')}`;
+${myEvidence().map(e => `- [${e.level}] ${e.title}: ${e.do} (${e.refs.join('; ')})`).join('\n')}`;
 }
 const STOP = new Set(['como', 'que', 'uma', 'para', 'pra', 'com', 'sem', 'mais', 'tem', 'dos', 'das', 'nos', 'nas', 'por', 'qual', 'quanto', 'aumentar', 'posso', 'devo', 'melhor']);
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function offlineAnswer(q) {
   const words = norm(q).split(/\W+/).filter(w => w.length > 2 && !STOP.has(w));
-  const scored = EVIDENCE.map(e => { const hay = norm(e.tags.join(' ') + ' ' + e.title + ' ' + e.do); return [e, words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0)]; })
+  const scored = myEvidence().map(e => { const hay = norm(e.tags.join(' ') + ' ' + e.title + ' ' + e.do); return [e, words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0)]; })
     .filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
-  if (!scored.length) return { text: 'Não achei nada sobre isso na base de ciência. Tenta com outras palavras: proteína, sono, soco, chute, corrida, creatina…' };
+  if (!scored.length) return { text: 'Não achei nada sobre isso na base de ciência. Tenta com outras palavras: proteína, sono, treino, descanso, creatina…' };
   return { text: 'Olha o que a ciência diz sobre isso:', cards: scored.map(([e]) => e.id) };
 }
 // ditado por voz no Coach: usa o reconhecimento do próprio navegador (sem custo; some onde não existe)
@@ -3134,7 +3138,7 @@ function bindAfter(v, arg) {
       const q = norm(e.target.value);
       $('#evList').classList.toggle('grouped', !q); $('.evcats')?.classList.toggle('off', !!q);
       if (!q) { render(); return; }
-      $('#evList').innerHTML = EVIDENCE.filter(x => !q || norm(x.title + x.do + x.why + x.tags.join(' ') + x.refs.join(' ') + x.cat).includes(q)).map(x => evCard(x, !!q)).join('') || '<p class="muted small pad">Nada encontrado.</p>';
+      $('#evList').innerHTML = myEvidence().filter(x => !q || norm(x.title + x.do + x.why + x.tags.join(' ') + x.refs.join(' ') + x.cat).includes(q)).map(x => evCard(x, !!q)).join('') || '<p class="muted small pad">Nada encontrado.</p>';
     });
   }
   if (v === 'esporte') {
