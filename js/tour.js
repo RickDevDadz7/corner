@@ -20,6 +20,9 @@ export const NEWS = [
     { r: 'perfil', s: '#ps-forca', t: 'Academia e casa', d: 'Agora dá pra treinar nos dois lugares. Marque “Academia e casa” em Treino de força e, na tela Força, escolha onde vai treinar no dia: o Tairen monta o treino pro lugar.' },
     { r: 'treino', s: '#t-rotina', t: 'O porquê de cada exercício', d: 'Cada exercício tem “Por que este exercício?”, e cada treino abre com um resumo do que ele trabalha.' },
     { r: 'nutri', s: '#n-menu', t: 'Lista de compras', d: 'Agora ela acompanha o cardápio e você marca o que já tem em casa.' }
+  ] },
+  { id: 'n350', steps: [
+    { r: 'perfil', s: '#p-apar', t: 'Idioma', d: 'O Tairen agora fala português, inglês e espanhol. Ele abre no idioma do celular e você troca aqui.' }
   ] }
 ];
 let store = { seen: () => false, done: () => { } };

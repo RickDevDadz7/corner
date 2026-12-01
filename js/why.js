@@ -88,9 +88,10 @@ const GOAL_LINE = {
   saude: 'O essencial: corpo todo forte, articulações protegidas, sem exagero.',
   corrida: 'Força pesada e potência em pouco volume: melhora a economia da passada sem cansar as pernas.'
 };
-export function daySummary(items, goal, musclesTxt) {
+// devolve HTML com cada pedaço num <span> (assim cada frase/nome é traduzido separado)
+export function daySummary(items, goal, muscles) {
   const by = t => items.filter(it => EXERCISES[it.ex]?.t === t).length;
-  const sets = items.reduce((a, b) => a + (+b.sets || 0), 0);
+  const sets = items.reduce((a, b) => a + (+b.sets || 0), 0), S = x => `<span>${x}</span>`;
   const order = [by('power') && `${by('power')} de potência no começo`, by('comp') && `${by('comp')} multiarticula${by('comp') > 1 ? 'res' : 'r'}`, by('iso') && `${by('iso')} isolado${by('iso') > 1 ? 's' : ''}`, (by('core') + by('prehab')) && `${by('core') + by('prehab')} de core/prevenção no fim`].filter(Boolean);
-  return `Foco em ${musclesTxt.toLowerCase()}. ${sets} séries: ${order.join(', ')}. ${GOAL_LINE[goal] || ''}`.trim();
+  return `${S('Foco em')} ${muscles.map(S).join(', ')}. ${S(sets + ' séries:')} ${order.map(S).join(', ')}. ${GOAL_LINE[goal] ? S(GOAL_LINE[goal]) : ''}`;
 }

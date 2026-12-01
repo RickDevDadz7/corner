@@ -19,6 +19,8 @@ import * as G from './gps.js';
 import { whyEx, daySummary } from './why.js';
 import { MOB, MOB_IDS, MCATS, REGIONS, MOMENTS, LVL, SPORT_REG, buildRoutine, phasesOfRoutine, cleanRoutineMob, regionsOfMuscles } from './mobility.js';
 import { VERT, VY, VR, SAG0, spineOf, spineEmpty, dragSpine, spineSummary, complements, spineTips } from './spine.js';
+import { loadLang, startI18n, LANG, LANGS, setLang } from './i18n.js';
+await loadLang(); startI18n();
 const buildPlan = p => plan_(p, S.prog);
 // trocas feitas pela pessoa (exercício estagnado) na rotina recomendada: {de: para}
 const swapsOf = () => { const sw = routinesState().swap; return sw && typeof sw === 'object' ? Object.fromEntries(Object.entries(sw).filter(([a, b]) => EXERCISES[a] && EXERCISES[b])) : {}; };
@@ -121,11 +123,11 @@ function cycleBox(plan) {
     <p class="small"><b>Repetições:</b> principais ${gp.comp.join('–')}, isoladores ${gp.iso.join('–')} (só nos exercícios com carga; calistenia sobe de nível). Descanso de ${fmtRest(gp.rc)} nos principais.</p>
     <table class="voltab"><tr><th>Músculo</th><th>Alvo</th><th>No plano</th><th></th></tr>${rows}</table>
     <p class="small muted">Séries por semana (exercício que ajuda conta 0,5). O alvo começa em ${gp.start} e sobe 1 por semana até ${gp.cap}${focusOf(p).length ? ' (★ prioridade: começa 3 acima e sobe 2)' : ''}. Depois de ${ci.acc} semanas vem uma semana leve.</p>
-    ${lim.length ? `<p class="small note">Não coube tudo em ${mins} min: ${esc(lim.map(MN).join(', '))} ficaram abaixo do alvo. Com uns 15 min a mais por sessão ou 1 dia a mais, chega lá. <a href="#perfil">Ajustar no Perfil</a></p>` : ''}
+    ${lim.length ? `<p class="small note">Não coube tudo em ${mins} min: ${lst(lim.map(MN))} ficaram abaixo do alvo. Com uns 15 min a mais por sessão ou 1 dia a mais, chega lá. <a href="#perfil">Ajustar no Perfil</a></p>` : ''}
     ${plan.routine.auto && plan.dropped.length ? `<p class="small muted">Ficaram de fora pra caber no tempo: ${esc([...new Set(plan.dropped)].map(x => EXERCISES[x].n).join(', '))}.</p>` : ''}
-    ${cs.length ? `<p class="small"><b>Saúde:</b> ${esc(cs.map(k => CONDITIONS[k].n).join(', '))}.${plan.gp.cons ? ' Modo cauteloso: começa com menos séries, sobe menos e para mais longe da falha.' : ''}</p>${cs.map(k => `<p class="small muted">• ${esc(CONDITIONS[k].train.join(' '))}</p>`).join('')}` : ''}
-    ${bd.length ? `<p class="small"><b>Corpo:</b> ${esc(bd.map(k => BODY[k]).join(', '))}. Os exercícios foram escolhidos pro que você consegue fazer${na.length ? ' (pernas não entram na conta)' : ''}; os de dois lados viram unilaterais quando precisa.</p>` : ''}
-    ${inj.length ? `<p class="small"><b>Cuidados:</b> ${esc(inj.map(k => INJURIES[k].n).join(', '))}. ${plan.swapped.length ? 'Trocas feitas: ' + esc([...new Map(plan.swapped.map(x => [x.join(), x])).values()].map(([a, b]) => `${EXERCISES[a].n} → ${EXERCISES[b].n}`).join('; ')) + '.' : 'Os exercícios que pioram essas regiões saíram da rotina.'}</p>` : ''}
+    ${cs.length ? `<p class="small"><b>Saúde:</b> ${lst(cs.map(k => CONDITIONS[k].n))}.${plan.gp.cons ? ' Modo cauteloso: começa com menos séries, sobe menos e para mais longe da falha.' : ''}</p>${cs.map(k => `<p class="small muted">• ${esc(CONDITIONS[k].train.join(' '))}</p>`).join('')}` : ''}
+    ${bd.length ? `<p class="small"><b>Corpo:</b> ${lst(bd.map(k => BODY[k]))}. Os exercícios foram escolhidos pro que você consegue fazer${na.length ? ' (pernas não entram na conta)' : ''}; os de dois lados viram unilaterais quando precisa.</p>` : ''}
+    ${inj.length ? `<p class="small"><b>Cuidados:</b> ${lst(inj.map(k => INJURIES[k].n))}. ${plan.swapped.length ? 'Trocas feitas: ' + esc([...new Map(plan.swapped.map(x => [x.join(), x])).values()].map(([a, b]) => `${EXERCISES[a].n} → ${EXERCISES[b].n}`).join('; ')) + '.' : 'Os exercícios que pioram essas regiões saíram da rotina.'}</p>` : ''}
     ${plan.routine.auto ? `<p class="small"><b>Variedade:</b> os exercícios principais ficam fixos pra você progredir carga; os complementares trocam a cada ciclo${ci.deload ? ' (troca na semana que vem)' : ` (próxima troca em ${ci.total - ci.week + 1} ${ci.total - ci.week + 1 === 1 ? 'semana' : 'semanas'})`}. Se um exercício parar de evoluir, o Tairen sugere outro na hora do treino.</p>`
       : '<p class="small"><b>Sua rotina:</b> o Tairen mantém seus exercícios e só soma séries semana a semana, com semana leve no fim do ciclo.</p>'}
     <p class="small"><b>Bloco:</b> ${bk.len} semanas treinadas (${bk.len / ci.total} ciclos). Tempo pra aprender o movimento e subir carga antes de trocar o estímulo: variar de forma planejada ajuda, trocar toda hora atrapalha (Fonseca 2014; Kassiano 2022). No fim, o Tairen avisa e você escolhe.</p>
@@ -764,7 +766,7 @@ views.nutri = () => {
       <li><b>Fibras</b><span class="mono">${fmt(f.fb, 0)} / ${t.fiber} g</span>
         <small>Meta de 14 g a cada 1.000 kcal (recomendação do IOM/EUA). Vêm de feijão, aveia, frutas, verduras e integrais.</small></li>
       ${activeRestr().length ? (() => { const h = dayHits(curDay()), st = cleanStreak(), r = restrOfProfile(), tOn = tempOn(r), left = tOn && r.until ? Math.round((new Date(r.until) - new Date(today())) / 864e5) : null, nm = l => esc(l.map(k => RESTR[k].n.split(' (')[0]).join(', ')); return `<li class="${h.length ? 'alert' : ''}"><b>Restrições</b><span class="mono">${h.length ? `${h.length} ${h.length === 1 ? 'deslize' : 'deslizes'}` : items.length ? 'limpo ✓' : '—'}</span>
-        <small>${r.perm.length ? `Para sempre: ${nm(r.perm)}. ` : ''}${tOn ? `Temporárias: ${nm(r.temp)}.` : ''}${h.length ? ` Hoje: ${esc(h.map(i => i.n).join(', '))}.` : ''}${st ? ` ${st} ${st === 1 ? 'dia' : 'dias seguidos'} sem deslize.` : ''}${left != null ? ` Faltam ${left} ${left === 1 ? 'dia' : 'dias'} (até ${r.until.split('-').reverse().join('/')}).` : ''}</small>
+        <small>${r.perm.length ? `Para sempre: ${nm(r.perm)}. ` : ''}${tOn ? `Temporárias: ${nm(r.temp)}.` : ''}${h.length ? ` Hoje: ${lst(h.map(i => i.n))}.` : ''}${st ? ` ${st} ${st === 1 ? 'dia' : 'dias seguidos'} sem deslize.` : ''}${left != null ? ` Faltam ${left} ${left === 1 ? 'dia' : 'dias'} (até ${r.until.split('-').reverse().join('/')}).` : ''}</small>
         <small><b>Trocas:</b> ${[...(tOn ? r.temp : []), ...r.perm].filter((k, i, a) => a.indexOf(k) === i).slice(0, 4).map(k => `${esc(RESTR[k].n.split(' (')[0].toLowerCase())} → ${esc(RESTR[k].swap)}`).join('; ')}.</small></li>`; })() : ''}
       ${t.notes.map(n => `<li class="alert"><b>Atenção</b><span></span><p class="small">${esc(n.msg)}</p><small>Base: ${esc(n.base)}</small></li>`).join('')}
     </ul>
@@ -1297,7 +1299,7 @@ views.treino = () => {
     ${cycleBox(plan)}
     ${plan.days.length ? `<ul class="rsess">${(rec => plan.days.map((d, i) => { const last = lastDoneOf(d.sid), mus = musclesOf(d.items).slice(0, 3); return `<li class="${i === nx ? 'next' : ''}">
       <span class="rday">DIA ${i + 1}</span>
-      <div class="grow"><b>${esc(d.name)}</b>${!todayW && d.items.length && overlapOf(d, rec).length ? `<small class="early">⚠ ${esc(overlapOf(d, rec).slice(0, 2).map(m => MUSCLES[m].toLowerCase()).join(' e '))} ainda descansando</small>` : ''}<small>${esc(mus.join(', ') || 'sem exercícios')} · ${d.items.length} exerc. · ~${d.min} min · ${last ? 'última: ' + last.split('-').reverse().slice(0, 2).join('/') : 'ainda não feita'}</small></div>
+      <div class="grow"><b>${esc(d.name)}</b>${!todayW && d.items.length && overlapOf(d, rec).length ? `<small class="early">⚠ ${esc(overlapOf(d, rec).slice(0, 2).map(m => MUSCLES[m].toLowerCase()).join(' e '))} ainda descansando</small>` : ''}<small>${(mus.length ? lst(mus) : 'sem exercícios')} · ${d.items.length} exerc. · ~${d.min} min · ${last ? 'última: ' + last.split('-').reverse().slice(0, 2).join('/') : 'ainda não feita'}</small></div>
       <a class="btn small ghost" href="#ver-${i}">Ver</a>${!d.items.length ? '' : todayW ? (todayW.sid === d.sid ? `<a class="btn small donebtn" href="#wk-${esc(todayW.id)}">✓ Hoje</a>` : '<span class="btn small off" aria-disabled="true">Amanhã</span>') : `<a class="btn small ${i === nx ? 'primary' : ''}" href="#sessao-${i}">Começar</a>`}</li>`; }).join(''))(recentMuscles())}</ul>
     ${todayW ? '<p class="small muted">Força de hoje feita.</p>' : ''}`
       : '<p class="small">Essa rotina ainda não tem sessões.</p>'}
@@ -1465,7 +1467,7 @@ views.rotina = () => {
   const restOpts = [30, 45, 60, 90, 120, 150, 180, 240, 300];
   const itemRow = (s, it, i) => { const e = EXERCISES[it.ex], key = `${s.id}|${i}`;
     const cr = careOf(S.profile, it.ex);
-    return `<li class="rit"><div class="row between"><b class="grow">${esc(e.vars ? e.vars[Math.min(e.vars.length - 1, S.prog[it.ex] ?? 0)] : e.n)}${cr.length ? ` <small class="caretag">⚠ ${esc(cr.join(', '))}</small>` : ''}</b>
+    return `<li class="rit"><div class="row between"><b class="grow">${esc(e.vars ? e.vars[Math.min(e.vars.length - 1, S.prog[it.ex] ?? 0)] : e.n)}${cr.length ? ` <small class="caretag">⚠ ${lst(cr)}</small>` : ''}</b>
       <button class="ibtn" data-act="rtMove" data-k="${key}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Subir">↑</button><button class="ibtn" data-act="rtMove" data-k="${key}" data-d="1" ${i < s.items.length - 1 ? '' : 'disabled'} aria-label="Descer">↓</button>
       <button class="ibtn" data-act="rtSwapOpen" data-k="${key}" aria-label="Substituir">↻</button><button class="x" data-act="rtRemove" data-k="${key}" aria-label="Remover">×</button></div>
       <div class="rfields"><label>Séries<input data-rt="${key}|sets" inputmode="numeric" value="${it.sets}"></label><label>Reps de<input data-rt="${key}|lo" inputmode="numeric" value="${it.lo}"></label><label>até<input data-rt="${key}|hi" inputmode="numeric" value="${it.hi}"></label>
@@ -1490,12 +1492,14 @@ views.rotina = () => {
 };
 // ver a sessão sem começar o treino (prescrição)
 const whyBox = it => { const t = whyEx(it, { sports: mySports(), care: !!(it.was || (it.care && it.care.length)) }); return t ? `<details class="why"><summary>Por que este exercício?</summary><p class="small">${esc(t)}</p></details>` : ''; };
-const sumBox = (plan, d) => `<div class="card daysum"><small class="cat">Resumo do treino</small><p class="small">${esc(daySummary(d.items, plan.auto ? tgoalOf(S.profile) : '', musclesOf(d.items).slice(0, 4).join(', ') || 'corpo todo'))}</p></div>`;
+const sumBox = (plan, d) => `<div class="card daysum"><small class="cat">Resumo do treino</small><p class="small">${daySummary(d.items, plan.auto ? tgoalOf(S.profile) : '', (musclesOf(d.items).slice(0, 4).length ? musclesOf(d.items).slice(0, 4) : ['Corpo todo']).map(esc))}</p></div>`;
+// lista com cada item num <span>: cada nome é traduzido sozinho
+const lst = a => a.map(x => `<span>${esc(x)}</span>`).join(', ');
 views.ver = (idx) => {
   const plan = activePlan(), d = plan.days[+idx];
   if (!d) { location.hash = '#treino'; return ''; }
   return `<section class="head"><div><a href="#treino" class="backlink">← Força</a><h1>${esc(d.name)}</h1></div></section>
-  <p class="small muted pad">${d.items.length} exercícios · ${d.items.reduce((a, b) => a + b.sets, 0)} séries · ${esc(musclesOf(d.items).join(', '))}</p>
+  <p class="small muted pad">${d.items.length} exercícios · ${d.items.reduce((a, b) => a + b.sets, 0)} séries · ${lst(musclesOf(d.items))}</p>
   ${sumBox(plan, d)}
   ${d.items.map((it, i) => { const e = EXERCISES[it.ex]; return `<div class="card exv"><div class="row between"><h3>${i + 1}. ${esc(it.name)}</h3><span class="chip">${it.sets}×${repsOf(it)}${e.u && e.u !== 's' && e.u !== 'm' ? e.u : e.u === 's' ? ' s' : ''}</span></div>
     <p class="small">${esc(e.cue)}</p>${whyBox(it)}${demoBtn(it.ex)}${swapBlock(it, d)}
@@ -1521,7 +1525,7 @@ views.demo = (ex) => {
   <div class="card"><h3>Passo a passo</h3><ol class="steps" id="techSteps">${steps.map((t, i) => `<li data-i="${i}">${esc(t)}</li>`).join('')}</ol>
     <p class="small"><b>Dica:</b> ${esc(e.cue)}</p></div>
   <div class="card"><h3>O que trabalha</h3>
-    <p class="small">${prim.length ? `<b>Principal:</b> ${esc(prim.join(', '))}` : ''}${sec.length ? `<br><b>Ajuda:</b> ${esc(sec.join(', '))}` : ''}${!prim.length && !sec.length ? esc(e.t === 'power' ? 'Potência: corpo inteiro.' : 'Corpo inteiro.') : ''}</p>
+    <p class="small">${prim.length ? `<b>Principal:</b> ${lst(prim)}` : ''}${sec.length ? `<br><b>Ajuda:</b> ${lst(sec)}` : ''}${!prim.length && !sec.length ? esc(e.t === 'power' ? 'Potência: corpo inteiro.' : 'Corpo inteiro.') : ''}</p>
     <p class="small muted">${e.req.length ? 'Precisa de: ' + esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', ')) : 'Sem equipamento.'}</p>
     ${e.vars ? `<p class="small muted">Progressão: ${esc(e.vars.join(' → '))}</p>` : ''}</div>`;
 };
@@ -1645,7 +1649,7 @@ views.sessao = (idx) => {
     const lv = e.vars ? `<div class="lvl-row"><button class="lvlbtn" data-act="lvl" data-ex="${it.ex}" data-d="-1" ${it.lvl <= 0 ? 'disabled' : ''} aria-label="Mais fácil">‹</button>
         <span class="small">Nível ${it.lvl + 1} de ${e.vars.length}${it.lvl < e.vars.length - 1 ? ` · próximo: ${esc(e.vars[it.lvl + 1])}` : ' · último nível'}</span><button class="lvlbtn ${sg.up ? 'hot' : ''}" data-act="lvl" data-ex="${it.ex}" data-d="1" ${it.lvl >= e.vars.length - 1 ? 'disabled' : ''} aria-label="Mais difícil">›</button></div>` : '';
     return `<div class="card ex" id="ex-${xi}"><div class="row between"><h3><span class="mono exn">${xi + 1}</span> ${esc(it.name)}</h3><button class="ibtn" data-act="exOpen" data-i="-1" aria-label="Recolher">▴</button></div>
-      ${it.care.length ? `<p class="small care">⚠ Cuidado (${esc(it.care.join(', '))}): carga moderada, técnica perfeita e pare se doer.</p>` : ''}${it.bodyCare ? `<p class="small care">${esc(it.bodyCare)}</p>` : ''}
+      ${it.care.length ? `<p class="small care">⚠ Cuidado (${lst(it.care)}): carga moderada, técnica perfeita e pare se doer.</p>` : ''}${it.bodyCare ? `<p class="small care">${esc(it.bodyCare)}</p>` : ''}
       <div class="presc"><small class="cat">Prescrição</small><span><b>${it.sets} séries</b>${it.sets !== it.base ? ` <small>(${it.sets > it.base ? '+' : ''}${it.sets - it.base} esta semana)</small>` : ''} · <b>${repsOf(it)}</b> ${unit}${e.u && !['s', 'm'].includes(e.u) ? ' ' + esc(e.u) : ''} · descanso <b>${esc(it.rest)}</b>${rirTxt(it.rir)}</span></div>
       <p class="small">${esc(e.cue)}${e.req.length ? ` <span class="muted">· ${esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', '))}</span>` : ''}</p>
       ${whyBox(it)}${demoBtn(it.ex)}
@@ -2476,7 +2480,7 @@ views.mobilidade = () => {
       <label>Região${sel('mobReg', { '': 'Todas', ...REGIONS }, S.ui.mobReg || '')}</label>
       <label>Modalidade${sel('mobSp', { '': 'Todas', ...Object.fromEntries(SPORT_IDS.filter(id => !SPORTS[id].retired || mySports().includes(id)).map(id => [id, SPORTS[id].n])) }, S.ui.mobSp || '')}</label>
       <label>Nível${sel('mobLvl', { '': 'Todos', 1: 'Iniciante', 2: 'Intermediário', 3: 'Avançado' }, S.ui.mobLvl || '')}</label></div></details>
-    <ul class="list mlib">${(mobLibAll || mobQ || mobTab || S.ui.mobReg || S.ui.mobLvl || S.ui.mobSp ? lib : lib.slice(0, 6)).map(id => { const m = MOB[id]; return `<li><a class="grow" href="#mob-${id}"><b>${esc(m.n)}</b><small>${esc(m.reg.map(r => REGIONS[r]).join(', '))} · ${m.d} s${m.side ? ' cada lado' : ''} · ${LVL[m.lvl]}</small></a><button class="star ${favs.includes(id) ? 'on' : ''}" data-act="mobFav" data-id="${id}" aria-label="Favorito">${favs.includes(id) ? '★' : '☆'}</button></li>`; }).join('') || '<li class="muted small">Nenhum exercício com esses filtros.</li>'}</ul>
+    <ul class="list mlib">${(mobLibAll || mobQ || mobTab || S.ui.mobReg || S.ui.mobLvl || S.ui.mobSp ? lib : lib.slice(0, 6)).map(id => { const m = MOB[id]; return `<li><a class="grow" href="#mob-${id}"><b>${esc(m.n)}</b><small>${lst(m.reg.map(r => REGIONS[r]))} · ${m.d} s${m.side ? ' cada lado' : ''} · ${LVL[m.lvl]}</small></a><button class="star ${favs.includes(id) ? 'on' : ''}" data-act="mobFav" data-id="${id}" aria-label="Favorito">${favs.includes(id) ? '★' : '☆'}</button></li>`; }).join('') || '<li class="muted small">Nenhum exercício com esses filtros.</li>'}</ul>
     ${!(mobQ || mobTab || S.ui.mobReg || S.ui.mobLvl || S.ui.mobSp) && lib.length > 6 ? `<button class="linkbtn" data-act="mobLibAll">${mobLibAll ? 'Mostrar menos' : `Ver todos os exercícios (${lib.length})`}</button>` : ''}
   </div>
   <p class="small muted pad">Desconforto leve é normal. Dor aguda, formigamento ou tontura: pare.</p>`;
@@ -2486,7 +2490,7 @@ views.mob = id => {
   const fav = mobFavs().includes(id);
   return `<section class="head"><div><a href="#mobilidade" class="backlink">← Mobilidade</a><h1>${esc(m.n)}</h1></div><button class="star big ${fav ? 'on' : ''}" data-act="mobFav" data-id="${id}" aria-label="Favorito">${fav ? '★' : '☆'}</button></section>
   ${m.ex && hasDemo(m.ex) ? `<div class="card panel center"><div id="techFig" class="techfig"></div></div>` : ''}
-  <div class="card"><p class="small"><b>${esc(MCATS[m.cat])}</b> · ${esc(m.reg.map(r => REGIONS[r]).join(', '))} · ${m.d} s${m.side ? ' cada lado' : ''} · ${LVL[m.lvl]}</p>
+  <div class="card"><p class="small"><b>${esc(MCATS[m.cat])}</b> · ${lst(m.reg.map(r => REGIONS[r]))} · ${m.d} s${m.side ? ' cada lado' : ''} · ${LVL[m.lvl]}</p>
     <h3>Como fazer</h3><ol class="steps">${m.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
     ${m.err.length ? `<h3>Erros comuns</h3><ul class="small">${m.err.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
     ${m.care ? `<p class="small note">${esc(m.care)}</p>` : ''}
@@ -2638,7 +2642,7 @@ views.esporte = arg => {
     ${SP.weak.filter(w => S.weak.includes(w.id)).map(w => { const lifts = (w.lift || []).map(l => XSLOTS[l[0]]?.map(x => EXERCISES[x]?.n).filter(Boolean)[0]).filter(Boolean), fl = ['luta'].includes(tgoalOf(S.profile)) || S.profile.tgoal2 === 'luta';
       return `<details class="focus"><summary><h4>${esc(w.n)}</h4></summary>
       ${(w.drills || []).length ? `<ul class="drills">${w.drills.map(d => { const href = d.tech && TECHNIQUES.some(t => t.id === d.tech) ? '#tecnica-' + d.tech : d.ex && hasDemo(d.ex) ? '#demo-' + d.ex : ''; return `<li><div class="grow"><b>${esc(d.n)}</b><span class="cdose small">${esc(d.dose)}</span><small>${esc(d.how)}</small></div>${href ? `<a class="btn small ghost" href="${href}">Ver</a>` : ''}</li>`; }).join('')}</ul>` : ''}
-      ${lifts.length ? `<p class="small note">${fl ? `No treino de força entra: <b>${esc(lifts.join(', '))}</b>.` : `Com o objetivo de força "Força pra luta", entra também ${esc(lifts.join(', ').toLowerCase())} no treino de força.`}</p>` : ''}
+      ${lifts.length ? `<p class="small note">${fl ? `No treino de força entra: <b>${lst(lifts)}</b>.` : `Com o objetivo de força "Força pra luta", entra também ${esc(lifts.join(', ').toLowerCase())} no treino de força.`}</p>` : ''}
       <ul class="small">${w.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <p class="small muted">Base: ${w.ev.map(e => esc(ev(e)?.title)).filter(Boolean).join(' · ')}</p></details>`; }).join('')}
   </div>
@@ -2758,7 +2762,7 @@ views.ciencia = () => {
 function coachContext() {
   const p = S.profile, t = T(), plan = activePlan(), sp = sportsOf(p);
   const weakAll = allWeak();
-  return `PERFIL: ${p.sex === 'f' ? 'mulher' : 'homem'}, ${p.age} anos, ${p.height} cm, ${latestWeight()} kg${p.bf ? `, ${p.bf}% gordura` : ''}. Objetivo: ${GOALS[p.goal]}. Experiência: ${p.experience}.${activeRestr().length ? ` RESTRIÇÕES (não sugerir nada com isso): ${(() => { const r = restrOfProfile(); return [r.perm.length ? 'para sempre: ' + r.perm.map(k => RESTR[k].n).join(', ') : '', tempOn(r) ? 'temporárias' + (r.until ? ` até ${r.until}` : '') + ': ' + r.temp.map(k => RESTR[k].n).join(', ') : ''].filter(Boolean).join('; '); })()}.` : ''}
+  return `${LANG === 'pt' ? '' : `IDIOMA: a pessoa usa o app em ${LANG === 'en' ? 'inglês' : 'espanhol'}. Responda SEMPRE em ${LANG === 'en' ? 'inglês' : 'espanhol'}.\n`}PERFIL: ${p.sex === 'f' ? 'mulher' : 'homem'}, ${p.age} anos, ${p.height} cm, ${latestWeight()} kg${p.bf ? `, ${p.bf}% gordura` : ''}. Objetivo: ${GOALS[p.goal]}. Experiência: ${p.experience}.${activeRestr().length ? ` RESTRIÇÕES (não sugerir nada com isso): ${(() => { const r = restrOfProfile(); return [r.perm.length ? 'para sempre: ' + r.perm.map(k => RESTR[k].n).join(', ') : '', tempOn(r) ? 'temporárias' + (r.until ? ` até ${r.until}` : '') + ': ' + r.temp.map(k => RESTR[k].n).join(', ') : ''].filter(Boolean).join('; '); })()}.` : ''}
 ESPORTES: ${Object.entries(sp).map(([id, s]) => `${SPORTS[id]?.n} ${s.days}x/semana, ${s.min} min, ${typesOf(id, s).map(k => SPORTS[id]?.types[k]?.n).join(' + ')}, ${s.where}`).join('; ') || 'nenhum'}.
 ${sp.corrida || runLog().length ? `CORRIDA (registros): km por semana, da mais recente: ${[0, 1, 2, 3].map(b => kmTxt(weekKm(b), 1)).join(', ')}. Últimas: ${runLog().slice(0, 3).map(r => `${r.date} ${kmTxt(+r.km, 1)} km em ${hms(runSec(r))} (${paceTxt(runSec(r) / r.km)}/km)`).join('; ') || 'nenhuma'}. Recordes: ${Object.entries(runBests()).map(([L, b]) => `${G.EFF_N[L]} ${hms(b.s)}`).join(', ') || 'nenhum'}.
 ` : ''}SEMANA: ${(() => { const w = weekOf(p); return w.explicit ? w.days.map((l, i) => `${WEEKDAYS[i]}: ${l.length ? l.map(x => (x.a === 'forca' ? 'força' : SPORTS[x.a]?.n) + (x.h ? ' ' + x.h : '')).join(', ') : 'descanso'}`).join('; ') : 'dias não marcados'; })()}. HORÁRIOS DE COSTUME (dos registros): ${(() => { const h = habits(S.logs, today()); const l = Object.entries(h.meals).map(([k, m]) => `${MEALS.find(x => x.id === k)?.n || k} ${hm(m)}`); if (h.lift != null) l.push('força ' + hm(h.lift)); return l.join(', ') || 'ainda sem dados'; })()}.
@@ -2942,8 +2946,10 @@ async function afterLogin() {
 
 views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
   ${accountCard()}
-  <div class="card"><h3>Aparência</h3>
-    <div class="segs small" id="themeSeg">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, n]) => `<button class="${(window.roninTheme?.get() || 'auto') === v ? 'on' : ''}" data-act="themeSet" data-v="${v}">${n}</button>`).join('')}</div></div>
+  <div class="card" id="p-apar"><h3>Aparência</h3>
+    <div class="segs small" id="themeSeg">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, n]) => `<button class="${(window.roninTheme?.get() || 'auto') === v ? 'on' : ''}" data-act="themeSet" data-v="${v}">${n}</button>`).join('')}</div>
+    <h3 class="mt">Idioma</h3>
+    <div class="segs small" data-noi18n>${Object.entries(LANGS).map(([v, n]) => `<button class="${LANG === v ? 'on' : ''}" data-act="langSet" data-v="${v}">${n}</button>`).join('')}</div></div>
   ${views.onboarding().replace('<section class="head"><h1>Perfil</h1></section>', '')}
   <div class="card row between"><h3>Tutorial</h3><button class="btn small" data-act="tour">Ver o tutorial</button></div>
   ${PAYWALL ? `<div class="card row between"><div><h3>Seu plano</h3><small class="muted">${esc(tierLine())}</small></div><a class="btn small" href="#planos">Ver planos</a></div>` : ''}
@@ -3254,6 +3260,7 @@ document.addEventListener('click', async e => {
   if (a === 'planY') { S.ui.planY = el.dataset.v === '1'; save(true); render(); return; }
   if (a === 'subscribe') { toast('A assinatura abre na versão da Play Store.'); return; }
   if (a === 'theme') { const dark = window.roninTheme?.isDark(); window.roninTheme?.set(dark ? 'light' : 'dark'); toast(dark ? 'Modo claro' : 'Modo escuro'); if (location.hash === '#perfil') render(); return; }
+  if (a === 'langSet') { setLang(el.dataset.v); return; }
   if (a === 'themeSet') { window.roninTheme?.set(el.dataset.v); render(); return; }
   if (a === 'water') addWater(+el.dataset.v);
   if (a === 'tour') startTour(tourGo);
