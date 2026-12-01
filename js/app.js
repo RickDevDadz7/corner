@@ -1291,7 +1291,7 @@ views.treino = () => {
   ${clearanceCard()}
   ${blockBanner(plan)}
   ${todayW && !mobLog().some(x => x.date === today() && x.kind === 'depois') && S.ui.mobNo !== today() ? `<div class="card row between mpost"><div><b>Desaceleração</b><small class="muted"> · 5 min</small></div><div class="row gap"><button class="btn small primary" data-act="mobPost" data-sport="forca">Fazer</button><button class="linkbtn" data-act="mobNo" aria-label="Agora não">×</button></div></div>` : `<a class="card link mobl" href="#mobilidade"><b>Mobilidade</b><span class="go">→</span></a>`}
-  ${plan.swapped.length && injuriesOf(S.profile).length ? `<div class="card care small" id="t-pain"><b>Treino ajustado pela dor marcada no perfil (${esc(injuriesOf(S.profile).map(k => INJURIES[k].n.toLowerCase()).join(', '))}):</b> ${esc([...new Map(plan.swapped.map(x => [x.join(), x])).values()].map(([a, b]) => `${EXERCISES[a].n} → ${EXERCISES[b].n}`).join('; '))}. Quando melhorar, desmarque no perfil e o treino volta ao original.</div>` : ''}
+  ${plan.swapped.length && injuriesOf(S.profile).length ? `<div class="card care small" id="t-pain"><b><span>Treino ajustado pela dor marcada no perfil</span> (${lst(injuriesOf(S.profile).map(k => INJURIES[k].n))}):</b> ${esc([...new Map(plan.swapped.map(x => [x.join(), x])).values()].map(([a, b]) => `${EXERCISES[a].n} → ${EXERCISES[b].n}`).join('; '))}. Quando melhorar, desmarque no perfil e o treino volta ao original.</div>` : ''}
   <div class="card rcard" id="t-rotina">
     <div class="row between"><small class="cat">Minha rotina</small><span class="rbadge">Ativa</span></div>
     <h2>${esc(r.auto ? plan.split : r.name)}</h2>
@@ -1492,7 +1492,7 @@ views.rotina = () => {
   <p class="small muted pad">As mudanças são salvas na hora. Mudar a rotina não altera os treinos que você já registrou.</p>`;
 };
 // ver a sessão sem começar o treino (prescrição)
-const whyBox = it => { const t = whyEx(it, { sports: mySports(), care: !!(it.was || (it.care && it.care.length)) }); return t ? `<details class="why"><summary>Por que este exercício?</summary><p class="small">${esc(t)}</p></details>` : ''; };
+const whyBox = it => { const t = whyEx(it, { sports: mySports(), care: !!(it.was || (it.care && it.care.length)) }); return t && t.length ? `<details class="why"><summary>Por que este exercício?</summary><p class="small">${t.map(x => typeof x === 'string' ? `<span>${esc(x)}</span>` : `<span>Trabalha</span>: ${lst(x.works)}.`).join(' ')}</p></details>` : ''; };
 const sumBox = (plan, d) => `<div class="card daysum"><small class="cat">Resumo do treino</small><p class="small">${daySummary(d.items, plan.auto ? tgoalOf(S.profile) : '', (musclesOf(d.items).slice(0, 4).length ? musclesOf(d.items).slice(0, 4) : ['Corpo todo']).map(esc))}</p></div>`;
 // lista com cada item num <span>: cada nome é traduzido sozinho
 const lst = a => a.map(x => `<span>${esc(x)}</span>`).join(', ');
@@ -2606,7 +2606,7 @@ views.esporte = arg => {
       <label>Descanso (s)<input data-tm="rest" inputmode="numeric" value="${esc(c.rest)}"></label>
     </div>
     ${SP.combos ? `<label class="switch"><input type="checkbox" data-act="callsToggle" ${c.calls ? 'checked' : ''}> Chamar combinações no modo livre</label>` : ''}`}
-    <label class="switch"><input type="checkbox" data-act="voiceToggle" ${c.voice ? 'checked' : ''}> Voz (fala ${SP.combos ? 'as combinações e ' : ''}os rounds em português)</label>
+    <label class="switch"><input type="checkbox" data-act="voiceToggle" ${c.voice ? 'checked' : ''}> Voz (fala ${SP.combos ? 'as combinações e ' : ''}os rounds)</label>
     <div class="row gap mt"><button id="tStart" class="btn primary grow" data-act="tToggle">Iniciar</button><button class="btn ghost" data-act="mobPre" data-sport="${id}">Aquecer</button></div>
   </div>
 
@@ -2644,7 +2644,7 @@ views.esporte = arg => {
     ${SP.weak.filter(w => S.weak.includes(w.id)).map(w => { const lifts = (w.lift || []).map(l => XSLOTS[l[0]]?.map(x => EXERCISES[x]?.n).filter(Boolean)[0]).filter(Boolean), fl = ['luta'].includes(tgoalOf(S.profile)) || S.profile.tgoal2 === 'luta';
       return `<details class="focus"><summary><h4>${esc(w.n)}</h4></summary>
       ${(w.drills || []).length ? `<ul class="drills">${w.drills.map(d => { const href = d.tech && TECHNIQUES.some(t => t.id === d.tech) ? '#tecnica-' + d.tech : d.ex && hasDemo(d.ex) ? '#demo-' + d.ex : ''; return `<li><div class="grow"><b>${esc(d.n)}</b><span class="cdose small">${esc(d.dose)}</span><small>${esc(d.how)}</small></div>${href ? `<a class="btn small ghost" href="${href}">Ver</a>` : ''}</li>`; }).join('')}</ul>` : ''}
-      ${lifts.length ? `<p class="small note">${fl ? `No treino de força entra: <b>${lst(lifts)}</b>.` : `Com o objetivo de força "Força pra luta", entra também ${esc(lifts.join(', ').toLowerCase())} no treino de força.`}</p>` : ''}
+      ${lifts.length ? `<p class="small note">${fl ? `No treino de força entra: <b>${lst(lifts)}</b>.` : `<span>Com o objetivo de força "Força pra luta", entra também</span> ${lst(lifts)} <span>no treino de força.</span>`}</p>` : ''}
       <ul class="small">${w.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <p class="small muted">Base: ${w.ev.map(e => esc(ev(e)?.title)).filter(Boolean).join(' · ')}</p></details>`; }).join('')}
   </div>

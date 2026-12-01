@@ -26,16 +26,42 @@ const NUM = /\d+(?:[.,:]\d+)*/g;
 const norm = s => s.replace(/\s+/g, ' ').trim();
 const miss = new Set();
 // traduz um texto inteiro; devolve null se não souber
+function look(s) {
+  let out = DICT[s];
+  if (out != null) return out;
+  const nums = []; const key = s.replace(NUM, m => { nums.push(m); return `{${nums.length - 1}}`; });
+  const t = DICT[key]; if (t == null) return null;
+  return t.replace(/\{(\d+)\}/g, (_, i) => fmtNum(nums[+i] ?? ''));
+}
+// texto composto ("A. B. C", "Base: X · Y", "Trocar Arroz"): traduz pedaço por pedaço
+const SEP = /(\. |: | · |; | → |, |• |\n)/;
+const PRE = ['Trocar ', 'Ver execução: ', 'Próximo: ', 'Base: ', '· '];
+function piece(x) {
+  if (!/[A-Za-zÀ-ú]{2}/.test(x)) return x;
+  const t = look(x) ?? look(x + '.') ?? look(x + ':');
+  if (t != null) return look(x) != null ? t : t.replace(/[.:]$/, '');
+  for (const p of PRE) if (x.startsWith(p)) { const a = p === '· ' ? '·' : look(p.trim()), b = look(x.slice(p.length)); if (a != null && b != null) return a + ' ' + b; }
+  return null;
+}
+function split(s) {
+  if (!SEP.test(s)) return null;
+  const toks = s.split(SEP), out = []; let ok = 0, bad = 0, i = 0;
+  // guloso: pega o maior trecho seguido que o dicionário conhece
+  while (i < toks.length) {
+    if (i % 2) { out.push(toks[i]); i++; continue; }
+    let hit = null, j = toks.length - 1; if (j % 2) j--;
+    for (; j >= i; j -= 2) { const c = toks.slice(i, j + 1).join(''), t = piece(c.trim()); if (t != null && /[A-Za-zÀ-ú]{2}/.test(c)) { hit = c.replace(c.trim(), t); break; } }
+    if (hit != null) { out.push(hit); ok++; i = j + 1; }
+    else { if (/[A-Za-zÀ-ú]{3}/.test(toks[i])) bad++; out.push(toks[i]); i++; }
+  }
+  if (!ok || bad > ok) return null;
+  return out.join('');
+}
 export function tr(raw) {
   if (!DICT || !raw) return null;
   const s = norm(raw); if (!s || !/[A-Za-zÀ-ú]/.test(s)) return null;
-  let out = DICT[s];
-  if (out == null) {
-    const nums = []; const key = s.replace(NUM, m => { nums.push(m); return `{${nums.length - 1}}`; });
-    const t = DICT[key] ?? listRule(s);
-    if (t == null) { if (miss.size < 5000) miss.add(s); if (LANG === 'en' && /\d,\d/.test(s)) return raw.replace(NUM, fmtNum); return null; }
-    out = t.replace(/\{(\d+)\}/g, (_, i) => fmtNum(nums[+i] ?? ''));
-  }
+  let out = look(s) ?? listRule(s) ?? piece(s) ?? split(s);
+  if (out == null) { if (miss.size < 5000) miss.add(s); if (LANG === 'en' && /\d,\d/.test(s)) return raw.replace(NUM, fmtNum); return null; }
   // mantém o espaço das pontas (o texto pode estar colado num <b>)
   const a = raw.match(/^\s*/)[0], b = raw.match(/\s*$/)[0];
   return a + out + b;

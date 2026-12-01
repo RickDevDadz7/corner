@@ -71,12 +71,12 @@ export function whyEx(it, ctx = {}) {
   const e = EXERCISES[it.ex]; if (!e) return '';
   const sl = slotOf(it), parts = [];
   parts.push(sl ? SLOT[sl] : (TYPE[e.t] || ''));
-  if (!sl) { const mus = Object.entries(e.m || {}).sort((a, b) => b[1] - a[1]).map(([m]) => MUSCLES[m]).filter(Boolean); if (mus.length) parts.push('Trabalha ' + mus.slice(0, 3).join(', ').toLowerCase() + '.'); }
+  if (!sl) { const mus = Object.entries(e.m || {}).sort((a, b) => b[1] - a[1]).map(([m]) => MUSCLES[m]).filter(Boolean); if (mus.length) parts.push({ works: mus.slice(0, 3) }); }
   const sp = ctx.sports || [];
   const n = sl && SPORT_NOTE[sl] ? (sp.some(s => COMBAT.has(s)) && SPORT_NOTE[sl].combat) || (sp.includes('corrida') && SPORT_NOTE[sl].corrida) : '';
   if (n) parts.push(n);
   if (ctx.care) parts.push('Escolhido pensando na dor ou lesão que você marcou.');
-  return parts.filter(Boolean).join(' ');
+  return parts.filter(Boolean); // cada pedaço vira um <span> na tela (traduzido sozinho)
 }
 
 // resumo do dia: o que o treino trabalha e como encaixa no objetivo
