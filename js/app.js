@@ -263,7 +263,7 @@ const ROUTE_GATE = { cardapio: 'cardapio', rotina: 'rotina', rotinas: 'rotina', 
 // no Free: as 2 primeiras técnicas de cada categoria
 function techFree(t) { if (!t) return true; const same = TECHNIQUES.filter(x => x.cat === t.cat && x.sport.some(sp => t.sport.includes(sp))); return same.indexOf(t) < 2; }
 const lockTo = feat => { location.hash = '#planos-' + feat; };
-const PRICES = { pro: { m: 19.9, y: 149.9 }, premium: { m: 24.9, y: 179.9 } };
+const PRICES = { pro: { m: 24.9, y: 179.9 }, premium: { m: 34.9, y: 249.9 } };
 const brl = v => v.toFixed(2).replace('.', ',');
 function planosView(feat) {
   const y = !!S.ui.planY, f = FEAT[feat];
