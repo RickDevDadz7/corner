@@ -57,3 +57,6 @@ revoke all on function public.tairen_take(uuid, int, int) from public, anon, aut
 revoke all on function public.tairen_give(uuid) from public, anon, authenticated;
 grant execute on function public.tairen_take(uuid, int, int) to service_role;
 grant execute on function public.tairen_give(uuid) to service_role;
+
+-- O servidor (service_role) precisa ler e gravar o plano de cada pessoa (sem isso o teste grátis nunca era salvo)
+grant select, insert, update on public.tairen_plan to service_role;
