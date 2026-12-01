@@ -1,5 +1,5 @@
 import { EVIDENCE, EXERCISES, FOODS, MUSCLES, EQUIP, PUNCHES, MEALS, RESTR, RESTR_GROUPS, restrOf, SLOTS as XSLOTS } from './data.js';
-import { NEAT, GOALS, targets, adaptiveTDEE, buildPlan as plan_, suggest, dayKey, fmt, sessionKcal, movingAvg, equipment, comboPool, comboSpeech, sportsOf, sportDays, WEEKDAYS, wdOk, hOk, weekOf, weekdayOf } from './calc.js';
+import { NEAT, GOALS, targets, adaptiveTDEE, buildPlan as plan_, suggest, dayKey, fmt, sessionKcal, movingAvg, equipment, setEnvDay, envOf, comboPool, comboSpeech, sportsOf, sportDays, WEEKDAYS, wdOk, hOk, weekOf, weekdayOf } from './calc.js';
 import { SPORTS, SPORT_IDS, combatSession, runSession, paceTxt, paceKmh, parsePace, typesOf, metOf } from './sports.js';
 import { TECHNIQUES, TIRED, tiredFor, CATS, animate, thumbSVG } from './techniques.js';
 import { hasDemo, exThumb, exAnimate, demoSteps } from './exanim.js';
@@ -13,9 +13,10 @@ import * as sync from './sync.js';
 import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, sessionMin, stagnant, swapOptions } from './periodize.js';
 import { CONDITIONS, COND_GROUPS, BODY, condsOf, condFlag, condRestr, bodyOf, caps, bodyLabel, bodyCare, bodyNA, bodyFig } from './health.js';
 import { habits, daySchedule, hm } from './schedule.js';
-import { startTour, tourSeen, touring } from './tour.js';
+import { startTour, tourSeen, touring, tourStore, NEWS } from './tour.js';
 import * as RT from './rtimer.js';
 import * as G from './gps.js';
+import { whyEx, daySummary } from './why.js';
 import { MOB, MOB_IDS, MCATS, REGIONS, MOMENTS, LVL, SPORT_REG, buildRoutine, phasesOfRoutine, cleanRoutineMob, regionsOfMuscles } from './mobility.js';
 import { VERT, VY, VR, SAG0, spineOf, spineEmpty, dragSpine, spineSummary, complements, spineTips } from './spine.js';
 const buildPlan = p => plan_(p, S.prog);
@@ -59,7 +60,7 @@ function activePlan() {
   }) }));
   const vol = Object.fromEntries(Object.keys(MUSCLES).map(m => [m, 0]));
   for (const d of days) for (const it of d.items) for (const [m, f] of Object.entries(EXERCISES[it.ex].m)) vol[m] += it.sets * f * mult;
-  return { routine: r, freq, split: r.auto ? r.splitName : r.name, days, vol, home: p.env === 'casa', none: r.auto ? r.none : !days.length,
+  return { routine: r, freq, split: r.auto ? r.splitName : r.name, days, vol, home: envOf(p) === 'casa', none: r.auto ? r.none : !days.length,
     auto, gp, ci, rd, bk: blockNow(), tg: fit?.tg || tg, limited: fit?.limited || [], uncovered: fit?.uncovered || [], dropped: fit?.dropped || [], swapped: r.auto ? r.swapped || [] : tmpSw };
 }
 // ---------- Condições de saúde ----------
@@ -167,6 +168,21 @@ const blank = () => ({
   ui: { sport: null }, routines: { active: 'auto', list: {} }, del: {}, meta: { pt: 0, wt: {} }
 });
 const newId = sync.newId;
+// "Academia e casa": onde a pessoa treina hoje (escolhido na tela Força; vale só pro dia)
+const envChoice = () => S.ui?.envDay?.d === today() ? S.ui.envDay.v : (S.ui?.envLast || 'academia');
+setEnvDay(envChoice);
+// tutorial: guardado na conta (não aparece de novo em outro aparelho nem depois de entrar de novo)
+tourStore({
+  seen: () => !!S.seen?.tour,
+  done: k => { S.seen = S.seen || {}; S.seen[k || 'tour'] = Date.now(); if ((k || 'tour') === 'tour') for (const n of NEWS) S.seen[n.id] = S.seen[n.id] || Date.now(); save(true); }
+});
+// quem já usa o Tairen há dias (registros antigos) não precisa do tour completo: vê só as novidades
+const veteran = () => { const d = today(); return S.logs.workouts.some(w => w.date < d) || Object.keys(S.logs.food).some(x => x < d) || Object.keys(S.logs.weights).some(x => x < d); };
+function maybeTour() {
+  if (touring() || !S.profile || $('#nav').hidden || !/^#?(hoje)?$/.test(location.hash)) return;
+  if (!tourSeen()) { if (veteran()) { S.seen = S.seen || {}; S.seen.tour = Date.now(); save(true); } else return startTour(tourGo); }
+  const n = NEWS.find(x => !S.seen?.[x.id]); if (n) startTour(tourGo, n.steps, n.id);
+}
 let S = load();
 function load() {
   let raw = null;
@@ -222,7 +238,7 @@ async function tierRefresh() {
   if (!cloud.user()) { setTier(null); return; }
   try { const r = await fnCall({ op: 'status' }); if (r.ok) { setTier(await r.json()); if (location.hash.startsWith('#coach')) paintTier(); } } catch (e) { /* sem internet: fica a cópia */ }
 }
-function trialDays() { return TIER?.trial && TIER.trial_until ? Math.max(1, Math.ceil((Date.parse(TIER.trial_until) - Date.now()) / 864e5)) : 0; }
+function trialDays() { return TIER?.trial && TIER.trial_until ? Math.min(7, Math.max(1, Math.ceil((Date.parse(TIER.trial_until) - Date.now()) / 864e5))) : 0; }
 function tierLine() {
   if (!cloud.user()) return 'Entre na sua conta pra conversar';
   if (!TIER) return 'Seu treinador virtual (IA)';
@@ -440,10 +456,11 @@ function weightChart() {
 }
 // barra da tela Hoje: deixa claro o que já foi e o que falta (a bar() original continua na Nutrição)
 function macroBar(name, v, max, color) {
-  const pct = Math.min(100, max ? v / max * 100 : 0), left = Math.max(0, max - v);
-  return `<div class="bar mbar"><div class="bar-top"><span>${name}</span><span class="mono">${fmt(v, 0)}<i>/${fmt(max, 0)}g</i></span></div>
+  // meta é um alvo aproximado (não um número exato): arredonda de 5 em 5 e ±10% já conta como na faixa
+  const r5 = x => Math.round(x / 5) * 5, pct = Math.min(100, max ? v / max * 100 : 0), left = Math.max(0, max - v);
+  return `<div class="bar mbar"><div class="bar-top"><span>${name}</span><span class="mono">${fmt(v, 0)}<i>/~${fmt(r5(max), 0)}g</i></span></div>
     <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
-    <small class="left">${v >= max && max ? 'meta batida ✓' : `faltam ${fmt(left, 0)} g`}</small></div>`;
+    <small class="left">${max && v >= max * 0.9 ? 'na faixa ✓' : `faltam ~${fmt(Math.max(5, r5(left)), 0)} g`}</small></div>`;
 }
 // garrafa de água: enche até o traço do ideal e continua acima dele (sem teto)
 let lastWaterPct = null, wlOpen = false, clearArm = 0, comoOpen = false;
@@ -521,15 +538,16 @@ function agendaCard() {
   const plan = wk.days[weekdayOf(today())].map(x => ({ a: x.a, h: x.h, n: x.a === 'forca' ? 'Treino de força' : SPORTS[x.a]?.n || '', min: x.a === 'forca' ? Math.round(+p.liftMin) || 45 : +sp[x.a]?.min || 60 }));
   const items = daySchedule(wk.explicit ? plan : [], mealsFor().filter(m => m.id !== 'extra').map(m => m.id), hab, { weight: latestWeight(), water: T().water });
   const noTime = wk.explicit && plan.length && plan.every(x => !x.h);
-  const li = x => `<li class="ag-${x.k}"><span class="mono">${hm(x.m)}</span><span class="agi" aria-hidden="true"></span><span>${esc(x.t)}${x.usual ? ' <small class="muted">(seu horário de costume)</small>' : ''}</span></li>`;
   const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
-  const next = items.filter(x => x.m >= now - 20).slice(0, 3);
+  const next = new Set(items.filter(x => x.m >= now - 20).slice(0, 3));
+  // uma lista só: fechada mostra as próximas 3; aberta mostra o resto do dia no lugar (sem repetir)
+  const li = x => `<li class="ag-${x.k}${next.has(x) ? '' : ' agx'}${x.m < now - 20 ? ' agpast' : ''}"><span class="mono">${hm(x.m)}</span><span class="agi" aria-hidden="true"></span><span>${esc(x.t)}${x.usual ? ' <small class="muted">(seu horário de costume)</small>' : ''}</span></li>`;
   return `<div class="card" id="h-agenda"><small class="cat">Seu dia, hora a hora</small>
-    ${next.length ? `<ol class="agenda">${next.map(li).join('')}</ol>` : '<p class="small muted">Por hoje é isso. Amanhã tem mais.</p>'}
-    <details class="agall" ${S.ui.agOpen ? 'open' : ''}><summary>Ver o dia todo</summary>
+    ${next.size ? '' : '<p class="small muted">Por hoje é isso. Amanhã tem mais.</p>'}
     <ol class="agenda">${items.map(li).join('')}</ol>
+    ${items.length > next.size ? `<details class="agall" ${S.ui.agOpen ? 'open' : ''}><summary><span class="ag-o">Ver o dia todo</span><span class="ag-c">Ver menos</span></summary>
     ${!wk.explicit ? '<p class="small muted">Marque seus dias e horários de treino em Perfil › Minha semana pra encaixar pré e pós-treino.</p>' : noTime ? '<p class="small muted">Coloque o horário dos treinos em Perfil › Minha semana pra encaixar pré e pós-treino.</p>' : ''}
-    ${hab.n < 3 ? '<p class="small muted">Registrando refeições e água na hora, o Tairen aprende seus horários.</p>' : ''}</details></div>`;
+    ${hab.n < 3 ? '<p class="small muted">Registrando refeições e água na hora, o Tairen aprende seus horários.</p>' : ''}</details>` : ''}</div>`;
 }
 // ---------- Perfil: seções recolhíveis e Minha semana ----------
 // perfil novo: tudo aberto; editando: fechado com resumo de uma linha
@@ -580,12 +598,12 @@ views.onboarding = () => {
     <label class="cut-only">Ritmo de perda ${sel('rate', { 0.5: '0,5% do peso/semana (recomendado)', 0.75: '0,75%/semana', 1: '1%/semana (agressivo)' }, p.rate || 0.5)}</label>
     <label>Experiência de treino ${sel('experience', { iniciante: 'Iniciante (< 1 ano)', intermediario: 'Intermediário (1–3 anos)', avancado: 'Avançado (3+ anos)' }, p.experience || 'intermediario')}</label>`)}
     ${psec('semana', 'Minha semana', S.profile ? weekSummary(p) : '', weekEditor(p))}
-    ${psec('forca', 'Treino de força', S.profile ? `${p.env === 'academia' ? 'Academia' : 'Em casa'} · ${esc(Math.round(+p.liftMin) || 40)} min · ${esc(TGOALS[tgoalOf(p)].n.toLowerCase())}${TGOALS[p.tgoal2] && p.tgoal2 !== tgoalOf(p) ? ' + ' + esc(TGOALS[p.tgoal2].n.toLowerCase()) : ''}` : '', `
+    ${psec('forca', 'Treino de força', S.profile ? `${p.env === 'academia' ? 'Academia' : p.env === 'ambos' ? 'Academia e casa' : 'Em casa'} · ${esc(Math.round(+p.liftMin) || 40)} min · ${esc(TGOALS[tgoalOf(p)].n.toLowerCase())}${TGOALS[p.tgoal2] && p.tgoal2 !== tgoalOf(p) ? ' + ' + esc(TGOALS[p.tgoal2].n.toLowerCase()) : ''}` : '', `
     <div class="grid2">
-      <label>Onde ${sel('env', { casa: 'Em casa / calistenia', academia: 'Academia' }, p.env || 'casa')}</label>
+      <label id="p-local">Onde ${sel('env', { casa: 'Em casa / calistenia', academia: 'Academia', ambos: 'Academia e casa' }, p.env || 'casa')}</label>
       <label>Min. por sessão <input name="liftMin" inputmode="numeric" value="${esc(p.liftMin ?? 40)}"></label>
     </div>
-    <fieldset class="equip"><legend>O que você tem em casa?</legend>
+    <fieldset class="equip"><legend>O que você tem em casa?</legend>${p.env === 'ambos' ? '<small class="muted" style="flex-basis:100%">Na tela Força você escolhe, a cada dia, se o treino é na academia ou em casa.</small>' : ''}
       ${Object.entries(EQUIP).map(([k, v]) => `<label class="check"><input type="checkbox" name="equip" value="${k}" ${(p.equip || []).includes(k) ? 'checked' : ''}><span>${esc(v)}</span></label>`).join('')}
       <small class="muted">Sem nada marcado = só peso corporal (${gl('calistenia', 'calistenia')}). O Tairen escolhe os exercícios pelo que você tem.</small>
     </fieldset>
@@ -667,7 +685,7 @@ views.hoje = () => {
       ${ring(f.k, t.kcal, f.k > t.kcal ? '+' + fmt(f.k - t.kcal, 0) : fmt(Math.max(0, t.kcal - f.k), 0), f.k > t.kcal ? 'kcal acima' : 'kcal restantes')}
       <div class="grow">${macroBar('Proteína', f.p, t.protein, 'var(--acc)')}${macroBar('Carboidrato', f.c, t.carbs, 'var(--cyan)')}${macroBar('Gordura', f.f, t.fat, 'var(--amber)')}${macroBar('Fibras', f.fb, t.fiber, 'var(--ink2)')}</div>
     </div>
-    <p class="kcalline small"><b class="mono">${fmt(f.k, 0)}</b> de <b class="mono">${fmt(t.kcal, 0)}</b> kcal consumidas</p>
+    <p class="kcalline small"><b class="mono">${fmt(f.k, 0)}</b> de <b class="mono">~${fmt(Math.round(t.kcal / 50) * 50, 0)}</b> kcal consumidas<br><span class="muted">Metas aproximadas: chegar perto (±10%) já está ótimo. O Tairen ajusta pela tendência do seu peso.</span></p>
     <div class="mealrow">${mealsFor().map(m => `<a href="#nutri" class="mchip ${mealsDone.has(m.id) ? 'on' : ''}" title="${esc(m.n)}"><span>${m.ico}</span><small>${esc(m.n.split(' ')[0])}</small></a>`).join('')}</div>
     <a class="btn small block" href="#nutri">+ Registrar refeição</a>
   </div>
@@ -880,24 +898,28 @@ function pantryBox() {
     <button class="btn small block" data-act="menuMake">Refazer o cardápio com a despensa</button>
   </details>`;
 }
+// lista de compras viva: sempre a partir de hoje, pra 1, 3 ou 7 dias; acompanha o cardápio (trocou um alimento, a lista muda)
+const shopDays = () => { const n = [1, 3, 7].includes(S.ui.shop?.n) ? S.ui.shop.n : 3; return [...Array(n)].map((_, i) => { const d = new Date(today() + 'T12:00'); d.setDate(d.getDate() + i); return dayKey(d); }); };
+function shopEnsure() { let made = false; for (const k of shopDays()) if (!menuOf(k)) { makeMenu(k); made = true; } if (made) save(true); }
 function shopBox() {
-  const sh = S.ui.shop; if (!sh?.from || !/^\d{4}-\d{2}-\d{2}$/.test(sh.from)) return '';
-  const days = [...Array(7)].map((_, i) => { const d = new Date(sh.from + 'T12:00'); d.setDate(d.getDate() + i); return dayKey(d); });
+  const sh = S.ui.shop || (S.ui.shop = { n: 3, done: {} }); const n = [1, 3, 7].includes(sh.n) ? sh.n : 3;
+  const days = shopDays();
   const plans = days.map(d => { const m = solvedMenu(d); if (!m) return null; return { meals: Object.fromEntries(Object.entries(m.sol.meals).filter(([k]) => !m.plan.meals[k]?.done)) }; }).filter(Boolean);
   if (!plans.length) return '';
   const P = S.ui.pantry || {}, done = sh.done || {}, list = shoppingList(plans);
   const have = list.filter(x => x.src.some(n => P[n] === 'tem')), buy = list.filter(x => !have.includes(x));
   const groups = ['Hortifruti', 'Açougue e peixaria', 'Laticínios e ovos', 'Mercearia'];
   const row = x => `<li class="${done[x.n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(x.n)}" ${done[x.n] ? 'checked' : ''}><span>${esc(x.n)}</span></label><span class="mono small">${esc(shopQty(x))}</span></li>`;
-  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${plans.length} ${plans.length === 1 ? 'dia' : 'dias'} a partir de ${sh.from.split('-').reverse().slice(0, 2).join('/')} · ${buy.length} itens</small></summary>
-    <p class="small muted">Arroz, feijão, carnes e afins já vêm convertidos pro peso cru.</p>
+  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${buy.length} itens</small></summary>
+    <div class="segs small">${[[1, 'Hoje'], [3, '3 dias'], [7, '7 dias']].map(([v, l]) => `<button class="${n === v ? 'on' : ''}" data-act="shopN" data-v="${v}">${l}</button>`).join('')}</div>
+    <p class="small muted">Acompanha o cardápio: trocou um alimento ou comeu uma refeição, a lista se ajusta. Arroz, feijão, carnes e afins vêm no peso cru. Marcou “tenho” na despensa, vai pro fim da lista.</p>
     ${groups.map(g => { const it = buy.filter(x => x.group === g); return it.length ? `<small class="cat">${g}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
     ${have.length ? `<small class="cat">Você já tem (confira se dá)</small><ul class="list shop">${have.map(row).join('')}</ul>` : ''}
     <button class="btn small block" data-act="shopShare">Copiar / compartilhar lista</button>
   </details>`;
 }
 views.cardapio = () => {
-  autoMenu();
+  autoMenu(); shopEnsure();
   const m = solvedMenu(), tr = menuTrain(), dt = m ? m.dt : dayTargets(T(), tr, trainDaysWeek()), td = trainDaysWeek();
   const P = S.ui.pantry || {};
   const mealHTML = meal => {
@@ -1242,7 +1264,7 @@ function bindRestrBox(form) {
 
 function foodPickHTML(i) {
   const fd = FOODS[i];
-  return `<form id="pickForm" class="pick" data-i="${i}"><b>${esc(fd.n)}</b>
+  return `<form id="pickForm" class="pick" data-i="${i}"><div class="row"><b class="grow">${esc(fd.n)}</b><button class="btn small ghost pickx" type="button" data-act="pickClose" aria-label="Fechar">✕</button></div>
     <div class="row gap"><input name="g" inputmode="decimal" value="${esc(fd.g)}" aria-label="quantidade"><span>${/\(ml\)/.test(fd.n) ? 'ml' : 'g'}</span><button class="btn small primary" type="submit">Adicionar</button></div>
     <small class="muted" id="pickInfo"></small>${hitsOf(fd.n).length ? `<p class="rwarn small">⚠ Tem ${esc(hitsOf(fd.n).map(k => RESTR[k].n.toLowerCase()).join(' e '))}, que você está evitando.</p>` : ''}</form>`;
 }
@@ -1266,6 +1288,7 @@ views.treino = () => {
   <div class="card rcard" id="t-rotina">
     <div class="row between"><small class="cat">Minha rotina</small><span class="rbadge">Ativa</span></div>
     <h2>${esc(r.auto ? plan.split : r.name)}</h2>
+    ${S.profile.env === 'ambos' && r.auto ? `<div class="row gap envday"><small class="muted">Hoje eu treino</small><div class="segs small">${[['academia', 'Na academia'], ['casa', 'Em casa']].map(([v, n]) => `<button class="${envChoice() === v ? 'on' : ''}" data-act="envDay" data-v="${v}">${n}</button>`).join('')}</div></div>` : ''}
     <p class="small muted">${plan.freq} ${plan.freq === 1 ? 'treino' : 'treinos'} por semana${plan.freq > plan.days.length ? ` · ${esc(plan.days.map(d => d.name.split(' ').pop()).join(' e '))} alternando` : ''}${r.auto ? ' · recomendada pelo seu perfil, se ajusta sozinha' : r.split !== 'custom' ? ' · ' + esc(SPLIT_DEFS[r.split].n) : ''}${plan.home ? ' · em casa' : ''}</p>
     ${cycleBox(plan)}
     ${plan.days.length ? `<ul class="rsess">${(rec => plan.days.map((d, i) => { const last = lastDoneOf(d.sid), mus = musclesOf(d.items).slice(0, 3); return `<li class="${i === nx ? 'next' : ''}">
@@ -1428,7 +1451,7 @@ views.rotinas = () => {
     ${saved.map(x => row(x.id, x.name, `${x.sessions.length} ${x.sessions.length === 1 ? 'sessão' : 'sessões'} · ${SPLIT_DEFS[x.split].n}`, R.active === x.id, true)).join('')}
   </ul><p class="small muted">Trocar de rotina não apaga nada: o histórico fica guardado por exercício.</p></div>
   <small class="cat pad">Nova rotina</small>
-  <p class="small muted pad">Montada com seu perfil: ${esc(GOALS[P.goal] || '')} · ${esc(P.experience || '')} · ${P.env === 'casa' ? 'em casa' + ((P.equip || []).length ? ' com ' + P.equip.map(k => EQUIP[k]).join(', ') : ', só peso corporal') : 'academia'}. <a href="#perfil">Mudar</a></p>
+  <p class="small muted pad">Montada com seu perfil: ${esc(GOALS[P.goal] || '')} · ${esc(P.experience || '')} · ${envOf(P) === 'casa' ? 'em casa' + ((P.equip || []).length ? ' com ' + P.equip.map(k => EQUIP[k]).join(', ') : ', só peso corporal') : 'academia'}. <a href="#perfil">Mudar</a></p>
   ${Object.entries(SPLIT_DEFS).map(([k, d]) => `<div class="card split ${k === rec.split ? 'rec' : ''}"><div class="row between"><h3>${esc(d.n)}</h3>${k === rec.split ? '<span class="rbadge">Recomendada</span>' : ''}</div>
     <p class="small">${esc(d.d)}</p>
     <div class="row gap">${Object.keys(d.opts).map(n => `<button class="btn small" data-act="rtNew" data-s="${k}" data-d="${n}">${k === 'custom' ? 'Começar do zero' : `${n}x por semana`}</button>`).join('')}</div></div>`).join('')}`;
@@ -1462,13 +1485,16 @@ views.rotina = () => {
   <p class="small muted pad">As mudanças são salvas na hora. Mudar a rotina não altera os treinos que você já registrou.</p>`;
 };
 // ver a sessão sem começar o treino (prescrição)
+const whyBox = it => { const t = whyEx(it, { sports: mySports(), care: !!(it.was || (it.care && it.care.length)) }); return t ? `<details class="why"><summary>Por que este exercício?</summary><p class="small">${esc(t)}</p></details>` : ''; };
+const sumBox = (plan, d) => `<div class="card daysum"><small class="cat">Resumo do treino</small><p class="small">${esc(daySummary(d.items, plan.auto ? tgoalOf(S.profile) : '', musclesOf(d.items).slice(0, 4).join(', ') || 'corpo todo'))}</p></div>`;
 views.ver = (idx) => {
   const plan = activePlan(), d = plan.days[+idx];
   if (!d) { location.hash = '#treino'; return ''; }
   return `<section class="head"><div><a href="#treino" class="backlink">← Força</a><h1>${esc(d.name)}</h1></div></section>
   <p class="small muted pad">${d.items.length} exercícios · ${d.items.reduce((a, b) => a + b.sets, 0)} séries · ${esc(musclesOf(d.items).join(', '))}</p>
+  ${sumBox(plan, d)}
   ${d.items.map((it, i) => { const e = EXERCISES[it.ex]; return `<div class="card exv"><div class="row between"><h3>${i + 1}. ${esc(it.name)}</h3><span class="chip">${it.sets}×${repsOf(it)}${e.u && e.u !== 's' && e.u !== 'm' ? e.u : e.u === 's' ? ' s' : ''}</span></div>
-    <p class="small">${esc(e.cue)}</p>${demoBtn(it.ex)}${swapBlock(it, d)}
+    <p class="small">${esc(e.cue)}</p>${whyBox(it)}${demoBtn(it.ex)}${swapBlock(it, d)}
     <p class="small muted">Descanso ${esc(it.rest)}${rirTxt(it.rir)}${e.req.length ? ` · precisa: ${esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', '))}` : ''}</p></div>`; }).join('')}
   ${S.logs.workouts.some(w => w.date === today()) ? '<p class="small muted pad">Força de hoje já feita. Essa sessão libera amanhã.</p>' : d.items.length ? `<a class="btn primary block" href="#sessao-${idx}">Começar este treino</a>` : `<a class="btn block" href="#rotina">Adicionar exercícios</a>`}`;
 };
@@ -1595,7 +1621,7 @@ views.sessao = (idx) => {
     ${doneN ? '' : `<button class="btn small block mt" data-act="mobPre" data-sport="forca" data-sid="${day.idx}">Fazer aquecimento · 8 min</button>`}
     <small class="muted">Depois, 1–2 séries leves no primeiro exercício.</small>
     ${plan.auto && plan.ci.deload ? '<p class="small note">Semana leve: metade das séries e ~10% menos carga. Saia do treino com energia sobrando.</p>' : ''}${preTrainTips()}</div>
-  ${doneN ? '' : earlyWarn(plan, day)}
+  ${doneN ? '' : sumBox(plan, day) + earlyWarn(plan, day)}
   ${day.items.map((it, xi) => {
     const e = EXERCISES[it.ex], last = lastFor(it.ex), sg = suggest(it, last?.sets);
     const unit = e.u === 's' ? 's' : e.u === 'm' ? 'm' : 'reps';
@@ -1618,7 +1644,7 @@ views.sessao = (idx) => {
       ${it.care.length ? `<p class="small care">⚠ Cuidado (${esc(it.care.join(', '))}): carga moderada, técnica perfeita e pare se doer.</p>` : ''}${it.bodyCare ? `<p class="small care">${esc(it.bodyCare)}</p>` : ''}
       <div class="presc"><small class="cat">Prescrição</small><span><b>${it.sets} séries</b>${it.sets !== it.base ? ` <small>(${it.sets > it.base ? '+' : ''}${it.sets - it.base} esta semana)</small>` : ''} · <b>${repsOf(it)}</b> ${unit}${e.u && !['s', 'm'].includes(e.u) ? ' ' + esc(e.u) : ''} · descanso <b>${esc(it.rest)}</b>${rirTxt(it.rir)}</span></div>
       <p class="small">${esc(e.cue)}${e.req.length ? ` <span class="muted">· ${esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', '))}</span>` : ''}</p>
-      ${demoBtn(it.ex)}
+      ${whyBox(it)}${demoBtn(it.ex)}
       ${swapBlock(it, day, { i: xi })}
       <div class="progbox"><small class="cat">Orientação de progressão</small>
         <p class="small">${gl('faixa', 'Faixa')}: <b>${repsOf(it)} ${unit}</b>. ${e.vars ? `Quando fizer ${it.hi}+ em todas as séries, avance pro próximo nível.` : e.inc ? `Quando fizer ${it.hi} em todas as séries, suba ${fmt(e.inc)} kg e volte pra ${it.lo}.` : e.t === 'power' ? 'Potência: qualidade acima de cansaço.' : `Quando fizer ${it.hi} em todas as séries, aumente a dificuldade.`}</p>
@@ -2732,11 +2758,12 @@ function coachContext() {
 ESPORTES: ${Object.entries(sp).map(([id, s]) => `${SPORTS[id]?.n} ${s.days}x/semana, ${s.min} min, ${typesOf(id, s).map(k => SPORTS[id]?.types[k]?.n).join(' + ')}, ${s.where}`).join('; ') || 'nenhum'}.
 ${sp.corrida || runLog().length ? `CORRIDA (registros): km por semana, da mais recente: ${[0, 1, 2, 3].map(b => kmTxt(weekKm(b), 1)).join(', ')}. Últimas: ${runLog().slice(0, 3).map(r => `${r.date} ${kmTxt(+r.km, 1)} km em ${hms(runSec(r))} (${paceTxt(runSec(r) / r.km)}/km)`).join('; ') || 'nenhuma'}. Recordes: ${Object.entries(runBests()).map(([L, b]) => `${G.EFF_N[L]} ${hms(b.s)}`).join(', ') || 'nenhum'}.
 ` : ''}SEMANA: ${(() => { const w = weekOf(p); return w.explicit ? w.days.map((l, i) => `${WEEKDAYS[i]}: ${l.length ? l.map(x => (x.a === 'forca' ? 'força' : SPORTS[x.a]?.n) + (x.h ? ' ' + x.h : '')).join(', ') : 'descanso'}`).join('; ') : 'dias não marcados'; })()}. HORÁRIOS DE COSTUME (dos registros): ${(() => { const h = habits(S.logs, today()); const l = Object.entries(h.meals).map(([k, m]) => `${MEALS.find(x => x.id === k)?.n || k} ${hm(m)}`); if (h.lift != null) l.push('força ' + hm(h.lift)); return l.join(', ') || 'ainda sem dados'; })()}.
-FORÇA: ${p.liftDays}x/semana (${p.env === 'casa' ? 'em casa; equipamento: ' + ((p.equip || []).map(k => EQUIP[k]).join(', ') || 'só peso corporal/calistenia') : 'academia'}). ${Math.round(+p.liftMin) || 45} min/sessão. Objetivo do treino: ${TGOALS[tgoalOf(p)].n}.${injuriesOf(p).length ? ' Poupar: ' + injuriesOf(p).map(k => INJURIES[k].n).join(', ') + '.' : ''}${focusOf(p).length ? ' Prioridade: ' + focusOf(p).map(m => MUSCLES[m]).join(', ') + '.' : ''}${condsOf(p).length ? ' Condições de saúde: ' + condsOf(p).map(k => CONDITIONS[k].n).join(', ') + '.' : ''}${spineSummary(spineOf(p)).length ? ' Coluna (desenho do usuário, estimativa): ' + spineSummary(spineOf(p)).join(' ') : ''}${bodyOf(p).length ? ' Corpo: ' + bodyOf(p).map(k => BODY[k]).join(', ') + ' (adapte exercícios).' : ''}
+FORÇA: ${p.liftDays}x/semana (${p.env === 'ambos' ? 'treina em academia e em casa; hoje: ' + envOf(p) + '; ' : ''}${envOf(p) === 'casa' ? 'em casa; equipamento: ' + ((p.equip || []).map(k => EQUIP[k]).join(', ') || 'só peso corporal/calistenia') : 'academia'}). ${Math.round(+p.liftMin) || 45} min/sessão. Objetivo do treino: ${TGOALS[tgoalOf(p)].n}.${injuriesOf(p).length ? ' Poupar: ' + injuriesOf(p).map(k => INJURIES[k].n).join(', ') + '.' : ''}${focusOf(p).length ? ' Prioridade: ' + focusOf(p).map(m => MUSCLES[m]).join(', ') + '.' : ''}${condsOf(p).length ? ' Condições de saúde: ' + condsOf(p).map(k => CONDITIONS[k].n).join(', ') + '.' : ''}${spineSummary(spineOf(p)).length ? ' Coluna (desenho do usuário, estimativa): ' + spineSummary(spineOf(p)).join(' ') : ''}${bodyOf(p).length ? ' Corpo: ' + bodyOf(p).map(k => BODY[k]).join(', ') + ' (adapte exercícios).' : ''}
 METAS: ${t.kcal} kcal, P ${t.protein} g, C ${t.carbs} g, G ${t.fat} g, água ${t.water} ml. Gasto estimado ${Math.round(t.tdee)} kcal (${t.source}).
 HOJE: ${WEEKDAYS[weekdayOf(today())]}, ${(() => { const l = weekOf(p).days[weekdayOf(today())]; return l.length ? 'marcado: ' + l.map(x => x.a === 'forca' ? 'força' : SPORTS[x.a]?.n).join(', ') : 'descanso'; })()}. Consumido ${Math.round(dayFood().k)} kcal, P ${Math.round(dayFood().p)} g.
 CICLO: ${plan.auto ? `ciclo ${plan.ci.cycle}, semana ${plan.ci.week} de ${plan.ci.total}${plan.ci.deload ? ' (semana leve)' : ''}${plan.rd.hold ? ', volume segurado (falhas/dor)' : ''}` : 'progressão automática desligada'}.
 PLANO DE FORÇA: ${plan.split}: ${plan.days.map(d => d.name + ' [' + d.items.map(i => i.name + ' ' + i.sets + 'x' + i.lo + '-' + i.hi).join(', ') + ']').join(' | ')}.
+RECUPERAÇÃO (o Tairen soma as séries dos últimos treinos registrados, inclusive as indiretas pela fração do músculo, ex.: supino conta parte pro ombro e tríceps; 3+ séries efetivas = músculo ainda descansando até 48 h; Schoenfeld 2016 sugere 48–72 h): ${(() => { const r = recentMuscles(); const l = Object.entries(r).map(([m, h]) => `${MUSCLES[m]} treinado há ${Math.round(h)} h`); return l.join(', ') || 'nenhum músculo treinado pesado nas últimas 48 h'; })()}.
 PONTOS FRACOS: ${S.weak.map(id => { const w = weakAll.find(x => x.id === id); return w ? `${SPORTS[w.sport].n}: ${w.n}` : ''; }).filter(Boolean).join(', ') || 'não informados'}.
 CARTAS DE EVIDÊNCIA:
 ${EVIDENCE.map(e => `- [${e.level}] ${e.title}: ${e.do} (${e.refs.join('; ')})`).join('\n')}`;
@@ -2817,7 +2844,7 @@ async function askCoach(q) {
       pending.cards = offlineAnswer(q).cards; return done();
     }
     if (res.status === 401) throw Object.assign(new Error('auth'), { code: 'signed_out' });
-    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw Object.assign(new Error('HTTP ' + res.status), { code: 'server', why: (j.error || res.status) + (j.status ? ' ' + j.status : '') }); }
     const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', bad = false, last = 0;
     for (;;) {
       const { value, done: end } = await rd.read(); if (end) break;
@@ -2834,7 +2861,10 @@ async function askCoach(q) {
     if (TIER && TIER.left > 0) { TIER.left--; setTier(TIER); }
     pending.text = pending.text.trim(); delete pending.cards;
   } catch (e) {
-    pending.text = e.code === 'signed_out' ? 'Sua sessão expirou. Entra de novo na conta (Perfil). Enquanto isso, o que a ciência diz:' : 'Fiquei sem conexão agora. Enquanto isso, o que a ciência diz:';
+    pending.text = e.code === 'signed_out' ? 'Sua sessão expirou. Entra de novo na conta (Perfil). Enquanto isso, o que a ciência diz:'
+      : e.code === 'server' ? `Não consegui responder agora (código ${e.why}). Tenta de novo em alguns minutos. Enquanto isso, o que a ciência diz:`
+      : navigator.onLine === false ? 'Você está sem internet. Enquanto isso, o que a ciência diz:'
+      : `Não consegui responder agora${e.message === 'ai' ? ' (a IA não respondeu)' : ''}. Tenta de novo. Enquanto isso, o que a ciência diz:`;
     pending.cards = offlineAnswer(q).cards;
   }
   done(); setTimeout(tierRefresh, 1500);
@@ -2903,7 +2933,7 @@ async function afterLogin() {
   GATE.busy = false; cloudLoading = false;
 
   try { history.replaceState(null, '', location.pathname + (S.profile ? '#hoje' : '#perfil')); } catch (e) { }
-  rendered = ''; go(); window.scrollTo(0, 0);
+  rendered = ''; go(); window.scrollTo(0, 0); setTimeout(maybeTour, 800);
 }
 
 views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
@@ -2968,6 +2998,9 @@ function go(force) {
   const y = window.scrollY; render();
   if (changed && !/conta/.test(h)) window.scrollTo(0, 0); else window.scrollTo(0, y);
 }
+// de onde a pessoa veio pra tela da coluna (ao salvar, volta pra lá)
+let spFrom = '#perfil';
+window.addEventListener('hashchange', e => { try { const o = new URL(e.oldURL).hash, n = new URL(e.newURL).hash; if (n === '#coluna' && o && o !== '#coluna') spFrom = /^#(perfil|treino)/.test(o) ? o.split('-')[0] : '#perfil'; } catch (er) { } });
 window.addEventListener('hashchange', go);
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
@@ -2983,7 +3016,7 @@ function bindAfter(v, arg) {
   if (pf) {
     const cutVis = () => pf.querySelector('.cut-only').style.display = pf.goal.value === 'cut' ? '' : 'none';
     pf.goal.addEventListener('change', cutVis); cutVis();
-    const eqVis = () => pf.querySelector('.equip').style.display = pf.env.value === 'casa' ? '' : 'none';
+    const eqVis = () => pf.querySelector('.equip').style.display = pf.env.value !== 'academia' ? '' : 'none';
     pf.env.addEventListener('change', eqVis); eqVis();
     pf.querySelectorAll('[data-wrow]').forEach(cb => cb.addEventListener('change', () => {
       const id = cb.dataset.wrow; cb.closest('.chipbtn').classList.toggle('on', cb.checked);
@@ -3228,7 +3261,7 @@ document.addEventListener('click', async e => {
   if (a === 'spineSave') {
     if (!S.profile.healthOk && !spConsent) { toast('Marque a autorização pra guardar a informação de saúde.'); return; }
     if (!S.profile.healthOk) S.profile.healthOk = today();
-    S.profile.spine = spineOf({ spine: spEdit }); spEdit = null; save(true); toast('Coluna salva: complementares atualizados'); location.hash = '#treino';
+    S.profile.spine = spineOf({ spine: spEdit }); spEdit = null; save(true); toast('Coluna salva: complementares atualizados'); location.hash = spFrom;
   }
   if (a === 'clearWater') {
     // dois toques: o primeiro arma, o segundo (em até 4 s) apaga
@@ -3282,9 +3315,10 @@ document.addEventListener('click', async e => {
       if (!cur || !(cur.edited === true || menuMeals().some(x => cur.meals[x]?.done))) makeMenu(k); // mantém o que a pessoa escolheu ou já comeu
       prev = new Set(Object.values(S.ui.menu[k].meals).flatMap(x => Object.values(x.pick || {})));
     }
-    S.ui.shop = { from: start, done: {} }; shopOpen = true; save(true); render(); toast('7 dias planejados');
+    S.ui.shop = { n: 7, done: S.ui.shop?.done || {} }; shopOpen = true; save(true); render(); toast('7 dias planejados');
     requestAnimationFrame(() => $('#c-lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
+  if (a === 'shopN') { S.ui.shop = { ...(S.ui.shop || {}), n: +el.dataset.v }; shopOpen = true; save(true); render(); return; }
   if (a === 'pStrict') { S.ui.pStrict = el.checked; save(true); }
   if (a === 'shopShare') {
     const txt = [...document.querySelectorAll('#c-lista li')].filter(li => !li.classList.contains('got')).map(li => `• ${li.querySelector('span').textContent} — ${li.querySelector('.mono').textContent}`).join('\n');
@@ -3299,8 +3333,9 @@ document.addEventListener('click', async e => {
   if (a === 'reAdd') { const r = recentFoods()[+el.dataset.r]; if (r) { const { id, t, m, ...rest } = r.it; addFood(rest); } }
   if (a === 'foodCat') { foodCat = el.dataset.c; const q = $('#foodSearch')?.value || ''; render(); const i = $('#foodSearch'); if (i) { i.value = q; i.dispatchEvent(new Event('input')); } }
   if (a === 'qty') { const it = (S.logs.food[curDay()] || []).find(x => x.id === el.dataset.id); if (it) { const st = stepOf(it), cur = amtOf(it); setAmount(it.id, Math.max(st, cur + st * +el.dataset.d)); } }
+  if (a === 'pickClose') { $('#foodPick').innerHTML = ''; }
   if (a === 'pickFood') {
-    const i = +el.dataset.i; $('#foodPick').innerHTML = foodPickHTML(i);
+    const i = +el.dataset.i; if ($('#pickForm')?.dataset.i === String(i)) { $('#foodPick').innerHTML = ''; return; } $('#foodPick').innerHTML = foodPickHTML(i);
     const f = $('#pickForm'), info = $('#pickInfo');
     const upd = () => { const g = num(f.g.value) || 0, fd = FOODS[i], m = g / 100; info.textContent = `${fmt(fd.k * m, 0)} kcal · P ${fmt(fd.p * m)} · C ${fmt(fd.c * m)} · G ${fmt(fd.f * m)} · Fibra ${fmt(fd.fb * m)}`; };
     f.g.addEventListener('input', upd); upd(); f.g.focus({ preventScroll: true }); f.g.select();
@@ -3473,13 +3508,14 @@ document.addEventListener('click', async e => {
     rtArm = null; editRoutine(r => { r.sessions = r.sessions.filter(x => x.id !== sId); });
   }
   if (a === 'rtSessNew') editRoutine(r => { if (r.sessions.length < 14) r.sessions.push({ id: 's' + newId().slice(0, 8), name: `Treino ${r.sessions.length + 1}`, items: [] }); });
+  if (a === 'envDay') { const v = el.dataset.v === 'casa' ? 'casa' : 'academia'; S.ui.envDay = { d: today(), v }; S.ui.envLast = v; save(); render(); toast(v === 'casa' ? 'Treino de hoje montado pra casa' : 'Treino de hoje montado pra academia'); return; }
   if (a === 'addStrength') { Object.assign(S.profile, { liftDays: 2, env: S.profile.env || 'casa' }); save(true); render(); toast('2 treinos de força adicionados'); }
   if (a === 'techPause' && anim) { el.textContent = anim.toggle() ? '▶ Continuar' : '❚❚ Pausar'; }
   if (a === 'techSpeed' && anim) { anim.setSpeed(+el.dataset.s); el.parentNode.querySelectorAll('[data-act=techSpeed]').forEach(b => b.classList.toggle('on', b === el)); }
   if (a === 'techCat') { techCat = el.dataset.c; render(); }
   if (a === 'goBack') { if (history.length > 1) history.back(); else location.hash = '#treino'; }
   if (a === 'ask') askCoach(el.dataset.q);
-  if (a === 'evCat') { evCat = el.dataset.c; render(); return; }
+  if (a === 'evCat') { const sl = $('.evcats')?.scrollLeft || 0, y = scrollY; evCat = el.dataset.c; render(); const c = $('.evcats'); if (c) c.scrollLeft = sl; scrollTo(0, y); return; }
   if (a === 'clearChat') { S.chat = []; save(); render(); }
   if (a === 'google') {
     const reset = () => { if (el.isConnected) { el.disabled = false; el.lastChild.textContent = 'Continuar com Google'; } };
@@ -3572,9 +3608,9 @@ let pendingLogin = false;
   } catch (e) { }
   rendered = location.hash; render();
   // tutorial: aparece uma vez pra quem já tem perfil e ainda não viu (pode rever no Perfil)
-  if (S.profile && !tourSeen() && /^#?(hoje)?$/.test(location.hash) && !$('#nav').hidden) setTimeout(() => { if (!touring() && !$('#nav').hidden && S.profile) startTour(tourGo); }, 900);
+  if (!cloud.user()) setTimeout(maybeTour, 900);
   if (cloud.user()) {
-    if (pendingLogin) afterLogin(); else { if (!S.profile) { cloudLoading = true; render(); } doSync(true).finally(() => { if (cloudLoading) { cloudLoading = false; render(); } }); }
+    if (pendingLogin) afterLogin(); else { if (!S.profile) { cloudLoading = true; render(); } doSync(true).finally(() => { if (cloudLoading) { cloudLoading = false; render(); } setTimeout(maybeTour, 600); }); }
     setInterval(() => doSync(true), 10 * 60 * 1000);
     document.addEventListener('visibilitychange', () => doSync(true));
   }

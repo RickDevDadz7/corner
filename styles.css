@@ -1079,3 +1079,18 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
 body.loginv #app{padding-bottom:calc(20px + var(--safe-b));min-height:0}
 body.loginv{min-height:0}
 .cloudwait{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+/* Seu dia: uma lista só (fechado = próximas 3; aberto = o dia todo, sem repetir) */
+#h-agenda:not(:has(.agall[open])) .agenda .agx{display:none}
+#h-agenda .agenda .agpast{opacity:.55}
+.agall .ag-c,.agall[open] .ag-o{display:none}
+.agall[open] .ag-c{display:inline}
+.pick .pickx{padding:4px 10px;min-height:0;line-height:1}
+.envday{align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+/* por que este exercício / resumo do treino */
+.why{margin:2px 0 8px}
+.why>summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--acc);list-style:none}
+.why>summary::-webkit-details-marker{display:none}
+.why>summary::after{content:' ›'}
+.why[open]>summary::after{content:' ‹'}
+.why p{margin:4px 0 0}
+.daysum p{margin:4px 0 0}

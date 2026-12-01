@@ -88,15 +88,15 @@ export const EVIDENCE = [
   {
     id: 'volume', cat: 'Musculação', tags: ['volume', 'series', 'séries', 'hipertrofia', 'treino', 'quantas'],
     title: 'Quantas séries por semana',
-    do: 'Comece com 10–12 séries semanais por músculo e suba até ~20 se estiver recuperando bem. Séries indiretas (ex.: tríceps no supino) contam como meia série.',
-    why: 'Meta-análise mostrou relação dose-resposta: ≥10 séries/semana gera mais hipertrofia que menos. Meta-regressões mais recentes sugerem ganhos com retorno decrescente em volumes altos e validam a contagem fracionada.',
+    do: 'Comece com uns 10 séries semanais por músculo. A maior parte do ganho vem até ~10–15; daí pra cima cada série a mais rende menos, e só vale se você recupera bem. Séries indiretas (ex.: tríceps no supino) contam como meia série.',
+    why: 'Meta-análise mostrou relação dose-resposta: ≥10 séries/semana gera mais hipertrofia que menos. Meta-regressões mais recentes mostram retorno decrescente: o ganho continua subindo com mais séries, mas cada vez menos (curva que achata), com muita diferença entre pessoas. Não existe um número exato que sirva pra todo mundo.',
     level: 'A',
     refs: ['Schoenfeld BJ, Ogborn D, Krieger JW (2017) J Sports Sci 35(11):1073–1082', 'Pelland JC et al. (2024) SportRxiv — pré-print, ainda sem revisão por pares']
   },
   {
     id: 'freq', cat: 'Musculação', tags: ['frequencia', 'frequência', 'vezes', 'semana', 'full body', 'divisao'],
     title: 'Frequência de treino',
-    do: 'Treine cada músculo pelo menos 2x por semana. Com volume igual, a divisão importa pouco: escolha a que cabe na sua rotina de boxe.',
+    do: 'Treine cada músculo pelo menos 2x por semana. Com volume igual, a divisão importa pouco: escolha a que cabe na sua rotina.',
     why: 'Meta-análise: 2x/semana superou 1x/semana para hipertrofia; com volume equalizado as diferenças ficam pequenas.',
     level: 'A',
     refs: ['Schoenfeld BJ, Ogborn D, Krieger JW (2016) Sports Med 46(11):1689–1697']
@@ -112,7 +112,7 @@ export const EVIDENCE = [
   {
     id: 'falha', cat: 'Musculação', tags: ['falha', 'rir', 'intensidade', 'esforco', 'esforço'],
     title: 'Precisa ir até a falha?',
-    do: 'Não. Termine as séries com 0–3 repetições na reserva (RIR). Ir à falha toda série aumenta a fadiga, e você ainda tem que lutar.',
+    do: 'Não. Termine as séries com 0–3 repetições na reserva (RIR). Ir à falha toda série aumenta a fadiga sem ganho extra claro, e atrapalha o resto da semana (outros treinos, esporte, trabalho).',
     why: 'Treinar até a falha não foi superior a parar perto dela para hipertrofia. Meta-regressões mostram que a hipertrofia melhora conforme se aproxima da falha, mas a força quase não depende disso.',
     level: 'A',
     refs: ['Refalo MC et al. (2023) Sports Med 53(3):649–665', 'Robinson ZP et al. (2024) Sports Med — meta-regressões de RIR']
@@ -340,6 +340,86 @@ export const EVIDENCE = [
     why: 'Meta-análise de ensaios controlados: exercício reduz o risco de dor lombar, e a combinação de força com alongamento ou aeróbico é a recomendada. Em estudos de acompanhamento, a resistência dos músculos do tronco não previu quem teria dor lombar depois.',
     level: 'B',
     refs: ['Shiri R et al. (2018) Am J Epidemiol 187(5):1093–1101', 'Hamberg-van Reenen HH et al. (2007) Pain 130(1–2):93–107']
+  },
+  {
+    id: 'recup-musculo', cat: 'Recuperação', tags: ['descanso', 'descansar', 'recuperacao', 'recuperação', 'musculo', 'músculo', 'mesmo musculo', 'ombro', 'quando treinar de novo', 'dias'],
+    title: 'Quando treinar o mesmo músculo de novo',
+    do: 'Dê uns 2 a 3 dias (48–72 h) pro mesmo músculo depois de um treino pesado. Conta também o trabalho indireto: supino pega ombro e tríceps, remada pega bíceps. Treino leve ou técnico não precisa esperar.',
+    why: 'Frequências de 2x por semana por músculo funcionam bem, o que dá esse intervalo naturalmente. Logo depois de um treino novo ou muito pesado, parte do esforço do corpo vai pra reparar o dano, e isso diminui conforme você se acostuma. O Tairen soma as séries dos seus registros, inclusive as indiretas pela fração de cada músculo, e avisa quando um treino cai em músculo que ainda está descansando. É uma estimativa: sono, dieta e experiência mudam muito a recuperação de cada pessoa.',
+    level: 'B',
+    refs: ['Schoenfeld BJ, Ogborn D, Krieger JW (2016) Sports Med 46(11):1689–1697', 'Damas F et al. (2016) J Physiol 594(18):5209–5222']
+  },
+  {
+    id: 'dor-tardia', cat: 'Recuperação', tags: ['dor', 'dor muscular', 'dor tardia', 'dolorido', 'doendo', 'treino bom'],
+    title: 'Dor no dia seguinte não mede treino',
+    do: 'Não use a dor muscular como nota do treino. Ela é forte quando o exercício é novo e some quando você se acostuma, mesmo com o músculo continuando a crescer. Dor articular ou pontada é outra coisa: aí pare e ajuste.',
+    why: 'É o "efeito da série repetida": depois da primeira exposição, o mesmo treino causa bem menos dano e dor. Por isso a dor cai com as semanas sem o progresso parar. O que mostra evolução é carga, repetições e medidas subindo com o tempo.',
+    level: 'B',
+    refs: ['Hyldahl RD, Chen TC, Nosaka K (2017) Exerc Sport Sci Rev 45(1):24–33']
+  },
+  {
+    id: 'metas-estimativa', cat: 'Gasto calórico', tags: ['meta', 'calorias', 'kcal', 'quantas calorias', 'exato', 'precisao', 'precisão', 'macros', 'gramas'],
+    title: 'Por que a meta é aproximada',
+    do: 'Trate calorias e macros como um alvo, não como número exato. Chegar perto (±10%) na maioria dos dias já funciona. Depois de 2–3 semanas, a tendência do peso mostra se precisa ajustar, e o Tairen faz esse ajuste.',
+    why: 'As fórmulas que estimam o gasto acertam a média, mas erram em torno de 10% pra mais ou pra menos em boa parte das pessoas. Rótulos e tabelas de alimentos também têm margem de erro. Por isso nenhum profissional sério garante um número exato: o que corrige é acompanhar o resultado.',
+    level: 'A',
+    refs: ['Frankenfield D, Roth-Yousey L, Compher C (2005) J Am Diet Assoc 105(5):775–789']
+  },
+  {
+    id: 'reps-faixa', cat: 'Musculação', tags: ['repeticoes', 'repetições', 'reps', 'faixa', 'carga leve', 'quantas repeticoes', 'hipertrofia', 'forca', 'força'],
+    title: 'Quantas repetições fazer',
+    do: 'Pra ganhar músculo, de ~6 a ~30 repetições funcionam se a série terminar perto da falha (sobrando 1–3). Pra força máxima, cargas mais pesadas (até ~6) rendem mais. A maioria dos treinos mistura as duas coisas.',
+    why: 'Meta-análise comparou cargas altas e baixas: o crescimento muscular foi parecido quando as séries iam perto da falha, mas a força máxima subiu mais com carga alta. O que muda é o conforto: séries muito longas cansam mais e doem mais.',
+    level: 'A',
+    refs: ['Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW (2017) J Strength Cond Res 31(12):3508–3523']
+  },
+  {
+    id: 'deload', cat: 'Musculação', tags: ['semana leve', 'deload', 'descarga', 'cansado', 'platô', 'plato', 'ciclo'],
+    title: 'Semana leve (deload)',
+    do: 'A cada 4–6 semanas, uma semana com menos séries e carga um pouco menor ajuda a recuperar o corpo e a cabeça. Não precisa parar de treinar.',
+    why: 'É uma prática comum entre treinadores, mas a pesquisa ainda é pouca. Um estudo de 2024 com uma semana sem treino no meio do programa não mostrou ganho extra de músculo, e a força até ficou um pouco atrás. Por isso o Tairen reduz o volume em vez de parar: recupera sem perder o ritmo.',
+    level: 'C',
+    refs: ['Coleman M et al. (2024) PeerJ 12:e16777']
+  },
+  {
+    id: 'cardio-gordura', cat: 'Composição corporal', tags: ['cardio', 'emagrecer', 'perder gordura', 'aerobico', 'aeróbico', 'secar', 'queimar'],
+    title: 'Cardio ou dieta pra perder gordura?',
+    do: 'Quem tira a gordura é principalmente a dieta (déficit de calorias). Musculação segura o músculo nesse processo. O cardio ajuda no gasto, no coração e no fôlego, mas sozinho costuma emagrecer pouco.',
+    why: 'Posicionamento do ACSM: exercício sozinho em volumes moderados gera perda de peso modesta; com restrição de calorias o resultado é maior, e a atividade física ajuda a manter o peso perdido depois.',
+    level: 'A',
+    refs: ['Donnelly JE et al. (2009) Med Sci Sports Exerc 41(2):459–471']
+  },
+  {
+    id: 'aquecimento', cat: 'Mobilidade', tags: ['aquecimento', 'aquecer', 'antes do treino', 'serie leve', 'série leve'],
+    title: 'Aquecer vale a pena',
+    do: '5–10 min leves pra subir a temperatura, mobilidade das articulações do dia e 1–2 séries leves do primeiro exercício.',
+    why: 'Revisão sistemática: aquecimento melhorou o desempenho na maioria dos estudos analisados. Os casos sem melhora eram aquecimentos longos ou intensos demais, que cansam antes do treino.',
+    level: 'B',
+    refs: ['Fradkin AJ, Zazryn TR, Smoliga JM (2010) J Strength Cond Res 24(1):140–148']
+  },
+  {
+    id: 'casa-academia', cat: 'Musculação', tags: ['casa', 'academia', 'calistenia', 'flexao', 'flexão', 'peso corporal', 'supino'],
+    title: 'Treino em casa funciona?',
+    do: 'Sim, se cada série for difícil de verdade (perto da falha). Em casa, a progressão vem de variações mais difíceis, mais repetições ou mochila com peso. Academia facilita subir carga em pernas e costas.',
+    why: 'Num estudo, flexão de braço com carga parecida ao supino deu ganhos parecidos de músculo e força em 8 semanas. O limite do peso corporal aparece quando o exercício fica fácil demais: aí precisa de variação mais difícil.',
+    level: 'B',
+    refs: ['Kikuchi N, Nakazato K (2017) J Exerc Sci Fit 15(1):37–42']
+  },
+  {
+    id: 'resposta-individual', cat: 'Musculação', tags: ['resultado', 'amigo', 'genetica', 'genética', 'nao cresce', 'não cresço', 'diferente', 'demora'],
+    title: 'Por que o seu resultado é diferente do dos outros',
+    do: 'Compare você com você mesmo. Mesmo treino dá resultados bem diferentes entre pessoas. Se em 2–3 meses nada sobe (carga, repetições, medidas), revise sono, proteína e se as séries estão difíceis o bastante.',
+    why: 'Num estudo com centenas de pessoas fazendo o mesmo treino de braço por 12 semanas, teve gente que quase não ganhou e gente que ganhou mais de 50% de força e bem mais músculo que a média. Números de estudos são médias: servem de ponto de partida, não de promessa.',
+    level: 'B',
+    refs: ['Hubal MJ et al. (2005) Med Sci Sports Exerc 37(6):964–972']
+  },
+  {
+    id: 'fibras', cat: 'Nutrição', tags: ['fibra', 'fibras', 'intestino', 'saciedade', 'verdura', 'feijao', 'feijão'],
+    title: 'Fibras',
+    do: 'Mire em 25–30 g por dia ou mais: feijão, aveia, frutas com casca, verduras e grãos integrais. Aumente aos poucos e beba água junto.',
+    why: 'Revisão grande (OMS) ligou 25–29 g de fibra por dia a menos mortalidade, doença do coração, diabetes tipo 2 e câncer de intestino, com benefício que continua acima disso. Ainda dá mais saciedade, o que ajuda quem está cortando calorias.',
+    level: 'A',
+    refs: ['Reynolds A et al. (2019) Lancet 393(10170):434–445']
   }
 ];
 

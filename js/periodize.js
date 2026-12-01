@@ -6,7 +6,7 @@
 // Grgic 2018 (descanso), Helms 2016 (RIR). Valores são pontos de partida, não verdade absoluta.
 // ============================================================
 import { EXERCISES, SLOTS, TEMPLATES, SPLITS, MUSCLES } from './data.js';
-import { equipment, canDo, sportDays, sportsOf } from './calc.js';
+import { equipment, canDo, sportDays, sportsOf, isGym } from './calc.js';
 import { SPORTS, goalLifts } from './sports.js';
 import { CONDITIONS, condsOf, condFlag, bodyOk, caps } from './health.js';
 
@@ -209,7 +209,7 @@ export function planFor(p, prog = {}, opt = {}) {
   const cs = chooseSplit(p);
   if (!cs) return { split: 'Sem dias de força', days: [], none: true, swapped: [] };
   const split = { name: cs.name, days: cs.tpl }, gp = goalParams(p), eq = equipment(p), avoid = avoidSet(p);
-  const ctx = { p, eq, avoid, caps: caps(p), gym: p.env === 'academia' || !p.env, rot: opt.rot || 0, swap: opt.swap || {}, block: opt.block || 1 };
+  const ctx = { p, eq, avoid, caps: caps(p), gym: isGym(p), rot: opt.rot || 0, swap: opt.swap || {}, block: opt.block || 1 };
   const extra = [];
   for (const id of Object.keys(sportsOf(p))) for (const x of (SPORTS[id]?.sc || [])) if (!extra.some(e => e[0] === x[0])) extra.push(x);
   // objetivos na luta (potência, footwork, pegada…) entram quando o treino de força é "Força pra luta"

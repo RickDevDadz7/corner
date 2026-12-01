@@ -157,8 +157,13 @@ export function targets(p0, adaptive) {
 }
 
 // Equipamento disponível a partir do perfil
+// "Academia e casa": o local de hoje vem do app (escolha do dia)
+let envDay = () => 'academia';
+export function setEnvDay(fn) { envDay = fn; }
+export const envOf = p => p?.env === 'ambos' ? (envDay() === 'casa' ? 'casa' : 'academia') : (p?.env || 'academia');
+export const isGym = p => envOf(p) === 'academia';
 export function equipment(p) {
-  if (p.env === 'academia' || !p.env) return new Set(['gym', ...Object.keys(EQUIP)]);
+  if (isGym(p)) return new Set(['gym', ...Object.keys(EQUIP)]);
   return new Set(p.equip || []);
 }
 export function canDo(exId, eq) { return EXERCISES[exId].req.every(r => eq.has(r)); }
@@ -194,7 +199,7 @@ export function buildPlan(p, prog = {}) {
   for (const day of days) for (const it of day.items) {
     for (const [m, f] of Object.entries(EXERCISES[it.ex].m)) vol[m] += it.sets * f;
   }
-  return { split: split.name, days, vol, reduced: reduce, home: p.env === 'casa' };
+  return { split: split.name, days, vol, reduced: reduce, home: envOf(p) === 'casa' };
 }
 
 // Sugestão de progressão com base na última sessão

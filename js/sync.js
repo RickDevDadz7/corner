@@ -12,7 +12,7 @@
 import { cloud } from './cloud.js';
 
 export const TABLE = 'ronin_sync';
-const PREFS = ['profile', 'settings', 'weak', 'timer', 'boxGen', 'ui', 'routines'];
+const PREFS = ['profile', 'settings', 'weak', 'timer', 'boxGen', 'ui', 'routines', 'seen'];
 const clone = o => JSON.parse(JSON.stringify(o ?? null));
 const ls = () => { try { return globalThis.localStorage; } catch (e) { return null; } };
 
@@ -71,6 +71,8 @@ export function merge(local, remote) {
   const del = out.del;
   // perfil e preferências
   if ((b.meta?.pt || 0) > (a.meta?.pt || 0)) { for (const k of PREFS) if (b[k] !== undefined) out[k] = clone(b[k]); out.meta.pt = b.meta.pt; if (out.timer) out.timer.program = a.timer?.program || null; }
+  // tutoriais vistos: soma dos dois lados (nunca volta a aparecer)
+  out.seen = { ...(b.seen || {}), ...(a.seen || {}) };
   // progressões: maior nível
   out.prog = { ...(a.prog || {}) };
   for (const [k, v] of Object.entries(b.prog || {})) out.prog[k] = Math.max(v, out.prog[k] ?? -1);

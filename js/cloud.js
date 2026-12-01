@@ -112,7 +112,7 @@
     // app Android: janelinha nativa de contas do Google por cima do app; o Supabase troca o token do Google por uma sessão
     if (P?.SocialLogin && GOOGLE_WEB_ID) {
       await P.SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_ID, mode: 'online' } });
-      const res = await P.SocialLogin.login({ provider: 'google', options: { scopes: ['email', 'profile'], style: 'bottom' } });
+      const res = await P.SocialLogin.login({ provider: 'google', options: { style: 'bottom' } });
       const idToken = res?.result?.idToken;
       if (!idToken) throw new Error('O Google não devolveu o login. Tenta de novo.');
       const r = await call('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'google', id_token: idToken } });

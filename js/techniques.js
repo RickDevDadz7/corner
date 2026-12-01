@@ -108,8 +108,8 @@ const TS_F1 = KP({ p: [0.12, 0.82, 0], fL: [0.8, 0, -0.1] });
 const TS_F2 = KP({ p: [0.3, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.14, 0, 0.14] });
 const TS_B1 = KP({ p: [0.18, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.44, 0, 0.14] });
 // ---------- Boxe: gancho no corpo e passos ----------
-const BHOOK_LOAD = P({ p: [0.04, 0.72, 0], lean: 20, cy: -62, py: -48, hL: [0.24, 0.02, 0.12], fL: [0.38, 0, -0.12], tL: [0.5, 0, -0.86] });
-const BHOOK = P({ p: [0.08, 0.72, 0], lean: 20, cy: 8, py: -6, hL: [0.4, -0.16, 0.16], eL: [-0.1, 0.1, 1], hR: [0.16, 0.24, -0.06], tL: [0.8, 0, 0.6] });
+const BHOOK_LOAD = P({ p: [0.06, 0.66, 0], lean: 26, cy: -62, py: -48, hL: [0.22, 0.04, 0.12], hR: [0.12, 0.18, -0.1], fL: [0.44, 0, -0.12], tL: [0.5, 0, -0.86] });
+const BHOOK = P({ p: [0.12, 0.68, 0], lean: 24, cy: 14, py: 0, hL: [0.5, -0.12, 0.02], eL: [-0.1, 0.2, 1], hR: [0.14, 0.2, -0.08], fL: [0.44, 0, -0.12], tL: [0.8, 0, 0.6] });
 const STEP_F1 = P({ p: [0.12, 0.86, 0], fL: [0.62, 0, -0.12] });
 const STEP_F2 = P({ p: [0.24, 0.86, 0], fL: [0.62, 0, -0.12], fR: [-0.06, 0, 0.12] });
 const STEP_L1 = P({ p: [0.24, 0.86, -0.12], fL: [0.62, 0, -0.36], fR: [-0.06, 0, 0.12] });
@@ -354,6 +354,9 @@ const PKZ = KP({ p: [0.24, 0.8, 0], cy: -68, lean: 6, fL: [0.78, 0, -0.1], fR: [
 const PBODY = P({ p: [-0.06, 0.82, 0], lean: 26, cy: -20, py: -30, hR: [0.12, -0.12, -0.22], hL: [0.24, 0.18, 0.06] });
 // parceiro levando o cruzado no fígado: guarda alta, o lado da costela fica aberto e ele dobra um pouco com o impacto
 const PLIV = { ...G, lean: (G.lean || 0) + 14, cy: (G.cy || 0) + 14 };
+// depois do impacto: o ar some, ele dobra pro lado do fígado e a guarda cai
+const PFOLD = P({ p: [-0.1, 0.78, 0], lean: 38, cy: 24, py: -20, hR: [0.08, -0.26, -0.16], eR: [0, -1, -0.3], hL: [0.22, 0.04, 0.14] });
+const PFOLD2 = P({ p: [-0.12, 0.72, 0], lean: 46, cy: 30, py: -14, fL: [0.3, 0, -0.14], hR: [0.06, -0.3, -0.14], eR: [0, -1, -0.3], hL: [0.18, -0.1, 0.16] });
 // </lutas-rev>
 
 const LIMB = { haL: 'armL', elL: 'armL', haR: 'armR', elR: 'armR', anL: 'legL', knL: 'legL', anR: 'legR', knR: 'legR' };
@@ -528,7 +531,7 @@ export const TECHNIQUES = [
     ['Kamae, peso na ponta dos pés.', 'O pé da frente desliza pra frente e o de trás acompanha a mesma distância.', 'Pra sair, o pé de trás recua primeiro e o da frente acompanha.', 'A base nunca diminui nem aumenta.'],
     ['Cruzar os pés.', 'Saltar alto (fica sem base no ar).', 'Mover o tronco antes das pernas.'], { gloves: false, cam: 14 }),
   T('ganchocorpo', SC, 'Socos', 'Cruzado no corpo (fígado)', 'O liver shot: desce com as pernas e acerta o fígado, no lado direito do adversário.',
-    [F(G, 480, 0), F(BHOOK_LOAD, 200, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BHOOK, 170, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(BHOOK, 120, 2), F(G, 360, 3)],
+    [F(G, 480, 0), F(BHOOK_LOAD, 260, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BHOOK, 160, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(BHOOK, 160, 2), F(G, 420, 3), F(G, 700, 3)],
     ['Dobre os joelhos e incline pro lado da frente.', 'Gire o pé e o quadril, como no cruzado.', 'O soco entra em arco na altura da costela.', 'Sobe já em guarda, mão de trás no rosto.'],
     ['Abaixar só o tronco.', 'Abrir demais o braço (fica lento).', 'Ficar embaixo depois do golpe.'], { cam: 40 }),
   T('gazela', ['boxe'], 'Socos', 'Gazelle punch', 'O soco do Floyd Patterson: agacha fundo e explode pra cima com o cruzado da frente.',
@@ -630,7 +633,7 @@ const DUO = {
   double: { o: { d: 1.12, cam: 30, tilt: 14, fit: true, zmax: 1.0 }, q: [G, G, PDL1, PDL1, PDL2, PDL3, PDL3, G] },
   fuga: { o: { d: 0, gloves: false, cam: 25, tilt: 35, fit: true }, q: [PSC, PSC, PSC, PSC2, PSC2, PSC] },
   passoL: { o: { d: 1.35, cam: 0, tilt: 68, fit: true, zmax: 1.0, props: PRINTS(G, LS3) }, q: [G, PLJ, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, G] },
-  ganchocorpo: { o: { d: 1.0, cam: -20, tilt: 30, fit: true, zmax: 1.05 }, q: [G, G, PLIV, PLIV, G] },
+  ganchocorpo: { o: { d: 1.12, cam: 0, tilt: 14, fit: true, zmax: 1.05 }, q: [G, G, PLIV, PFOLD, PFOLD2, PFOLD2] },
   singleleg: { o: { d: 1.05, gloves: false }, q: [G, G, PSL1, PSL1, PSL2, PFALL, G] }
 };
 DUO.agarrachute = { o: { d: 1.28 }, q: [G, KICK_CH, PBKICK, PCAUGHT, Q(PCAUGHT, { lean: -30 }), G] };
