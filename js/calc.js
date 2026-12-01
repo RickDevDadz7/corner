@@ -106,7 +106,9 @@ export function adaptiveTDEE(weights, foodTotals, today = new Date()) {
 export function targets(p0, adaptive) {
   // condições de saúde mexem na meta: gestação não emagrece; rim limita proteína
   const cond = Array.isArray(p0.cond) ? p0.cond : [], preg = cond.includes('gestacao') && p0.goal === 'cut';
-  const p = preg ? { ...p0, goal: 'recomp' } : p0;
+  // menor de 18 ainda em crescimento: sem déficit calórico sem acompanhamento (AAP: foco em hábitos, não em dieta restritiva)
+  const teen = (+p0.age || 99) < 18 && p0.goal === 'cut';
+  const p = preg || teen ? { ...p0, goal: 'recomp' } : p0;
   const b = bmr(p);
   const ex = exerciseKcalPerDay(p);
   const formula = b.value * p.neat + ex;
@@ -119,6 +121,7 @@ export function targets(p0, adaptive) {
   }
   const notes = [];
   if (preg) notes.push({ msg: 'Gestação marcada no perfil: a meta de secar foi trocada por manter. Ganho de peso na gestação se acompanha com o obstetra.', base: 'Dieta restritiva na gestação não é recomendada (ACOG, OMS).' });
+  if (teen) notes.push({ msg: 'Menos de 18 anos: a meta de secar foi trocada por manter. Em fase de crescimento, emagrecer se faz com pediatra ou nutricionista, mudando hábitos e treinando.', base: 'Academia Americana de Pediatria: em adolescentes, evitar dietas restritivas sem acompanhamento; foco em alimentação saudável e atividade física (Golden NH et al. 2016, Pediatrics 138(3):e20161649).' });
   let kcal = tdee, adj = 0;
   const rate = p.rate || 0.5; // % do peso por semana
   if (p.goal === 'cut') {
@@ -134,12 +137,15 @@ export function targets(p0, adaptive) {
   if (kcal < floor) { kcal = floor; notes.push({ msg: 'Meta travada num piso mínimo. Abaixo disso, só com acompanhamento profissional.', base: `Piso usado: ${floor} kcal (${p.sex === 'f' ? 'mulheres' : 'homens'}).` }); }
 
   const lbm = p.bf ? p.weight * (1 - p.bf / 100) : null;
+  // com obesidade (IMC ≥ 30) e sem % de gordura, g/kg do peso total superestima: usa o peso de referência de IMC 25
+  const bmi = p.height ? p.weight / ((p.height / 100) ** 2) : 0, refW = !lbm && bmi >= 30 ? 25 * (p.height / 100) ** 2 : p.weight;
   let protein;
-  if (p.goal === 'cut') protein = lbm ? 2.6 * lbm : 2.2 * p.weight;
-  else protein = 1.8 * p.weight;
+  if (p.goal === 'cut') protein = lbm ? 2.6 * lbm : 2.2 * refW;
+  else protein = 1.8 * refW;
+  if (refW !== p.weight) notes.push({ msg: `Proteína e gordura calculadas sobre um peso de referência (${Math.round(refW)} kg), não sobre o peso total.`, base: 'Com IMC acima de 30, recomendações em g/kg do peso total ficam altas demais; diretrizes usam o peso ajustado ou de referência. Informando o % de gordura, o Tairen usa a massa magra.' });
   let proteinRule = null;
   if (cond.includes('renal')) { protein = 0.8 * p.weight; proteinRule = '0,8 g por kg (doença renal)'; notes.push({ msg: 'Doença renal marcada: proteína limitada a 0,8 g por kg. Confirme o valor com seu nefrologista ou nutricionista.', base: 'KDIGO 2024: 0,8 g/kg/dia para doença renal crônica sem diálise.' }); }
-  const fat = Math.max(0.8 * p.weight, (kcal * 0.2) / 9);
+  const fat = Math.max(0.8 * refW, (kcal * 0.2) / 9);
   let carbs = (kcal - protein * 4 - fat * 9) / 4;
   if (carbs < 0) carbs = 0;
   if (carbs / p.weight < 3 && sportDays(p) >= 3) {
@@ -152,7 +158,7 @@ export function targets(p0, adaptive) {
     bmr: b.value, bmrMethod: b.method, neat: b.value * p.neat, ex, formula, tdee, source,
     kcal: Math.round(kcal), protein: Math.round(protein), fat: Math.round(fat), carbs: Math.round(carbs),
     water: Math.round(water / 100) * 100, fiber: Math.round(kcal / 1000 * 14), weekChange, notes,
-    adj, floored: notes.some(n => n.msg.startsWith('Meta travada')), lbm, trainHours, proteinRule: proteinRule || (p.goal === 'cut' ? (lbm ? '2,6 g por kg de massa magra' : '2,2 g por kg') : '1,8 g por kg'), fatByFloor: 0.8 * p.weight >= (kcal * 0.2) / 9
+    adj, floored: notes.some(n => n.msg.startsWith('Meta travada')), lbm, trainHours, proteinRule: proteinRule || (p.goal === 'cut' ? (lbm ? '2,6 g por kg de massa magra' : '2,2 g por kg' + (refW !== p.weight ? ' do peso de referência' : '')) : '1,8 g por kg' + (refW !== p.weight ? ' do peso de referência' : '')), fatByFloor: 0.8 * p.weight >= (kcal * 0.2) / 9
   };
 }
 
