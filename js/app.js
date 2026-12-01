@@ -182,7 +182,7 @@ tourStore({
 // quem já usa o Tairen há dias (registros antigos) não precisa do tour completo: vê só as novidades
 const veteran = () => { const d = today(); return S.logs.workouts.some(w => w.date < d) || Object.keys(S.logs.food).some(x => x < d) || Object.keys(S.logs.weights).some(x => x < d); };
 function maybeTour() {
-  if (touring() || !S.profile || $('#nav').hidden || !/^#?(hoje)?$/.test(location.hash)) return;
+  if (touring() || !S.profile || $('#nav').hidden || $('.gate') || !/^#?(hoje)?$/.test(location.hash)) return;
   if (!tourSeen()) { if (veteran()) { S.seen = S.seen || {}; S.seen.tour = Date.now(); save(true); } else return startTour(tourGo); }
   const n = NEWS.find(x => !S.seen?.[x.id]); if (n) startTour(tourGo, n.steps, n.id);
 }
@@ -1055,6 +1055,7 @@ async function scanFound(code) {
 // edição da rotina: séries, reps, descanso, nomes
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'langSel') { setLang(t.value); return; }
   if (t.dataset?.rt) {
     const [sId, i, f] = t.dataset.rt.split('|'), v = Math.round(num(t.value) ?? NaN);
     if (!Number.isFinite(v)) { render(); return; }
@@ -2951,7 +2952,7 @@ views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
   <div class="card" id="p-apar"><h3>Aparência</h3>
     <div class="segs small" id="themeSeg">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, n]) => `<button class="${(window.roninTheme?.get() || 'auto') === v ? 'on' : ''}" data-act="themeSet" data-v="${v}">${n}</button>`).join('')}</div>
     <h3 class="mt">Idioma</h3>
-    <div class="segs small" data-noi18n>${Object.entries(LANGS).map(([v, n]) => `<button class="${LANG === v ? 'on' : ''}" data-act="langSet" data-v="${v}">${n}</button>`).join('')}</div></div>
+    <div class="langsel" data-noi18n><select id="langSel" aria-label="Idioma">${Object.entries(LANGS).map(([v, n]) => `<option value="${v}"${LANG === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
   ${views.onboarding().replace('<section class="head"><h1>Perfil</h1></section>', '')}
   <div class="card row between"><h3>Tutorial</h3><button class="btn small" data-act="tour">Ver o tutorial</button></div>
   ${PAYWALL ? `<div class="card row between"><div><h3>Seu plano</h3><small class="muted">${esc(tierLine())}</small></div><a class="btn small" href="#planos">Ver planos</a></div>` : ''}
