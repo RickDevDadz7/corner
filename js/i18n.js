@@ -34,7 +34,7 @@ function look(s) {
   return t.replace(/\{(\d+)\}/g, (_, i) => fmtNum(nums[+i] ?? ''));
 }
 // texto composto ("A. B. C", "Base: X · Y", "Trocar Arroz"): traduz pedaço por pedaço
-const SEP = /(\. |: | · |; | → |, |• |\n)/;
+const SEP = /(\. |: | · |; | → ?|, |• |\n)/;
 const PRE = ['Trocar ', 'Ver execução: ', 'Próximo: ', 'Base: ', '· '];
 function piece(x) {
   if (!/[A-Za-zÀ-ú]{2}/.test(x)) return x;
