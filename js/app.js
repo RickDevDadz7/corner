@@ -876,7 +876,7 @@ function menuOf(d = curDay()) {
     const mm = m.meals[meal];
     for (const [k, n] of Object.entries(mm.pick)) {
       if (!SLOTS[meal].some(x => x.k === k) || typeof n !== 'string' || !foodByName(n) || !ctx.ok(n) || ctx.pantry[n] === 'nao') {
-        const alt = !mm.done && swapPick(m.meals, meal, k, ctx, m.seed || 1, 99); if (alt) mm.pick[k] = alt; else delete mm.pick[k];
+        const alt = !(mm.reg ? mm.reg[k] : mm.done) && swapPick(m.meals, meal, k, ctx, m.seed || 1, 99); if (alt) mm.pick[k] = alt; else delete mm.pick[k];
       }
     }
   }
@@ -969,15 +969,16 @@ views.cardapio = () => {
   const P = S.ui.pantry || {};
   const mealHTML = meal => {
     const x = m.sol.meals[meal], info = MEALS.find(z => z.id === meal), done = m.plan.meals[meal]?.done;
+    const reg = m.plan.meals[meal]?.reg, legacy = done && !reg, ate = i => legacy || !!reg?.[i.slot];
     return `<div class="card cmeal ${done ? 'done' : ''}" id="cm-${meal}">
       <div class="row between"><h3><span class="mico">${info.ico}</span> ${esc(info.n)}</h3><span class="mono small">${fmt(x.tot.k, 0)} kcal</span></div>
-      <ul class="list citems">${x.items.map(i => { const f = foodByName(i.n), h = hitsOf(i.n); return `<li class="${menuChoose === meal + '|' + i.slot ? 'choosing' : ''}"><div class="grow"><b>${done ? esc(shortName(i.n)) : `<button class="cname" data-act="menuChoose" data-m="${meal}" data-s="${esc(i.slot)}">${esc(shortName(i.n))} <span>▾</span></button>`}</b>${P[i.n] === 'tem' ? ' <em class="ptag">tenho</em>' : ''}${h.length ? ` <em class="rtag">⚠ ${esc(h.map(k => RESTR[k].n.split(' (')[0]).join(', '))}</em>` : ''}<small>${esc(measure(i.n, i.g))}${f?.un ? ` · ${fmt(i.g, 0)} g` : ''} · ${fmt(i.k, 0)} kcal</small></div>
-        ${done ? '' : `<button class="swap" data-act="menuSwap" data-m="${meal}" data-s="${esc(i.slot)}" aria-label="Trocar ${esc(shortName(i.n))}">↻</button>`}
+      <ul class="list citems">${x.items.map(i => { const f = foodByName(i.n), h = hitsOf(i.n); return `<li class="${menuChoose === meal + '|' + i.slot ? 'choosing' : ''}"><div class="grow"><b>${ate(i) ? esc(shortName(i.n)) + ' <em class="ptag">✓ comi</em>' : `<button class="cname" data-act="menuChoose" data-m="${meal}" data-s="${esc(i.slot)}">${esc(shortName(i.n))} <span>▾</span></button>`}</b>${P[i.n] === 'tem' ? ' <em class="ptag">tenho</em>' : ''}${h.length ? ` <em class="rtag">⚠ ${esc(h.map(k => RESTR[k].n.split(' (')[0]).join(', '))}</em>` : ''}<small>${esc(measure(i.n, i.g))}${f?.un ? ` · ${fmt(i.g, 0)} g` : ''} · ${fmt(i.k, 0)} kcal</small></div>
+        ${ate(i) ? '' : `<div class="row gap"><button class="swap" data-act="menuEat" data-m="${meal}" data-s="${esc(i.slot)}" aria-label="Comi ${esc(shortName(i.n))}" title="Comi só este">✓</button><button class="swap" data-act="menuSwap" data-m="${meal}" data-s="${esc(i.slot)}" aria-label="Trocar ${esc(shortName(i.n))}">↻</button></div>`}
         ${menuChoose === meal + '|' + i.slot ? `<div class="subs"><small class="muted">Substituir por:</small><div class="chips">${menuSubs(meal, i.slot, i.n).map(n => `<button class="chipbtn ${P[n] === 'tem' ? 'on' : ''}" data-act="menuPick" data-m="${meal}" data-s="${esc(i.slot)}" data-n="${esc(n)}">${esc(shortName(n))}</button>`).join('') || '<span class="small muted">Sem outras opções com suas restrições.</span>'}</div></div>` : ''}</li>`; }).join('') || '<li class="muted small">Sem opções pra essa refeição com suas restrições.</li>'}</ul>
       <div class="msum"><span>Total</span><span class="mono">P ${fmt(x.tot.p, 0)}g</span><span class="mono">C ${fmt(x.tot.c, 0)}g</span><span class="mono">G ${fmt(x.tot.f, 0)}g</span><span class="mono">Fibra ${fmt(x.tot.fb, 0)}g</span></div>
-      ${(() => { const reg = m.plan.meals[meal]?.reg, miss = reg ? x.items.filter(i => !reg[i.slot]) : [];
-        return !done ? `<button class="btn small block" data-act="menuEat" data-m="${meal}">✓ Comi isso: registrar</button>`
-          : miss.length ? `<p class="small okline">✓ Registrado em parte: faltam ${lst(miss.map(i => shortName(i.n)))}</p><button class="btn small block" data-act="menuEat" data-m="${meal}">Registrar o que falta</button>`
+      ${(() => { const miss = x.items.filter(i => !ate(i)), got = x.items.length - miss.length;
+        return !got ? `<button class="btn small block" data-act="menuEat" data-m="${meal}">✓ Comi tudo: registrar</button><small class="muted">Comeu só parte? Toque no ✓ de cada item.</small>`
+          : miss.length ? `<p class="small okline">✓ Registrado ${got} de ${x.items.length}. Comeu o resto? Toque no ✓ do item ou:</p><button class="btn small block" data-act="menuEat" data-m="${meal}">Registrar o que falta</button>`
           : `<p class="small okline">✓ Registrado em ${esc(info.n)}</p>`; })()}
     </div>`;
   };
@@ -3233,13 +3234,13 @@ document.addEventListener('click', async e => {
   if (a === 'menuEat') {
     const m = solvedMenu(), meal = el.dataset.m; if (!m) return;
     const mm = m.plan.meals[meal], reg = (mm.reg ||= {}), list = (S.logs.food[curDay()] ||= []);
-    const todo = m.sol.meals[meal].items.filter(i => !reg[i.slot]); if (!todo.length) return;
+    const only = el.dataset.s, todo = m.sol.meals[meal].items.filter(i => !reg[i.slot] && (!only || i.slot === only)); if (!todo.length) return;
     for (const i of todo) {
       const f = foodByName(i.n); if (!f) continue;
       const id = newId(); reg[i.slot] = id;
       list.push({ id, t: Date.now(), m: meal, n: f.n, g: i.g, u: /\(ml\)/.test(f.n) ? 'ml' : 'g', st: f.un ? f.un[0] : f.g <= 60 ? f.g : 10, k: i.k, p: i.p, c: i.c, f: i.f, fb: i.fb });
     }
-    mm.done = true; save(); save(true); render(); toast(`${MEALS.find(z => z.id === meal).n} registrado`);
+    mm.done = true; save(); save(true); render(); toast(only ? `Registrado: ${shortName(todo[0].n)}` : `${MEALS.find(z => z.id === meal).n} registrado`);
   }
   if (a === 'menuWeek') {
     const start = curDay(); let prev = new Set();
