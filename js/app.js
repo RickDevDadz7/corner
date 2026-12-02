@@ -6,6 +6,41 @@ import { hasDemo, exThumb, exAnimate, demoSteps } from './exanim.js';
 import { cloud } from './cloud.js';
 // rodando dentro do app Android (Capacitor) e não no navegador
 const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+// aviso de versão nova (só no app Android): compara o número do pacote instalado com o da última versão publicada
+const UPD = { apk: 'https://github.com/RickDevDadz7/corner/releases/download/apk-teste/tairen-teste.apk',
+  api: 'https://api.github.com/repos/RickDevDadz7/corner/releases/tags/apk-teste', KEY: 'tairen:upd', mine: 0, latest: 0 };
+const updNew = () => UPD.mine > 0 && UPD.latest > UPD.mine;
+async function updCheck(force = false) {
+  if (!NATIVE) return;
+  try { if (!UPD.mine) UPD.mine = +(await (await fetch('build.json', { cache: 'no-store' })).json()).build || 0; } catch (e) { return; }
+  if (!UPD.mine) return;
+  let c = {}; try { c = JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { }
+  if (!force && c.t && Date.now() - c.t < 3 * 3600e3) { UPD.latest = +c.b || 0; if (updNew()) render(); return; }
+  try {
+    const j = await (await fetch(UPD.api, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })).json();
+    const b = +(/build:\s*(\d+)/.exec(j?.body || '') || [])[1] || 0;
+    UPD.latest = b; localStorage.setItem(UPD.KEY, JSON.stringify({ ...c, t: Date.now(), b }));
+    if (updNew() || force) render();
+  } catch (e) { }
+}
+function updOpen() {
+  try { if (window.Capacitor?.Plugins?.Browser) { window.Capacitor.Plugins.Browser.open({ url: UPD.apk }); return; } } catch (e) { }
+  window.open(UPD.apk, '_blank');
+}
+function updBanner() {
+  if (!updNew()) return '';
+  let c = {}; try { c = JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { }
+  if (c.no === UPD.latest) return '';
+  return `<div class="card updcard row between" id="h-upd"><div><b>Nova versão do Tairen</b><br><small class="muted">Baixe e instale por cima: seus dados continuam.</small></div>
+    <div class="row gap"><button class="btn small primary" data-act="updGet">Atualizar</button><button class="linkbtn" data-act="updNo" aria-label="Agora não">×</button></div></div>`;
+}
+function updCard() {
+  if (!NATIVE) return '';
+  return `<div class="card" id="p-upd"><h3>Versão do app</h3>
+    <p class="small">${UPD.mine ? `Versão instalada: ${UPD.mine}.` : ''} ${updNew() ? `<b>Versão ${UPD.latest} disponível.</b>` : UPD.latest ? 'Você está na versão mais nova.' : ''}</p>
+    ${updNew() ? '<button class="btn small block primary" data-act="updGet">Baixar atualização</button><small class="muted">O navegador baixa o arquivo. Abra e toque em Atualizar: seus dados continuam.</small>'
+      : '<button class="btn small block" data-act="updCheck">Procurar atualização</button>'}</div>`;
+}
 import { startScan, lookupBarcode } from './scan.js';
 import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library, musclesOf, fmtRest, repsOf, restOf } from './routine.js';
 import { pickDay, pickMeal, mealKeys, solveDay, dayTargets, measure, shoppingList, shopQty, swapPick, foodByName, SLOTS, candidates, sameCarb } from './menu.js';
@@ -680,7 +715,7 @@ views.hoje = () => {
     { id: 'h-sci', ico: ICO.ciencia, n: 'Ciência', v: S.ui.sci === today() ? 'Lida' : '1 nova', ok: S.ui.sci === today() }
   ];
   const okN = tiles.filter(x => x.ok).length;
-  return `<section class="head"><div>${viewDay ? '<small class="muted">Editando um dia passado</small><br>' : `<small class="muted">${greet}</small><br>`}<h1>${viewDay ? 'Registro' : 'Hoje'}</h1></div></section>
+  return `${viewDay ? '' : updBanner()}<section class="head"><div>${viewDay ? '<small class="muted">Editando um dia passado</small><br>' : `<small class="muted">${greet}</small><br>`}<h1>${viewDay ? 'Registro' : 'Hoje'}</h1></div></section>
   ${viewDay ? '' : draftBanner()}
   ${dayNav()}
   ${viewDay ? '' : `<div class="dayrow" aria-label="Resumo do dia: ${okN} de 4">${tiles.map(x => `<button class="dtile ${x.ok ? 'ok' : ''}" data-act="jump" data-to="${x.id}">${x.ico}<b>${x.n}</b><small>${x.ok ? '✓ ' : ''}${esc(x.v)}</small></button>`).join('')}</div>`}
@@ -830,6 +865,12 @@ function menuOf(d = curDay()) {
     const mm = m.meals[meal]; if (!mm || typeof mm !== 'object') { m.meals[meal] = { pick: {}, done: false }; continue; }
     if (!mm.pick || typeof mm.pick !== 'object' || Array.isArray(mm.pick)) mm.pick = {};
     mm.done = mm.done === true;
+    // "Comi isso" segue o que está de fato no registro: apagou tudo, volta a ficar pendente; apagou parte, fica parcial
+    const log = S.logs.food[d] || [];
+    if (mm.reg && typeof mm.reg === 'object') {
+      for (const [k, id] of Object.entries(mm.reg)) if (!log.some(x => x.id === id)) delete mm.reg[k];
+      mm.done = Object.keys(mm.reg).length > 0; if (!mm.done) delete mm.reg;
+    } else if (mm.done && !log.some(x => x.m === meal)) mm.done = false;
   }
   for (const meal of MM) { // depois troca o que deixou de valer
     const mm = m.meals[meal];
@@ -934,7 +975,10 @@ views.cardapio = () => {
         ${done ? '' : `<button class="swap" data-act="menuSwap" data-m="${meal}" data-s="${esc(i.slot)}" aria-label="Trocar ${esc(shortName(i.n))}">↻</button>`}
         ${menuChoose === meal + '|' + i.slot ? `<div class="subs"><small class="muted">Substituir por:</small><div class="chips">${menuSubs(meal, i.slot, i.n).map(n => `<button class="chipbtn ${P[n] === 'tem' ? 'on' : ''}" data-act="menuPick" data-m="${meal}" data-s="${esc(i.slot)}" data-n="${esc(n)}">${esc(shortName(n))}</button>`).join('') || '<span class="small muted">Sem outras opções com suas restrições.</span>'}</div></div>` : ''}</li>`; }).join('') || '<li class="muted small">Sem opções pra essa refeição com suas restrições.</li>'}</ul>
       <div class="msum"><span>Total</span><span class="mono">P ${fmt(x.tot.p, 0)}g</span><span class="mono">C ${fmt(x.tot.c, 0)}g</span><span class="mono">G ${fmt(x.tot.f, 0)}g</span><span class="mono">Fibra ${fmt(x.tot.fb, 0)}g</span></div>
-      ${done ? `<p class="small okline">✓ Registrado em ${esc(info.n)}</p>` : `<button class="btn small block" data-act="menuEat" data-m="${meal}">✓ Comi isso: registrar</button>`}
+      ${(() => { const reg = m.plan.meals[meal]?.reg, miss = reg ? x.items.filter(i => !reg[i.slot]) : [];
+        return !done ? `<button class="btn small block" data-act="menuEat" data-m="${meal}">✓ Comi isso: registrar</button>`
+          : miss.length ? `<p class="small okline">✓ Registrado em parte: faltam ${lst(miss.map(i => shortName(i.n)))}</p><button class="btn small block" data-act="menuEat" data-m="${meal}">Registrar o que falta</button>`
+          : `<p class="small okline">✓ Registrado em ${esc(info.n)}</p>`; })()}
     </div>`;
   };
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -2831,6 +2875,7 @@ async function afterLogin() {
 }
 
 views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
+  ${updCard()}
   ${accountCard()}
   <div class="card" id="p-apar"><h3>Aparência</h3>
     <div class="segs small" id="themeSeg">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, n]) => `<button class="${(window.roninTheme?.get() || 'auto') === v ? 'on' : ''}" data-act="themeSet" data-v="${v}">${n}</button>`).join('')}</div>
@@ -3146,6 +3191,9 @@ document.addEventListener('click', async e => {
   if (a === 'themeSet') { window.roninTheme?.set(el.dataset.v); render(); return; }
   if (a === 'water') addWater(+el.dataset.v);
   if (a === 'tour') startTour(tourGo);
+  if (a === 'updGet') { updOpen(); return; }
+  if (a === 'updNo') { let c = {}; try { c = JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { } c.no = UPD.latest; localStorage.setItem(UPD.KEY, JSON.stringify(c)); toast('Fica no Perfil quando quiser atualizar'); render(); return; }
+  if (a === 'updCheck') { toast('Procurando…'); updCheck(true).then(() => toast(updNew() ? 'Tem versão nova' : 'Você está na versão mais nova')); return; }
 
   if (a === 'clearWater') {
     // dois toques: o primeiro arma, o segundo (em até 4 s) apaga
@@ -3183,13 +3231,15 @@ document.addEventListener('click', async e => {
     if (n) { plan.meals[el.dataset.m].pick[el.dataset.s] = n; plan.edited = true; save(true); render(); } else toast('Sem outra opção pra esse item com suas restrições');
   }
   if (a === 'menuEat') {
-    const m = solvedMenu(), meal = el.dataset.m; if (!m || m.plan.meals[meal]?.done) return;
-    const list = (S.logs.food[curDay()] ||= []);
-    for (const i of m.sol.meals[meal].items) {
+    const m = solvedMenu(), meal = el.dataset.m; if (!m) return;
+    const mm = m.plan.meals[meal], reg = (mm.reg ||= {}), list = (S.logs.food[curDay()] ||= []);
+    const todo = m.sol.meals[meal].items.filter(i => !reg[i.slot]); if (!todo.length) return;
+    for (const i of todo) {
       const f = foodByName(i.n); if (!f) continue;
-      list.push({ id: newId(), t: Date.now(), m: meal, n: f.n, g: i.g, u: /\(ml\)/.test(f.n) ? 'ml' : 'g', st: f.un ? f.un[0] : f.g <= 60 ? f.g : 10, k: i.k, p: i.p, c: i.c, f: i.f, fb: i.fb });
+      const id = newId(); reg[i.slot] = id;
+      list.push({ id, t: Date.now(), m: meal, n: f.n, g: i.g, u: /\(ml\)/.test(f.n) ? 'ml' : 'g', st: f.un ? f.un[0] : f.g <= 60 ? f.g : 10, k: i.k, p: i.p, c: i.c, f: i.f, fb: i.fb });
     }
-    m.plan.meals[meal].done = true; save(); save(true); render(); toast(`${MEALS.find(z => z.id === meal).n} registrado`);
+    mm.done = true; save(); save(true); render(); toast(`${MEALS.find(z => z.id === meal).n} registrado`);
   }
   if (a === 'menuWeek') {
     const start = curDay(); let prev = new Set();
@@ -3491,6 +3541,7 @@ let pendingLogin = false;
     }
   } catch (e) { }
   rendered = location.hash; render();
+  updCheck();
   // tutorial: aparece uma vez pra quem já tem perfil e ainda não viu (pode rever no Perfil)
   if (!cloud.user()) setTimeout(maybeTour, 900);
   if (cloud.user()) {
