@@ -19,16 +19,8 @@ export const TGOALS = {
   corrida: { n: 'Render na corrida', s: 'corrida', d: 'Força pesada e pliometria em pouco volume: melhora a economia de corrida sem pesar as pernas.' }
 };
 // lesões/dores: exercícios evitados (trocados automaticamente) e os que pedem cuidado
-export const INJURIES = {
-  ombro: { n: 'Ombro', avoid: ['mbo', 'bandohp', 'ohp', 'dbohp', 'arnold', 'dip', 'chairdip', 'pike', 'plyopush', 'pullover', 'dbpullover', 'skull'], care: ['bp', 'incbp', 'dbi', 'dbfp', 'fly', 'lat', 'pullup', 'shadowx', 'mbc'] },
-  cotovelo: { n: 'Cotovelo', avoid: ['skull', 'ohtri', 'dip', 'chairdip', 'diamond', 'preacher'], care: ['chin', 'tri', 'bbcurl', 'pullup'] },
-  punho: { n: 'Punho', avoid: ['pushup', 'plyopush', 'diamond', 'pike', 'plankrot', 'abwheel', 'chairdip'], care: ['bp', 'incbp', 'bbcurl', 'skull'] },
-  lombar: { n: 'Lombar', avoid: ['dl', 'gm', 'row', 'tbar', 'kbswing', 'russian', 'superman', 'medslam'], care: ['rdl', 'dbrdl', 'sq', 'ohp', 'hipext', 'singlerdl'] },
-  joelho: { n: 'Joelho', avoid: ['jump', 'broad', 'skater', 'pogo', 'afundo', 'walklunge', 'bul', 'ext', 'sled'], care: ['sq', 'hack', 'lp', 'stepup', 'sumo', 'bwsq'] },
-  quadril: { n: 'Quadril / virilha', avoid: ['sumo', 'skater', 'copen', 'bul'], care: ['sq', 'afundo', 'walklunge', 'abd', 'addu'] },
-  tornozelo: { n: 'Tornozelo', avoid: ['jump', 'broad', 'skater', 'pogo'], care: ['calf', 'calfbw', 'afundo', 'stepup'] },
-  pescoco: { n: 'Pescoço', avoid: ['neck', 'shrug'], care: ['ohp', 'hlr'] }
-};
+// lesões por região: retiradas em 02/12/2026 (precisam de avaliação presencial de fisioterapeuta)
+export const INJURIES = {};
 export const FOCUS_MUSCLES = ['peito', 'costas', 'ombros', 'biceps', 'triceps', 'quad', 'post', 'glut', 'pant'];
 const SMALL = new Set(['biceps', 'triceps', 'pant']);
 // exercícios de iniciante/sem carga que não fazem sentido na rotação de quem treina em academia
@@ -48,7 +40,7 @@ export function tgoalOf(p) {
   if (sp.includes('corrida')) return 'corrida';
   return 'hipertrofia';
 }
-export const injuriesOf = p => (Array.isArray(p?.inj) ? p.inj : []).filter(k => INJURIES[k]);
+export const injuriesOf = () => [];
 export const focusOf = p => (Array.isArray(p?.focus) ? p.focus : []).filter(m => FOCUS_MUSCLES.includes(m)).slice(0, 3);
 export function avoidSet(p) {
   const s = new Set();
