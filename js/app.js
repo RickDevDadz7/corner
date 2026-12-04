@@ -2665,7 +2665,7 @@ views.tecnica = (tid) => {
   if (!t) { location.hash = '#tecnicas'; return ''; }
   const list = techList().length && techList().includes(t) ? techList() : TECHNIQUES.filter(x => x.sport.includes(t.sport[0]));
   const i = list.indexOf(t), prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
-  return `<section class="head"><a href="#tecnicas" class="back">←</a><div><small class="cat">${esc(t.cat)}</small><br><h1>${esc(t.n)}</h1></div></section>
+  return `<section class="head"><a href="#tecnicas" class="back" data-back>←</a><div><small class="cat">${esc(t.cat)}</small><br><h1>${esc(t.n)}</h1></div></section>
   <div class="card panel techcard">
     <div id="techFig" class="techfig"></div>
     <div class="segs speed"><button data-act="techPause">❚❚ Pausar</button><button class="on" data-act="techSpeed" data-s="1">Normal</button><button data-act="techSpeed" data-s="3">Lento</button><button data-act="techSpeed" data-s="6">Bem lento</button></div>
@@ -2683,6 +2683,7 @@ views.ciencia = () => {
   const EV = myEvidence(), cats = [...new Set(EV.map(e => e.cat))];
   if (!cats.includes(evCat)) evCat = '';
   return `<section class="head"><h1>Ciência</h1><div class="chip">${EV.length} cartas</div></section>
+  <p class="small pad seal-line"><span class="seal-ic" aria-hidden="true">✓</span> Treinos revisados por profissional de Educação Física (CREF 175844-G/SP).</p>
   <p class="small muted pad">Nível <b>A</b>: meta-análises e posições oficiais · <b>B</b>: revisões e ensaios · <b>C</b>: dados observacionais ou de outro público.</p>
   <input id="evSearch" placeholder="Buscar (proteína, sono, chute, corrida…)" autocomplete="off">
   <div class="chips evcats"><button class="chipbtn ${!evCat ? 'on' : ''}" data-act="evCat" data-c="">Todas</button>${cats.map(c => `<button class="chipbtn ${c === evCat ? 'on' : ''}" data-act="evCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -2888,6 +2889,7 @@ views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
   <div class="card"><h3>Seus dados</h3>
     <div class="row gap wrap"><button class="btn small" data-act="export">Exportar backup</button><label class="btn small ghost">Restaurar<input type="file" accept="application/json" id="importFile" hidden></label><button class="btn small danger" data-act="reset">Apagar tudo</button></div>
   </div>
+  <div class="card seal"><span class="seal-ic" aria-hidden="true">✓</span><div><h3>Revisão profissional</h3><p class="small">O conteúdo de treino do Tairen foi revisado por João Gabriel da Silva, profissional de Educação Física (CREF 175844-G/SP).</p></div></div>
   <p class="small muted center pad">TAIREN · não substitui acompanhamento profissional.</p>`;
 
 // tutorial: troca de tela sem animação de rolagem
@@ -2945,10 +2947,16 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   e.preventDefault();
   const h = a.getAttribute('href');
-  if (location.hash !== h) { try { history.pushState(null, '', h); } catch (err) { location.hash = h; } }
+  // animações: o "voltar" (do celular ou a seta) sai direto pra tela de onde a pessoa veio, sem desfazer o carrossel uma por uma
+  if (a.hasAttribute('data-back')) { if (techFrom) { techFrom = false; history.back(); return; } }
+  const isTech = /^#tecnica-/.test(h), inTech = /^#tecnica-/.test(location.hash);
+  if (isTech && !inTech) techFrom = true;
+  if (!isTech && !a.hasAttribute('data-back')) techFrom = false;
+  if (location.hash !== h) { try { if (isTech && inTech) history.replaceState(null, '', h); else history.pushState(null, '', h); } catch (err) { location.hash = h; } }
   go(true);
 });
-window.addEventListener('popstate', () => go(true));
+window.addEventListener('popstate', () => { if (!/^#tecnica-/.test(location.hash)) techFrom = false; go(true); });
+let techFrom = false;
 
 function bindAfter(v, arg) {
   const pf = $('#profileForm');

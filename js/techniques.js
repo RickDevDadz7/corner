@@ -139,6 +139,7 @@ const PKNEEL = P({ p: [-0.1, 0.5, 0], py: 0, cy: 0, lean: 25, fL: [-0.5, 0, -0.1
 const PGRAB = P({ p: [-0.04, 0.86, 0], lean: -10, cy: -35, hL: [0.3, 0.1, 0.18], hR: [0.3, 0.1, -0.2] });
 const PFALL = P({ p: [-0.28, 0.5, 0], py: 0, cy: 0, lean: -55, fL: [0.25, 0.3, -0.14], fR: [0.15, 0.2, 0.14], kL: [0, 1, 0], kR: [0, 1, 0], hL: [-0.1, -0.3, 0.3], hR: [-0.1, -0.3, -0.3] });
 const PDOWNB = P({ ...LIE, p: [-0.35, 0.12, 0], hL: [0.2, 0.1, 0.25], hR: [0.2, 0.1, -0.25] }, LIE);
+const PSL0 = P({ _ord: 'pb mb pt ps ph mt ms mn mh pn pf mf', p: [-0.02, 0.88, 0], lean: -2, fR: [0.24, 0.1, 0.12], kR: [1, 0.3, 0], tR: [1, -0.6, 0], hL: [0.3, 0.16, 0.22], hR: [0.26, 0.12, -0.2] });
 const PSL1 = P({ _ord: 'pb mb pt ps ph mt ms mn mh pn pf mf', p: [-0.02, 0.88, 0], lean: -4, fR: [0.32, 0.34, 0.12], kR: [1, 0.4, 0], tR: [1, -0.4, 0], hL: [0.3, 0.16, 0.22], hR: [0.26, 0.12, -0.2] });
 const PSL2 = P({ ...PSL1, p: [-0.12, 0.86, 0.04], lean: -16, fL: [-0.36, 0, -0.18], hL: [0.1, 0.2, 0.4], hR: [0.1, 0.1, -0.36] });
 const PBKICK = P({ p: [0.15, 0.9, -0.15], py: 70, cy: 38, lean: -22, fL: [0.48, 0, -0.3], tL: [0.1, 0, -1], fR: [1.08, 0.95, -0.36], kR: [0, 1, 0], tR: [0.6, 0, -0.8], hR: [-0.25, -0.38, -0.25], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.16] });
@@ -224,13 +225,13 @@ const PS3 = { ...LIE, py: 0, cy: 0, ay: 0, _d: 0.55, p: [0.1, 0.12, 0], fL: PW(0
 
 // ---------- passagem toreando: segura nos joelhos, joga as pernas pro lado, circula e cai nos 100 kg ----------
 const TO = 0.82;
-const PTO0 = { ...LIE, py: 0, cy: 0, ay: 0, _d: TO, p: [0.1, 0.12, 0], fL: PW(TO, [0.2, 0.55, 0.15]), fR: PW(TO, [0.2, 0.55, -0.15]), kL: [0.2, 1, -0.4], kR: [0.2, 1, 0.4], tL: [-1, 0.3, 0], tR: [-1, 0.3, 0], wL: PW(TO, [0.95, 0.45, 0.18]), wR: PW(TO, [0.95, 0.45, -0.18]), eL: [0, 0, -1], eR: [0, 0, 1] };
-const PTO1 = { ...PTO0, fL: PW(TO, [0.4, 0.06, -0.3]), fR: PW(TO, [0.36, 0.04, -0.48]), kL: [0, 0.6, 1], kR: [0, 0.6, 1], tL: [-1, 0, 0], tR: [-1, 0, 0] };
+const PTO0 = { ...LIE, py: 0, cy: 0, ay: 0, _d: TO, p: [0.1, 0.12, 0], fL: PW(TO, [0.34, 0.4, 0.15]), fR: PW(TO, [0.34, 0.4, -0.15]), kL: [0.2, 1, -0.1], kR: [0.2, 1, 0.1], tL: [-1, 0.3, 0], tR: [-1, 0.3, 0], wL: PW(TO, [0.95, 0.45, 0.18]), wR: PW(TO, [0.95, 0.45, -0.18]), eL: [0, 0, -1], eR: [0, 0, 1] };
+const PTO1 = { ...PTO0, fL: PW(TO, [0.36, 0.05, -0.28]), fR: PW(TO, [0.34, 0.04, -0.46]), kL: [0, 0.6, 1], kR: [0, 0.6, 1], tL: [-1, 0, 0], tR: [-1, 0, 0] };
 const PTO2 = { ...PTO1 };
 const PTO3 = { ...PTO1, wL: PW(TO, [0.92, 0.4, 0.42]), wR: PW(TO, [1.0, 0.52, -0.06]), eL: [0, 0, -1], eR: [0, 0, 1] };
-const TORD0 = { ...TOR0, wL: [0.47, 0.58, -0.17], wR: [0.47, 0.58, 0.17] };
-const TORD1 = { ...TOR0, p: [0.06, 0.62, 0.14], lean: 45, cy: -10, fR: [-0.15, 0, 0.36], wL: [0.5, 0.22, -0.32], wR: [0.5, 0.24, -0.16] };
-const TORD2 = { ...TOR0, p: [0.42, 0.58, 0.48], py: 50, cy: 60, lean: 48, fL: [0.6, 0, 0.3], fR: [0.15, 0, 0.62], tL: [0.2, 0, -1], tR: [0.6, 0, -0.8], wL: [0.5, 0.18, -0.26], wR: [0.82, 0.2, 0.12] };
+const TORD0 = { ...TOR0, _wk: 'armL armR', p: [0.06, 0.72, 0], lean: 50, fL: [0.16, 0, -0.22], fR: [-0.3, 0, 0.22], kL: [1, 0.3, -0.3], kR: [1, 0.3, 0.3], tL: [1, 0, -0.2], tR: [1, 0, 0.3], wL: [0.58, 0.54, -0.15], wR: [0.58, 0.54, 0.15] };
+const TORD1 = { ...TORD0, p: [0.1, 0.66, -0.04], lean: 56, cy: -15, fL: [0.22, 0, -0.26], wL: [0.58, 0.2, -0.38], wR: [0.6, 0.24, -0.2] };
+const TORD2 = { ...TOR0, _wk: '', p: [0.55, 0.56, 0.45], py: 75, cy: 75, ay: 75, lean: 62, fL: [0.74, 0, 0.26], fR: [0.32, 0, 0.6], kL: [0.5, 0.2, -0.8], kR: [0.5, 0.2, -0.8], tL: [0.5, 0, -0.8], tR: [0.6, 0, -0.6], wL: [0.68, 0.22, -0.18], wR: [0.9, 0.24, 0.06], eL: [-0.3, -1, 0.6], eR: [-0.3, -1, -0.6] };
 const TORD3 = { p: [1.0, 0.36, 0.6], py: 90, cy: 90, ay: 90, lean: 70, fL: [0.85, 0, 0.84], fR: [1.15, 0, 0.84], kL: [0, -0.6, -1], kR: [0, -0.6, -1], tL: [0, -0.2, 1], tR: [0, -0.2, 1], wL: [0.72, 0.16, 0.26], wR: [1.42, 0.1, 0.0], eL: [-0.3, -1, 0.5], eR: [-0.3, -1, -0.5] };
 
 // ---------- upa com ele montado: prende braço e pé do mesmo lado, ponte, rola e cai na guarda dele ----------
@@ -499,7 +500,7 @@ export const TECHNIQUES = [
     ['Dentro da guarda, de joelhos: mãos no quadril ou na faixa dele.', 'Suba um pé ao lado do quadril dele (base de combate), o outro joelho fica no chão.', 'Coluna reta, cabeça alta, cotovelos fechados.', 'Empurre o quadril dele pra baixo com as mãos: é daqui que você abre a guarda.'],
     ['Coluna curvada e cabeça baixa (vira presa pro triângulo e pra guilhotina).', 'Mãos no peito dele (braço fica fácil de pegar).', 'Joelhos colados um no outro (base estreita, raspagem fácil).'], { gloves: false, cam: 40 }),
   T('toreando', ['jiu', 'mma'], 'Guarda e passagem', 'Passagem toreando', 'Agarra as calças, joga as pernas pro lado e passa pela lateral.',
-    [F(TORD0, 520, 0, { hi: ['haL', 'haR'] }), F(TORD0, 200, 1, { hi: ['pel'] }), F(TORD1, 280, 1, { e: 'snap', fx: 'haR', hi: ['haL', 'haR'] }), F(TORD2, 360, 2, { fx: 'pel', hi: ['anR'] }), F(TORD3, 360, 3, { hi: ['pel'] }), F(TORD3, 560, 3), F(TORD0, 420, 0)],
+    [F(TORD0, 520, 0), F(TORD0, 200, 1), F(TORD1, 300, 1, { e: 'snap', fx: 'haL' }), F(TORD2, 380, 2, { fx: 'pel' }), F(TORD3, 380, 3, { e: 'inout', hit: true }), F(TORD3, 600, 3), F(TORD0, 1, 0)],
     ['Em pé, quadril baixo e longe dos pés dele; pegue as calças na altura do joelho.', 'Empurre as duas pernas dele pro chão, pra um lado, com força.', 'Circule rápido pro lado oposto, passando pela linha das pernas.', 'Desça o peito no lado dele e estabilize nos 100 kg.'],
     ['Ficar parado em frente às pernas (ele recompõe a guarda).', 'Quadril alto e perto (ele puxa você pra guarda).', 'Soltar as pernas antes de cravar o peso no lado.'], { gloves: false, cam: 55 }),
   T('tesoura', ['jiu'], 'Guarda e passagem', 'Raspagem de tesoura', 'Canela atravessada na barriga dele, a perna de baixo corta a base.',
@@ -647,7 +648,7 @@ const DUO = {
   fuga: { o: { d: 0, gloves: false, cam: 0, tilt: 62, fit: true }, q: [PSC, PSC, PSC, PSC2, PSC2, PSC] },
   passoL: { o: { d: 1.35, cam: 0, tilt: 68, fit: true, zmax: 1.0, props: PRINTS(G, LS3) }, q: [G, PLJ, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, G] },
   ganchocorpo: { o: { d: 1.12, cam: 0, tilt: 14, fit: true, zmax: 1.05 }, q: [G, G, PLIV, PFOLD, PFOLD2, PFOLD2] },
-  singleleg: { o: { d: 1.05, gloves: false, cam: 20, fit: true, zmax: 1.05 }, q: [G, G, PSL1, PSL1, PSL2, PSL2, PFALL, PDOWNB, G] }
+  singleleg: { o: { d: 1.05, gloves: false, cam: 20, fit: true, zmax: 1.05 }, q: [G, G, G, PSL0, PSL1, PSL2, PFALL, PDOWNB, G] }
 };
 DUO.agarrachute = { o: { d: 1.28 }, q: [G, KICK_CH, PBKICK, PCAUGHT, Q(PCAUGHT, { lean: -30 }), G] };
 DUO.deai = { o: { d: 1.45, gloves: false }, q: [KA, KA, KIZ_SL, Q(KIZ_SL, { lean: -10, cy: -40 }), KIZ_SL, KA] };
@@ -661,7 +662,7 @@ DUO.armlock = { o: { d: GD, gloves: false, fit: true, cam: 6, tilt: 4, ox: 20, z
 DUO.kimura = { o: { d: GD, gloves: false, fit: true, cam: 6, tilt: 4, ox: 20, zoom: 0.95, ord: 'mb mt ms mh pb pt ps pn ph mn pf mf' }, q: [PG, PK1, PK2, PK2, PK3, PK3, PG] };
 DUO.guilhotina = { o: { d: GD, gloves: false, fit: true, cam: 6, tilt: 4, ox: 20, zoom: 0.95, ord: GUARD }, q: [PG, PGU0, PGU1, PGU1, PGU2, PGU2, PG] };
 DUO.tesoura = { o: { d: GD, gloves: false, fit: true, cam: 6, tilt: 4, ox: 10, zoom: 0.9, ord: GUARD }, q: [PG, PS1, PS1, PS2, PS2B, PS3, PS3, PG] };
-DUO.toreando = { o: { d: TO, gloves: false, fit: true, cam: 22, tilt: 35, ox: -20, zoom: 0.82, ord: 'pb mb pt ps pn ph pf mt ms mn mh mf' }, q: [PTO0, PTO0, PTO1, PTO2, PTO3, PTO3, PTO0] };
+DUO.toreando = { o: { d: TO, gloves: false, fit: true, cam: 14, tilt: 28, ox: -20, zoom: 0.82, ord: 'pb mb pt ps pn ph pf mt ms mn mh mf' }, q: [PTO0, PTO0, PTO1, PTO2, PTO3, PTO3, PTO0] };
 DUO.upa = { o: { d: 0, gloves: false, fit: true, cam: 14, tilt: 30, ord: 'mb mt ms mn mh pb pt ps pn ph mf pf' }, q: [PM0, PM1, PM1, PM3, PM4, PM5, PM5, PM0] };
 DUO.mataleao = { o: { d: 0, gloves: false, fit: true, zmax: 1.6, cam: 40, tilt: 10, ord: 'mb pb mt ms mh pt ps pn ph mn pf mf' }, q: [PML0, PML0, PML1, PML1, PML3, PML3, PML0] };
 // </chao-duo-q>

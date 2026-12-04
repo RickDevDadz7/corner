@@ -3662,5 +3662,8 @@ export default {
 "Exemplo: se você aguentaria {0}, pare na {1}. Assim você treina forte, sem se esgotar nem perder a forma.": "Ejemplo: si aguantarías {0}, para en la {1}. Así entrenas fuerte, sin agotarte ni perder la técnica.",
 "Como aprender a sentir:": "Cómo aprender a sentirlo:",
 "no começo quase todo mundo erra por cerca de {0} rep. De vez em quando, na última série de um exercício seguro (máquina, leg press, rosca, flexão), pense em quantas sobravam e continue até não sair mais nenhuma com boa forma. A diferença mostra o seu erro. Não faça isso em agachamento ou terra com barra sem alguém do lado.": "al principio casi todos se equivocan por cerca de {0} rep. De vez en cuando, en la última serie de un ejercicio seguro (máquina, prensa, curl, flexión), piensa cuántas quedaban y sigue hasta que no salga ninguna más con buena técnica. La diferencia muestra tu error. No lo hagas en sentadilla o peso muerto con barra sin alguien al lado.",
-"Halperin et al. {0} (meta-análise): o erro é de ~{1} rep e diminui perto da falha e com até ~{2} reps.": "Halperin et al. {0} (metaanálisis): el error es de ~{1} rep y baja cerca del fallo y con hasta ~{2} reps."
+"Halperin et al. {0} (meta-análise): o erro é de ~{1} rep e diminui perto da falha e com até ~{2} reps.": "Halperin et al. {0} (metaanálisis): el error es de ~{1} rep y baja cerca del fallo y con hasta ~{2} reps.",
+  "Revisão profissional": "Revisión profesional",
+  "O conteúdo de treino do Tairen foi revisado por João Gabriel da Silva, profissional de Educação Física (CREF {0}-G/SP).": "El contenido de entrenamiento de Tairen fue revisado por João Gabriel da Silva, profesional de Educación Física (CREF {0}-G/SP).",
+  "Treinos revisados por profissional de Educação Física (CREF {0}-G/SP).": "Entrenamientos revisados por un profesional de Educación Física (CREF {0}-G/SP).",
 };

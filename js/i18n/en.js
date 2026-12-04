@@ -3834,5 +3834,8 @@ export default {
 "Exemplo: se você aguentaria {0}, pare na {1}. Assim você treina forte, sem se esgotar nem perder a forma.": "Example: if you could do {0}, stop at {1}. That way you train hard without burning out or losing form.",
 "Como aprender a sentir:": "How to learn to feel it:",
 "no começo quase todo mundo erra por cerca de {0} rep. De vez em quando, na última série de um exercício seguro (máquina, leg press, rosca, flexão), pense em quantas sobravam e continue até não sair mais nenhuma com boa forma. A diferença mostra o seu erro. Não faça isso em agachamento ou terra com barra sem alguém do lado.": "at first almost everyone is off by about {0} rep. Now and then, on the last set of a safe exercise (machine, leg press, curl, push-up), think how many were left and keep going until no more come out with good form. The difference shows your error. Don’t do this on barbell squats or deadlifts without a spotter.",
-"Halperin et al. {0} (meta-análise): o erro é de ~{1} rep e diminui perto da falha e com até ~{2} reps.": "Halperin et al. {0} (meta-analysis): the error is ~{1} rep and shrinks close to failure and with up to ~{2} reps."
+"Halperin et al. {0} (meta-análise): o erro é de ~{1} rep e diminui perto da falha e com até ~{2} reps.": "Halperin et al. {0} (meta-analysis): the error is ~{1} rep and shrinks close to failure and with up to ~{2} reps.",
+  "Revisão profissional": "Professional review",
+  "O conteúdo de treino do Tairen foi revisado por João Gabriel da Silva, profissional de Educação Física (CREF {0}-G/SP).": "Tairen's training content was reviewed by João Gabriel da Silva, a licensed exercise professional (CREF {0}-G/SP).",
+  "Treinos revisados por profissional de Educação Física (CREF {0}-G/SP).": "Workouts reviewed by a licensed exercise professional (CREF {0}-G/SP).",
 };
