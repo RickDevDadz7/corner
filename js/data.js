@@ -129,9 +129,25 @@ export const EVIDENCE = [
     id: 'progressao', cat: 'Musculação', tags: ['progressao', 'progressão', 'evoluir', 'estagnado', 'platô', 'plato', 'supino', 'travado'],
     title: 'Como progredir (dupla progressão)',
     do: 'Escolha uma faixa (ex.: 6–10). Quando bater o topo em todas as séries, suba a carga e volte pro início da faixa. O Tairen sugere isso automaticamente.',
-    why: 'Sobrecarga progressiva é o princípio central dos modelos de progressão do ACSM.',
+    why: 'Sobrecarga progressiva é o princípio central dos modelos de progressão do ACSM. Um ensaio de 2022 com pessoas treinadas mostrou que subir as repetições com a mesma carga deu ganhos de força e músculo parecidos com subir a carga: os dois caminhos funcionam, e a dupla progressão usa os dois.',
     level: 'A',
-    refs: ['ACSM (2009) Progression Models in Resistance Training for Healthy Adults. Med Sci Sports Exerc 41(3):687–708']
+    refs: ['ACSM (2009) Progression Models in Resistance Training for Healthy Adults. Med Sci Sports Exerc 41(3):687–708', 'Plotkin D et al. (2022) PeerJ 10:e14142']
+  },
+  {
+    id: 'rir-aprender', cat: 'Musculação', tags: ['rir', 'reserva', 'reps na reserva', 'iniciante', 'esforco', 'esforço', 'falha'],
+    title: 'Como aprender a sentir as reps na reserva',
+    do: 'No começo quase todo mundo erra por cerca de 1 rep. Pra calibrar: de vez em quando, na última série de um exercício seguro (máquina, leg press, rosca, flexão), anote quantas acha que sobravam e continue até não sair mais nenhuma com boa forma. A diferença mostra quanto você errou. Não faça isso em agachamento ou terra com barra sem alguém do lado.',
+    why: 'Uma meta-análise mostrou que as pessoas erram a previsão de quantas reps faltam até a falha, treinadas ou não, em média por cerca de 1 rep. O erro diminui quando a série já está perto da falha e quando a faixa é de até ~12 reps.',
+    level: 'B',
+    refs: ['Halperin I et al. (2022) Sports Med 52(2):377–390', 'Helms ER et al. (2016) Strength Cond J 38(4):42–49']
+  },
+  {
+    id: 'forca-saude', cat: 'Musculação', tags: ['saude', 'saúde', 'coracao', 'coração', 'pressao', 'pressão', 'glicemia', 'longevidade'],
+    title: 'Força pela saúde',
+    do: 'Duas sessões de força por semana, com os grupos musculares principais, já trazem quase todo o benefício. O maior ganho é de quem sai do zero.',
+    why: 'A declaração científica de 2023 da American Heart Association reúne os estudos: treino de força melhora pressão, glicemia, colesterol e composição corporal, e quem faz tem cerca de 15% menos risco de morte por qualquer causa e 17% menos de doença cardiovascular do que quem não faz.',
+    level: 'A',
+    refs: ['Paluch AE et al. (2024) Circulation 149(3):e217–e231 (AHA, atualização 2023)']
   },
   {
     id: 'forca-lesao', cat: 'Recuperação', tags: ['lesao', 'lesão', 'prevenir', 'dor', 'canela', 'joelho', 'forca', 'força'],
