@@ -824,6 +824,7 @@ body.touring{overflow:hidden}
 .fig .p2 .tor{fill:var(--p2ink);stroke:var(--p2ink)}
 .fig .p2 .lb,.fig .p2 .hb{fill:var(--p2far)}
 .fig .p2 .tko{stroke:var(--p2ink)}.fig .p2 .tkf{stroke:var(--p2)}
+.fig .lw{fill:var(--acc)}.fig .lw.wkb{fill:#c96a6e}.fig .olt{fill:var(--acc);stroke:var(--acc);stroke-width:8;stroke-linejoin:round}
 .fig .p2 .gf{fill:var(--p2);stroke:var(--p2ink)}.fig .p2 .gb{fill:var(--p2d);stroke:var(--p2ink)}
 /* treino em andamento (v3.36): tela cheia, sem rolagem; minimizado vira barra */
 .run{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + var(--safe-b));overflow:hidden;transition:background .2s,color .2s}

@@ -83,6 +83,7 @@ export function mix(A, B, t) {
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
     const a = A[k], b = B[k];
     if (a === undefined || b === undefined) { o[k] = t < 0.5 ? (a ?? b) : (b ?? a); continue; }
+    if (a === null || b === null) { o[k] = t < 0.5 ? a : b; continue; }
     o[k] = Array.isArray(a) ? lerp3(a, b, t) : typeof a === 'number' ? lerp(a, b, t) : (t < 0.5 ? a : b);
   }
   return o;
@@ -114,12 +115,12 @@ export function dual(a, b) {
   return `<svg viewBox="0 0 460 200" class="fig dual" role="img" aria-hidden="true">${inner(a, 0)}${inner(b, 230)}<line x1="230" y1="14" x2="230" y2="186" class="sep"/></svg>`;
 }
 export function placePartner(J2, d = 1.1, dz = 0) { const o = {}; for (const k in J2) { const v = J2[k]; o[k] = [d - v[0], v[1], dz - v[2]]; } return o; }
-export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null } = {}) {
+export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null, under = [], wk = [] } = {}) {
   CAM = cam * D; TILT = tilt * D; ZOOM = zoom; NOSH = noshadow;
-  const F1 = figParts(J, { gloves, act, missing, prosthesis });
+  const F1 = figParts(J, { gloves, act, missing, prosthesis, under, wk });
   let p2 = '';
   let F2 = null;
-  if (partner?.J) { F2 = figParts(partner.J, { gloves: partner.gloves ?? gloves, act: partner.act || [] }); p2 = `<g class="p2">${F2.shadow}${F2.back}${F2.gBack}${F2.torso}${F2.frontLegs}${F2.trunks}${F2.head}${F2.front}${F2.gFront}</g>`; }
+  if (partner?.J) { F2 = figParts(partner.J, { gloves: partner.gloves ?? gloves, act: partner.act || [], under: partner.under || [], wk: partner.wk || [], wkc: 'lt' }); p2 = `<g class="p2">${F2.shadow}${F2.under}${F2.back}${F2.gBack}${F2.torso}${F2.frontLegs}${F2.trunks}${F2.head}${F2.front}${F2.gFront}</g>`; }
   const { P, zMid } = F1;
   // (corpo montado em figParts)
   let pBack = '', pFront = '';
@@ -153,12 +154,12 @@ export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, b
     fx += `<path d="${d}Z" class="bst"/>`;
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; fx += `<line x1="${(c[0] + Math.cos(a) * r2 * 1.1).toFixed(1)}" y1="${(c[1] + Math.sin(a) * r2 * 1.1).toFixed(1)}" x2="${(c[0] + Math.cos(a) * r2 * 1.7).toFixed(1)}" y2="${(c[1] + Math.sin(a) * r2 * 1.7).toFixed(1)}" class="bsl"/>`; }
   }
-  const pf = partner?.front, me = `${back}${gBack}${torso}${frontLegs}${trunks}${head}${front}${gFront}`;
+  const pf = partner?.front, me = `${F1.under}${back}${gBack}${torso}${frontLegs}${trunks}${head}${front}${gFront}`;
   // luta agarrada: ordem por camada entre os dois (m = principal, p = parceiro; b = membros de trás, t = tronco,
   // l = pernas da frente + short (n = só as pernas, s = só o short), h = cabeça, f = braços da frente). Ex.: 'mb pb pt pl ph mt ml mh pf mf'
   if (F2 && partner.ord) {
-    const part = (F, k) => k === 'b' ? F.back + F.gBack : k === 't' ? F.torso : k === 'l' ? F.frontLegs + F.trunks : k === 'n' ? F.frontLegs : k === 's' ? F.trunks : k === 'h' ? F.head : k === 'f' ? F.front + F.gFront : '';
-    const lay = partner.ord.split(/\s+/).map(x => x[0] === 'p' ? `<g class="p2">${part(F2, x[1])}</g>` : part(F1, x[1])).join('');
+    const part = (F, k) => k === 'u' ? F.under : k === 'b' ? F.back + F.gBack : k === 't' ? F.torso : k === 'l' ? F.frontLegs + F.trunks : k === 'n' ? F.frontLegs : k === 's' ? F.trunks : k === 'h' ? F.head : k === 'f' ? F.front + F.gFront : '';
+    const lay = F1.under + `<g class="p2">${F2.under}</g>` + partner.ord.split(/\s+/).map(x => x[0] === 'p' ? `<g class="p2">${part(F2, x[1])}</g>` : part(F1, x[1])).join('');
     return `<svg viewBox="${-ox} ${-oy - BH} 230 ${200 + BH}" class="fig" role="img" aria-hidden="true">
     ${TILT ? '' : `<line x1="${6 - ox - 120}" y1="${GY}" x2="${224 - ox + 120}" y2="${GY}" class="gr"/>`}${shadow}${hl}
     ${pBack}${lay}${pFront}${tg}${fx}${badge}</svg>`;
@@ -170,11 +171,12 @@ export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, b
 }
 // monta um boneco (sombra, membros, tronco, short, cabeça, luvas) já projetado
 let NOSH = false; // sem sombra (técnicas com pegadas no chão)
-function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false } = {}) {
+// under: segmentos que passam por trás do outro boneco (ex.: canelas cruzadas nas costas dele na guarda fechada): 'snL' = canela esquerda, 'faR' = antebraço direito
+function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false, under = [], wk = [], wkc = 'lw' } = {}) {
   const miss = new Set(missing || []);
   const P = {}; for (const k in J) P[k] = proj(J[k]);
   const segs = [];
-  const seg = (a, b, w, kind, side) => segs.push({ a: P[a], b: P[b], w, kind, side, z: (P[a][2] + P[b][2]) / 2 });
+  const seg = (a, b, w, kind, side) => segs.push({ a: P[a], b: P[b], w, kind, side, z: (P[a][2] + P[b][2]) / 2, nm: (a.startsWith('hip') ? 'th' : a.startsWith('kn') ? 'sn' : a.startsWith('an') ? 'ft' : a.startsWith('sh') ? 'ua' : 'fa') + side });
   const stub = (a, b, t) => { const k = a + '_' + b; P[k] = [P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t, P[a][2] + (P[b][2] - P[a][2]) * t]; return k; };
   for (const s of ['L', 'R']) {
     if (!miss.has('leg' + s)) { seg('hip' + s, 'kn' + s, W.th, 'leg', s); seg('kn' + s, 'an' + s, W.sn, 'leg', s); seg('an' + s, 'to' + s, W.foot, 'foot', s); }
@@ -206,7 +208,8 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
   const trunks = L2(hl_, tL, 24, 'tko') + L2(hr_, tR, 24, 'tko') + L2(hl_, hr_, 24, 'tko') + L2(hl_, tL, 19, 'tkf') + L2(hr_, tR, 19, 'tkf') + L2(hl_, hr_, 19, 'tkf') + L2(waistL, waistR, 4, 'blt');
   const head = `<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="14" class="hd"/>`;
   const glove = (s, isFar) => gloves ? `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="10.5" class="${isFar ? 'gb' : 'gf'}"/>` : `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="4.5" class="${isFar ? 'hb' : 'hf'}"/>`;
-  let back = '', frontLegs = '', front = '';
+  let back = '', frontLegs = '', front = '', underS = '';
+  const und = new Set(under || []);
   // membro inteiro (coxa+canela+pé ou braço+antebraço) ganha um contorno único da cor do papel por baixo:
   // separa do tronco e do outro membro sem marcar as juntas por dentro
   const groups = {};
@@ -214,7 +217,11 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
   const gl = Object.values(groups).map(g => ({ ...g, z: g.segs.reduce((a, s) => a + s.z, 0) / g.segs.length })).sort((a, b) => b.z - a.z);
   for (const g of gl) {
     const f = far({ z: g.z, kind: g.arm ? 'arm' : 'leg', side: g.k.slice(-1) });
-    const halo = g.segs.map(s => line(s, 'ol')).join(''), body = g.segs.map(s => line(s, s.kind === 'pros' ? 'lp' : f ? 'lb' : 'lf')).join('');
+    const vis = g.segs.filter(s => !und.has(s.nm)), hid = g.segs.filter(s => und.has(s.nm));
+    if (hid.length) underS += hid.map(s => line(s, 'ol')).join('') + hid.map(s => line(s, (wk || []).includes(g.k) && wkc !== 'lt' ? wkc + ' wkb' : 'lb')).join('');
+    const w = (wk || []).includes(g.k);
+    const lt = w && wkc === 'lt'; // membro preso do parceiro: contorno vermelho, corpo na cor dele
+    const halo = vis.map(s => line(s, lt ? 'olt' : 'ol')).join(''), body = vis.map(s => line(s, s.kind === 'pros' ? 'lp' : w && !lt ? wkc : f ? 'lb' : 'lf')).join('');
     if (f) back += halo + body; else if (g.arm) front += halo + body; else frontLegs += halo + body;
   }
   const farH = s => act.includes('-arm' + s) || (P['ha' + s][2] > zMid + 0.02 && !act.includes('arm' + s));
@@ -223,7 +230,7 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
   const gFront = (!farH('L') ? gL : '') + (!farH('R') ? gR : '');
   const sp = proj([J.pel[0], 0, J.pel[2]]);
   const shadow = NOSH ? '' : `<ellipse cx="${sp[0].toFixed(1)}" cy="${(sp[1] + 1).toFixed(1)}" rx="52" ry="${(6 + 30 * Math.sin(TILT)).toFixed(1)}" class="sh"/>`;
-  return { P, zMid, back, gBack, torso, frontLegs, trunks, head, front, gFront, shadow };
+  return { P, zMid, back: back, under: underS, gBack, torso, frontLegs, trunks, head, front, gFront, shadow };
 }
 
 // ---------- equipamentos ----------
