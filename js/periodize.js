@@ -62,7 +62,7 @@ const lvlOf = p => p?.experience === 'avancado' ? 'avancado' : p?.experience ===
 export function goalParams(p, gOver) {
   const g = gOver && TGOALS[gOver] ? gOver : tgoalOf(p), lv = lvlOf(p);
   const R = {
-    forca: { comp: [3, 6], iso: [8, 12], rc: 180, ri: 90, rirC: '1–3', start: 8, cap: 16 },
+    forca: { comp: [3, 6], iso: [8, 12], rc: 180, ri: 90, rirC: '1–2', start: 8, cap: 16 },
     hipertrofia: { comp: [6, 12], iso: [10, 15], rc: 120, ri: 75, rirC: '1–2', start: 10, cap: 20 },
     emagrecer: { comp: [8, 12], iso: [12, 15], rc: 90, ri: 60, rirC: '1–2', start: 8, cap: 14 },
     saude: { comp: [8, 12], iso: [10, 15], rc: 90, ri: 60, rirC: '2–3', start: 6, cap: 12 },
@@ -96,7 +96,7 @@ export function restFor(e, gp) {
 // minutos que uma série ocupa (execução + descanso)
 // core e prevenção entram no descanso dos principais (séries "de recheio"), então quase não somam tempo
 const setMin = (e, restS) => e.t === 'core' || e.t === 'prehab' ? 0.75 : ((restS ?? 90) + (e.t === 'power' ? 15 : e.t === 'comp' ? 40 : 30)) / 60;
-export const sessionMin = items => Math.round(8 + items.reduce((a, it) => a + it.sets * setMin(EXERCISES[it.ex], it.rest), 0)); // 8 min de aquecimento
+export const sessionMin = items => Math.round(11 + items.reduce((a, it) => a + it.sets * setMin(EXERCISES[it.ex], it.rest), 0)); // 10–12 min de aquecimento (revisão do personal, 04/12/2026)
 
 // ---------- ciclo: semanas treinadas, não semanas do calendário ----------
 const wkStart = k => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };

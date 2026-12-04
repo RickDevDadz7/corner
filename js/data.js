@@ -392,7 +392,7 @@ export const EVIDENCE = [
   {
     id: 'aquecimento', cat: 'Mobilidade', tags: ['aquecimento', 'aquecer', 'antes do treino', 'serie leve', 'série leve'],
     title: 'Aquecer vale a pena',
-    do: '5–10 min leves pra subir a temperatura, mobilidade das articulações do dia e 1–2 séries leves do primeiro exercício.',
+    do: '10–12 min leves pra subir a temperatura, mobilidade das articulações do dia e 1–2 séries leves do primeiro exercício.',
     why: 'Revisão sistemática: aquecimento melhorou o desempenho na maioria dos estudos analisados. Os casos sem melhora eram aquecimentos longos ou intensos demais, que cansam antes do treino.',
     level: 'B',
     refs: ['Fradkin AJ, Zazryn TR, Smoliga JM (2010) J Strength Cond Res 24(1):140–148']

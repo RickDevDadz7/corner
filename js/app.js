@@ -1556,7 +1556,7 @@ views.sessao = (idx) => {
   return `<section class="head"><div><a href="#treino" class="backlink">← Força</a><h1>${esc(day.name)}</h1></div><a class="chip" href="#ver-${day.idx}">Ver treino</a></section>
   <div class="card sprog" id="sprog"><div class="row between"><b class="mono">${doneN} de ${planned} séries</b><span class="mono" id="sessClock">${clockTxt()}</span></div>
     <div class="kbar"><div style="width:${planned ? Math.round(doneN / planned * 100) : 0}%"></div></div>
-    ${doneN ? '' : `<button class="btn small block mt" data-act="mobPre" data-sport="forca" data-sid="${day.idx}">Fazer aquecimento · 8 min</button>`}
+    ${doneN ? '' : `<button class="btn small block mt" data-act="mobPre" data-sport="forca" data-sid="${day.idx}">Fazer aquecimento</button>`}
     <small class="muted">Depois, 1–2 séries leves no primeiro exercício.</small>
     ${plan.auto && plan.ci.deload ? '<p class="small note">Semana leve: metade das séries e ~10% menos carga. Saia do treino com energia sobrando.</p>' : ''}${preTrainTips()}</div>
   ${doneN ? '' : sumBox(plan, day) + earlyWarn(plan, day)}
