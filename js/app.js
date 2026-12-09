@@ -1112,6 +1112,11 @@ document.addEventListener('change', e => {
   if (t.id === 'rtName') { const n = t.value.trim().slice(0, 40); if (n) editRoutine(r => { r.name = n; }); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id !== 'exSearch') return;
+  const q = norm(e.target.value);
+  document.querySelectorAll('.exgroup').forEach(g => { let any = false; g.querySelectorAll('.exitem').forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); any ||= !b.hidden; }); g.hidden = !any; });
+});
+document.addEventListener('input', e => {
   if (e.target.id !== 'rtSearch') return;
   rtQuery = e.target.value; const q = norm(rtQuery);
   document.querySelectorAll('.rlib').forEach(g => { let any = false; g.querySelectorAll('[data-act=rtAddEx]').forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); any ||= !b.hidden; }); g.hidden = !any; });
@@ -1208,9 +1213,45 @@ function foodPickHTML(i) {
     <small class="muted" id="pickInfo"></small>${hitsOf(fd.n).length ? `<p class="rwarn small">⚠ Tem ${esc(hitsOf(fd.n).map(k => RESTR[k].n.toLowerCase()).join(' e '))}, que você está evitando.</p>` : ''}</form>`;
 }
 
+// abas de Força: Treino (rotina) e Exercícios (biblioteca com animação, como as Técnicas do esporte)
+const forceTabs = cur => `<div class="segs subtabs" role="tablist">${[['treino', 'Treino'], ['exercicios', 'Exercícios']].map(([k, n]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? 'on' : ''}" data-act="fgo" data-h="${k}">${n}</button>`).join('')}</div>`;
+// miniatura do exercício como <img> (mesmo motivo das técnicas: SVG solto com ~100 peças trava a rolagem)
+const EXTHUMBS = new Map();
+function exThumbImg(ex) {
+  const css = figCss(), k = ex + '|' + FIGK;
+  if (!EXTHUMBS.has(k)) {
+    const svg = exThumb(ex, myFig()); if (!svg) return '';
+    EXTHUMBS.set(k, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/(<svg[^>]*>)/, `$1<style>${css}</style>`)));
+  }
+  return `<img src="${EXTHUMBS.get(k)}" alt="" decoding="async" loading="lazy">`;
+}
+// coloca um exercício numa sessão da rotina (séries e reps padrão pelo tipo, como no "+ Adicionar exercício")
+function addExTo(sid, ex) {
+  const e = EXERCISES[ex]; if (!e) return false; let ok = false;
+  editRoutine(r => { const s = r.sessions.find(x => x.id === sid); if (s) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: 3, lo, hi, rest: restOf(e) }); ok = true; } });
+  return ok;
+}
+let exCat = '', exPick = null;
+views.exercicios = () => {
+  const lib = library(S.profile), cats = Object.keys(lib).filter(c => lib[c].length);
+  if (!cats.includes(exCat)) exCat = '';
+  const ses = exPick ? activeRoutine().sessions.find(x => x.id === exPick) : null;
+  if (exPick && !ses) exPick = null;
+  const total = cats.reduce((a, c) => a + lib[c].length, 0);
+  const card = x => { const e = EXERCISES[x.id], demo = hasDemo(x.id);
+    return `<div class="tech exitem ${x.ok ? '' : 'exbad'}" data-q="${esc(norm(e.n))}"><a class="exopen" href="${demo ? '#demo-' + x.id : '#exercicios'}"><span class="tech-thumb">${demo ? exThumbImg(x.id) : '<span class="exnothumb">sem animação</span>'}</span><b>${esc(e.n)}</b>${x.ok ? '' : '<small class="muted">precisa de equipamento</small>'}</a>
+      ${ses ? `<button class="btn small exadd" data-act="exAdd" data-ex="${x.id}" aria-label="Adicionar ${esc(e.n)} em ${esc(ses.name)}">+ Adicionar</button>` : ''}</div>`; };
+  return `<section class="head"><div><a href="#${ses ? 'rotina' : 'treino'}" class="backlink">← ${ses ? 'Editar rotina' : 'Força'}</a><h1>Exercícios</h1></div><div class="chip">${total}</div></section>
+  ${ses ? '' : forceTabs('exercicios')}
+  ${ses ? `<p class="note small">Escolhendo pra <b>${esc(ses.name)}</b>: toque em <b>+ Adicionar</b>. Toque no desenho pra ver a execução. <button class="linkbtn" data-act="exPickOff">Só ver</button></p>` : '<p class="small muted pad">Toque num exercício pra ver a execução animada. Na tela dele dá pra colocar na sua rotina.</p>'}
+  <input id="exSearch" placeholder="Buscar exercício (supino, agachamento, porta…)" autocomplete="off">
+  <div class="chips evcats"><button class="chipbtn ${!exCat ? 'on' : ''}" data-act="exCat" data-c="">Todos <small>${total}</small></button>${cats.map(c => `<button class="chipbtn ${c === exCat ? 'on' : ''}" data-act="exCat" data-c="${esc(c)}">${esc(c)} <small>${lib[c].length}</small></button>`).join('')}</div>
+  ${(exCat ? [exCat] : cats).map(c => `<div class="exgroup"><small class="cat pad">${esc(c)}</small><div class="techgrid">${lib[c].map(card).join('')}</div></div>`).join('')}`;
+};
 views.treino = () => {
   const plan = activePlan(), r = plan.routine;
   if (plan.none && r.auto) return `<section class="head"><h1>Força</h1><a class="chip" href="#rotinas">Escolher rotina</a></section>
+  ${forceTabs('treino')}
   <div class="card panel"><h3>Você marcou 0 dias de força</h3>
     <p class="small">Tudo certo focar no seu esporte. Mas 2 sessões curtas de força por semana (25–40 min, dá pra fazer em casa só com peso corporal) aumentam potência e reduzem lesões.</p>
     <button class="btn primary" data-act="addStrength">Quero 2 sessões de calistenia</button>
@@ -1219,6 +1260,7 @@ views.treino = () => {
   const extras = mySports().filter(id => SPORTS[id].sc.length).map(id => SPORTS[id].n);
   const todayW = S.logs.workouts.filter(w => w.date === today()).pop(), nx = todayW ? -1 : nextSessionIdx(plan);
   return `<section class="head"><h1>Força</h1><a class="chip" href="#rotinas">Trocar rotina</a></section>
+  ${forceTabs('treino')}
   ${draftBanner()}
   ${clearanceCard()}
   ${blockBanner(plan)}
@@ -1415,7 +1457,7 @@ views.rotina = () => {
     ${rtAdd === s.id ? `<div class="subs"><input id="rtSearch" placeholder="Buscar exercício" value="${esc(rtQuery)}" autocomplete="off">
       ${Object.entries(lib).map(([g, l]) => `<div class="rlib"><small class="cat">${esc(g)}</small><div class="chips">${l.map(x => `<button class="chipbtn ${x.ok ? '' : 'bad'}" data-act="rtAddEx" data-s="${s.id}" data-ex="${x.id}" data-q="${esc(norm(EXERCISES[x.id].n))}">${esc(EXERCISES[x.id].n)}${x.ok ? '' : ' ·  equipamento'}${careOf(S.profile, x.id).length ? ' ⚠' : ''}</button>`).join('')}</div></div>`).join('')}
       <button class="linkbtn" data-act="rtAddOpen" data-s="">Fechar</button></div>`
-      : `<button class="btn small ghost block" data-act="rtAddOpen" data-s="${s.id}">+ Adicionar exercício</button>`}
+      : `<div class="row gap"><button class="btn small ghost grow" data-act="rtAddOpen" data-s="${s.id}">+ Adicionar exercício</button><button class="btn small grow" data-act="exPickOn" data-s="${s.id}">▶ Ver com animação</button></div>`}
     <div class="row gap rsact"><button class="btn small" data-act="rtSessDup" data-s="${s.id}">Duplicar sessão</button><button class="btn small ghost" data-act="rtSessMove" data-s="${s.id}" data-d="-1" ${si ? '' : 'disabled'}>↑</button><button class="btn small ghost" data-act="rtSessMove" data-s="${s.id}" data-d="1" ${si < r.sessions.length - 1 ? '' : 'disabled'}>↓</button><button class="x ${rtArm === s.id ? 'armed' : ''}" data-act="rtSessDel" data-s="${s.id}" aria-label="Apagar sessão">${rtArm === s.id ? 'apagar?' : '×'}</button></div>
   </div>`).join('')}
   <button class="btn primary block" data-act="rtSessNew">+ Nova sessão</button>
@@ -1441,6 +1483,14 @@ views.ver = (idx) => {
 // ---------- Demonstração do exercício (mesmo boneco dos golpes) ----------
 const myFig = () => S.profile?.bodyFig === false || S.ui?.figStd ? null : bodyFig(S.profile);
 const demoBtn = (ex, label = 'Ver execução') => hasDemo(ex) ? `<a class="exdemo" href="#demo-${ex}" aria-label="${esc(label)}: ${esc(EXERCISES[ex].n)}"><span class="exthumb">${exThumb(ex, myFig())}</span><span>${esc(label)} ›</span></a>` : '';
+// "Adicionar à rotina" na demonstração: direto na sessão escolhida (vindo da montagem) ou escolhendo a sessão
+function exAddBox(ex) {
+  const r = activeRoutine(), ses = exPick ? r.sessions.find(x => x.id === exPick) : null;
+  if (ses) return `<div class="card row between exaddcard"><span class="small">Escolhendo pra <b>${esc(ses.name)}</b></span><button class="btn small primary" data-act="exAdd" data-ex="${ex}">+ Adicionar</button></div>`;
+  if (!r.sessions.length) return '';
+  return `<details class="card exaddcard"><summary><b>Adicionar à minha rotina</b></summary><div class="chips">${r.sessions.map(s => `<button class="chipbtn" data-act="exAddTo" data-s="${s.id}" data-ex="${ex}">${esc(s.name)}${s.items.some(i => i.ex === ex) ? ' ✓' : ''}</button>`).join('')}</div>
+    <small class="muted">Entra com 3 séries; ajuste em Editar rotina.${r.auto ? ' A rotina recomendada vira sua e para de se ajustar sozinha.' : ''}</small></details>`;
+}
 views.demo = (ex) => {
   const e = EXERCISES[ex]; if (!e || !hasDemo(ex)) { location.hash = '#treino'; return ''; }
   const prim = Object.entries(e.m || {}).filter(([, f]) => f >= 1).map(([m]) => MUSCLES[m]).filter(Boolean), sec = Object.entries(e.m || {}).filter(([, f]) => f < 1).map(([m]) => MUSCLES[m]).filter(Boolean);
@@ -1455,6 +1505,7 @@ views.demo = (ex) => {
   </div>
   <div class="card"><h3>Passo a passo</h3><ol class="steps" id="techSteps">${steps.map((t, i) => `<li data-i="${i}">${esc(t)}</li>`).join('')}</ol>
     <p class="small"><b>Dica:</b> ${esc(e.cue)}</p></div>
+  ${exAddBox(ex)}
   <div class="card"><h3>O que trabalha</h3>
     <p class="small">${prim.length ? `<b>Principal:</b> ${lst(prim)}` : ''}${sec.length ? `<br><b>Ajuda:</b> ${lst(sec)}` : ''}${!prim.length && !sec.length ? esc(e.t === 'power' ? 'Potência: corpo inteiro.' : 'Corpo inteiro.') : ''}</p>
     <p class="small muted">${e.req.length ? 'Precisa de: ' + esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', ')) : 'Sem equipamento.'}</p>
@@ -2924,7 +2975,7 @@ function render() {
   const ic = one || (ms.length ? curSport() : null); // vários esportes: o ícone segue o esporte do dia
   ICONS.esporte = ic === 'corrida' ? SHOE : ic === 'jiu' ? BELT : ic && SPORTS[ic]?.combat ? GLOVE : TROPHY;
   const tabs = [['hoje', 'Hoje'], ['nutri', 'Nutrição'], ['treino', 'Força'], ['esporte', spLabel], ['coach', 'Coach']];
-  $('#nav').innerHTML = tabs.map(([id, label]) => `<a href="#${id}" class="${(v === id || ((v === 'sessao' || v === 'rotinas' || v === 'rotina' || v === 'ver' || v === 'resumo' || v === 'wk' || v === 'evo' || v === 'demo' || v === 'coluna') && id === 'treino') || (v === 'cardapio' && id === 'nutri') || ((v === 'tecnica' || v === 'tecnicas' || v === 'corrida') && id === 'esporte')) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg><span>${esc(label)}</span></a>`).join('');
+  $('#nav').innerHTML = tabs.map(([id, label]) => `<a href="#${id}" class="${(v === id || ((v === 'sessao' || v === 'rotinas' || v === 'rotina' || v === 'ver' || v === 'resumo' || v === 'wk' || v === 'evo' || v === 'demo' || v === 'exercicios' || v === 'coluna') && id === 'treino') || (v === 'cardapio' && id === 'nutri') || ((v === 'tecnica' || v === 'tecnicas' || v === 'corrida') && id === 'esporte')) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg><span>${esc(label)}</span></a>`).join('');
   bindAfter(v, arg);
   if (window.scrollY !== keepY) window.scrollTo(0, keepY);
   document.body.classList.toggle('coachv', v === 'coach');
@@ -3441,6 +3492,16 @@ document.addEventListener('click', async e => {
   if (a === 'rtRemove') editRoutine(r => { const s = r.sessions.find(x => x.id === rk[0]); s?.items.splice(+rk[1], 1); rtSwap = null; });
   if (a === 'rtSwapOpen') { rtSwap = rtSwap === el.dataset.k ? null : el.dataset.k; rtAdd = null; render(); }
   if (a === 'rtSwap') editRoutine(r => { const s = r.sessions.find(x => x.id === rk[0]), it = s?.items[+rk[1]], ex = el.dataset.ex; if (it && EXERCISES[ex]) { it.ex = ex; const e = EXERCISES[ex]; if (e.r) [it.lo, it.hi] = e.r; it.rest = restOf(e); } rtSwap = null; });
+  if (a === 'fgo') { location.hash = '#' + el.dataset.h; return; }
+  if (a === 'exCat') { exCat = el.dataset.c || ''; render(); return; }
+  if (a === 'exPickOn') { if (!isPro()) { lockTo('rotina'); return; } exPick = el.dataset.s || null; exCat = ''; location.hash = '#exercicios'; return; }
+  if (a === 'exPickOff') { exPick = null; render(); return; }
+  if (a === 'exAdd' || a === 'exAddTo') {
+    if (!isPro()) { lockTo('rotina'); return; }
+    const sid = a === 'exAdd' ? exPick : el.dataset.s, ex = el.dataset.ex, ses = activeRoutine().sessions.find(x => x.id === sid);
+    if (sid && addExTo(sid, ex)) toast(`${EXERCISES[ex].n} → ${ses ? ses.name : 'rotina'}`);
+    return;
+  }
   if (a === 'rtAddOpen') { rtAdd = el.dataset.s || null; rtSwap = null; rtQuery = ''; render(); if (rtAdd) $('#rtSearch')?.focus({ preventScroll: true }); }
   if (a === 'rtAddEx') editRoutine(r => { const s = r.sessions.find(x => x.id === el.dataset.s), ex = el.dataset.ex, e = EXERCISES[ex]; if (s && e) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: 3, lo, hi, rest: restOf(e) }); } });
   if (a === 'rtSessDup') editRoutine(r => { const i = r.sessions.findIndex(x => x.id === el.dataset.s); if (i >= 0 && r.sessions.length < 14) r.sessions.splice(i + 1, 0, { ...r.sessions[i], id: 's' + newId().slice(0, 8), name: (r.sessions[i].name + ' (cópia)').slice(0, 40), items: r.sessions[i].items.map(y => ({ ...y })) }); });

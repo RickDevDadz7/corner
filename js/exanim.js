@@ -182,7 +182,7 @@ const def = (k, o) => { PAT[k] = { gloves: false, cam: 22, ox: 0, act: [], tilt:
   const dt = P(top, { wL: [0.42, 0, -0.06], wR: [0.42, 0, 0.06], eL: [-1, 0, 0.05], eR: [-1, 0, -0.05] }), db_ = P(dt, { p: [-0.03, 0.19, 0], lean: 79 });
   def('diamond', { ox: 40, zoom: 0.88, frames: [F(dt, 400, 0), F(db_, 900, 0), F(db_, 150, 1), F(dt, 700, 1)], steps: ['Mãos juntas embaixo do peito, cotovelos colados no corpo', 'Empurra de volta mantendo a prancha'] });
   const pk = { ...PRO, p: [-0.2, 0.86, 0], lean: 140, fL: [-0.6, 0.05, -0.12], fR: [-0.6, 0.05, 0.12], tL: [0.4, -1, 0], tR: [0.4, -1, 0], kL: [-1, 0, 0], kR: [-1, 0, 0], wL: [0.34, 0, -0.25], wR: [0.34, 0, 0.25], eL: [-1, 0, 0.6], eR: [-1, 0, -0.6] };
-  const pkd = P(pk, { p: [-0.12, 0.8, 0], lean: 120 });
+  const pkd = P(pk, { p: [-0.12, 0.84, 0], lean: 120 });
   def('pike', { ox: 15, frames: [F(pk, 400, 0), F(pkd, 900, 0), F(pkd, 150, 1), F(pk, 800, 1)], steps: ['Quadril alto, desce a cabeça à frente das mãos', 'Empurra de volta. Prepara o ombro pra parada de mão'] });
   const pl = P(top, { p: [-0.02, 0.36, 0], lean: 70 }), pr1 = P(pl, { wL: [0.86, 0.32, -0.18] }), pr2 = P(pl, { wR: [0.86, 0.32, 0.18] });
   def('plankrot', { ox: 40, zoom: 0.88, frames: [F(pl, 400, 0), F(pr1, 900, 0), F(pl, 700, 0), F(pr2, 900, 1), F(pl, 700, 1)], steps: ['Em prancha, estica um braço à frente sem o quadril girar', 'Troca de braço. Pés afastados facilitam'] }); }
@@ -423,9 +423,9 @@ def('bbcurl', { frames: PAT.curl.frames, steps: ['Pegada na largura do ombro, co
   def('sitstand', { frames: [F(s0, 400, 0), F(mid_, 400, 0), F(up, 500, 0), F(up, 200, 1), F(mid_, 600, 1), F(s0, 500, 1)], steps: ['Peito à frente e levanta empurrando o chão com os pés', 'Senta devagar, controlando até encostar'],
     props: () => [{ k: 'box', x1: -0.32, x2: 0.12, y: 0.45 }] }); }
 { const s0 = P(ST, { p: [-0.05, 0.86, 0], lean: 18, fL: [-0.28, 0, -0.15], fR: [-0.28, 0, 0.15], wL: [0.52, 1.32, -0.25], wR: [0.52, 1.32, 0.25], eL: [-0.3, -1, 0.6], eR: [-0.3, -1, -0.6] });
-  const s1 = P(s0, { p: [0.08, 0.84, 0], lean: 34 });
+  const s1 = P(s0, { p: [-0.04, 0.84, 0], lean: 32 }); // cabeça para antes da parede (tronco 0,53)
   def('wallpush', { frames: rep4(s0, s1, 800, 800), steps: ['Mãos na parede, corpo reto da cabeça ao calcanhar', 'Desce o peito até perto da parede e empurra de volta'],
-    props: () => [{ k: 'line', a: [0.6, 0, 0], b: [0.6, 2.0, 0], w: 8, c: 'pr', layer: 'back' }] }); }
+    props: () => [{ k: 'wall', x: 0.6 }] }); }
 def('suitcase', { frames: PAT.farm.frames, steps: ['Peso numa mão só, tronco reto sem tombar pro lado, passos firmes'], props: J => [{ k: 'db', p: J.haL, d: [1, 0, 0] }] });
 
 
@@ -457,7 +457,7 @@ def('er', { ...PAT.er, cam: 80, tilt: 16 });
 { const o = PAT.pullup; def('pullup', { ...o, props: J => [...o.props(J), { k: 'badge', palm: 'out', text: 'Palmas viradas|pra frente' }] }); }
 { // pike: desce bem a cabeça, à frente das mãos
   const pk = { ...PRO, p: [-0.2, 0.86, 0], lean: 140, fL: [-0.6, 0.05, -0.12], fR: [-0.6, 0.05, 0.12], tL: [0.4, -1, 0], tR: [0.4, -1, 0], kL: [1, -0.3, 0], kR: [1, -0.3, 0], wL: [0.34, 0, -0.25], wR: [0.34, 0, 0.25], eL: [0.7, -0.75, 0.45], eR: [0.7, -0.75, -0.45] };
-  const dn = P(pk, { p: [0, 0.7, 0], lean: 145 });
+  const dn = P(pk, { p: [0, 0.75, 0], lean: 145 }); // tronco 0,53: quadril um pouco mais alto pra cabeça não afundar
   def('pike', { ox: 20, cam: 12, frames: [F(pk, 400, 0), F(dn, 1000, 0), F(dn, 200, 1), F(pk, 800, 1)], steps: PAT.pike.steps }); }
 def('diamond', { ...PAT.diamond, frames: PAT.diamond.frames.map(f => F({ ...f.p, eL: [-0.4, -1, 0.12], eR: [-0.4, -1, -0.12] }, f.d, f.step)), cam: 22, tilt: 10, props: () => [{ k: 'badge', text: 'Mãos juntas|embaixo do peito' }] });
 def('ytw', { ...PAT.ytw, cam: 40, tilt: 18, ox: 10, view2: { cam: 12, tilt: 62, zoom: 0.95, ox: 15 } });
@@ -624,7 +624,7 @@ function flatAnimate(el, d, onStep) {
 { // Anjo na parede (vista de frente)
   const w = P(STD, { lean: 0, hL: [-0.04, 0.3, 0.42], hR: [-0.04, 0.3, -0.42], eL: [0, -1, 1], eR: [0, -1, -1] }), y = P(w, { hL: [-0.04, 0.82, 0.3], hR: [-0.04, 0.82, -0.3], eL: [0, 0, 1], eR: [0, 0, -1] });
   def('wallangel', { cam: 78, frames: [F(w, 400, 0), F(y, 1100, 0), F(y, 300, 1), F(w, 1100, 1)], steps: ['Costas, cabeça e braços na parede: sobe os braços deslizando', 'Desce até os cotovelos ficarem abaixo do ombro, sem descolar nada'],
-    props: () => [{ k: 'line', a: [-0.2, 0, -0.7], b: [-0.2, 0, 0.7], w: 3, c: 'pr', layer: 'back' }, { k: 'badge', text: 'Encostado|na parede' }] }); }
+    props: () => [{ k: 'wall', x: -0.2, side: -1, z1: -0.7, z2: 0.7 }, { k: 'badge', text: 'Encostado|na parede' }] }); }
 { // Extensão torácica no rolo
   const base = { ...SUP, p: [0, 0.13, 0], lean: -64.5, fL: [0.45, 0, -0.14], fR: [0.45, 0, 0.14], kL: [0.2, 1, -0.2], kR: [0.2, 1, 0.2], tL: [1, 0, 0], tR: [1, 0, 0], hL: [0.02, 0.34, 0.12], hR: [0.02, 0.34, -0.12], eL: [0.5, 0.3, 1], eR: [0.5, 0.3, -1] };
   const c0 = P(base, { ext: 2 }), c1 = P(base, { ext: 36, hL: [-0.02, 0.32, 0.14], hR: [-0.02, 0.32, -0.14], eL: [-0.2, 0.3, 1], eR: [-0.2, 0.3, -1] });
@@ -633,7 +633,7 @@ function flatAnimate(el, d, onStep) {
 { // Alongamento de peitoral na porta
   const a = P(STD, { p: [-0.12, 0.9, 0], fL: [0.12, 0, -0.13], fR: [-0.32, 0.03, 0.13], tR: [1, -0.4, 0], wR: [-0.06, 1.62, 0.5], eR: [0, -0.4, -1] }), b = P(a, { p: [0.1, 0.89, 0], fL: [0.34, 0, -0.13], lean: 6 });
   def('doorpec', { cam: 62, tilt: 30, zoom: 0.92, frames: [F(a, 500, 0), F(b, 1100, 0), F(b, 1500, 1), F(a, 900, 1)], steps: ['Antebraço no batente, cotovelo na altura do ombro: dá um passo à frente', 'Segura 30–45 s sentindo o peito alongar. Troca de lado'],
-    props: () => [{ k: 'line', a: [-0.03, 0, 0.56], b: [-0.03, 2.0, 0.56], w: 7, c: 'prb', layer: 'back' }, { k: 'line', a: [-0.03, 0, 0.56], b: [-0.03, 0, 1.2], w: 6, c: 'pr', layer: 'back' }] }); }
+    props: () => [{ k: 'door', x: -0.03, z1: -0.56, z2: 0.56 }] }); }
 { // Alongamento do flexor do quadril (meio ajoelhado)
   const a = { p: [-0.02, 0.56, 0], py: 0, cy: 0, lean: -2, fL: [0.46, 0, -0.13], fR: [-0.42, 0.04, 0.13], kL: [1, 0.3, 0], kR: [0, -1, 0], tL: [1, 0, 0], tR: [-1, -0.2, 0], hL: [0.1, -0.42, 0.26], hR: [0.1, -0.42, -0.26] };
   const b = P(a, { p: [0.12, 0.53, 0], lean: -5 });
@@ -646,7 +646,7 @@ function flatAnimate(el, d, onStep) {
   const a = { p: [-0.12, 0.5, 0], py: 0, cy: 0, lean: 0, fL: [0.32, 0, -0.13], fR: [0.32, 0, 0.13], kL: [1, 0.2, -0.1], kR: [1, 0.2, 0.1], tL: [1, 0, -0.1], tR: [1, 0, 0.1], hL: [0.25, -0.35, 0.2], hR: [0.25, -0.35, -0.2] };
   const b = P(a, { p: [-0.12, 0.62, 0] });
   def('wallsit', { frames: [F(b, 500, 0), F(a, 900, 0), F(a, 2200, 1), F(b, 700, 1)], steps: ['Costas na parede, desce até os joelhos ficarem entre 60° e 90°', 'Segura 30–45 s. Dor até 3 de 10 é aceitável'],
-    props: () => [{ k: 'line', a: [-0.27, 0, 0], b: [-0.27, 1.9, 0], w: 8, c: 'prb', layer: 'back' }] }); }
+    props: () => [{ k: 'wall', x: -0.27, side: -1, h: 1.9 }] }); }
 { // Caminhada lateral com elástico (vista de frente)
   const a = P(ATH, { p: [-0.03, 0.8, 0], fL: [0.05, 0, -0.2], fR: [0.05, 0, 0.2], hL: [0.25, -0.3, 0.12], hR: [0.25, -0.3, -0.12] });
   const b = P(a, { p: [-0.03, 0.8, 0.12], fR: [0.05, 0, 0.44] }), c = P(a, { p: [-0.03, 0.8, 0.24], fL: [0.05, 0, 0.04], fR: [0.05, 0, 0.44] });
@@ -670,8 +670,8 @@ function flatAnimate(el, d, onStep) {
 const LY = { ...SUP, p: [0, 0.11, 0], lean: -90, fL: [0.42, 0, -0.12], fR: [0.42, 0, 0.12], kL: [0.2, 1, -0.1], kR: [0.2, 1, 0.1], tL: [1, 0.3, 0], tR: [1, 0.3, 0], wL: [0.06, 0.02, -0.3], wR: [0.06, 0.02, 0.3], eL: [-1, 0, 0.4], eR: [-1, 0, -0.4] }; // deitado, joelhos dobrados, braços retos no chão
 const LYS = P(LY, { fL: [0.95, 0, -0.12], fR: [0.95, 0, 0.12], kL: [0, 1, 0], kR: [0, 1, 0], tL: [0, 1, 0], tR: [0, 1, 0] }); // deitado, pernas esticadas
 const SIT = { py: 0, cy: 0, p: [0, 0.12, 0], lean: 10, fL: [0.8, 0, -0.12], fR: [0.8, 0, 0.12], kL: [0, 1, 0], kR: [0, 1, 0], tL: [0, 1, 0], tR: [0, 1, 0], wL: [-0.18, 0.02, -0.25], wR: [-0.18, 0.02, 0.25], eL: [-1, 0, 0.3], eR: [-1, 0, -0.3] }; // sentado no chão
-const WALL = x => ({ k: 'line', a: [x, 0, 0], b: [x, 2.0, 0], w: 8, c: 'prb', layer: 'back' });
-const SIDEWALL = z => ({ k: 'line', a: [-0.6, 0, z], b: [0.6, 0, z], w: 3, c: 'pr', layer: 'back' });
+const WALL = (x, side = 1) => ({ k: 'wall', x, side }); // parede de verdade (painel), não uma linha
+const SIDEWALL = z => ({ k: 'line', a: [-0.6, 0, z], b: [0.6, 0, z], w: 3, c: 'pr', layer: 'back' }); // (sem uso)
 const loop = (ps, d = 700) => ps.map((p, i) => F(p, d, i < ps.length / 2 ? 0 : 1));
 const mdef = (id, o) => def('m_' + id, { steps: ['Devagar e controlado', 'Respira solto'], ...o });
 const trailOn = (fr, j) => fr.map(f => ({ ...f, fx: j })); // rastro vermelho seguindo uma junta

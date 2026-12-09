@@ -1104,3 +1104,11 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .updcard{gap:10px;align-items:center;border-color:var(--acc)}
 
 .seal{display:flex;gap:12px;align-items:flex-start}.seal h3{margin:0 0 4px}.seal-ic{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;background:var(--acc);color:#fff;font-weight:800;border:2px solid var(--ink);transform:rotate(-4deg)}.seal-line{display:flex;gap:8px;align-items:center}.seal-line .seal-ic{width:20px;height:20px;font-size:12px}
+/* biblioteca de exercícios (Força › Exercícios): mesma grade das técnicas + botão de adicionar */
+.exitem{gap:4px;padding-bottom:6px}
+.exitem .exopen{display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit;text-decoration:none;width:100%}
+.exitem.exbad .tech-thumb{opacity:.55}
+.exitem .exadd{width:100%;padding:4px 6px;font-size:12px}
+.exnothumb{display:grid;place-items:center;height:100%;font-size:11px;color:var(--muted);border:1px dashed rgba(var(--ink-rgb),.3)}
+.exaddcard .chips{margin:8px 0 4px}
+#exSearch{margin:4px 0 8px}

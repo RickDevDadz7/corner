@@ -18,7 +18,9 @@ function rot(v, k, a) { // Rodrigues
 const fwdY = t => [Math.cos(t), 0, -Math.sin(t)];
 const leftY = t => [-Math.sin(t), 0, -Math.cos(t)];
 
-export const BONES = { spine: 0.48, neck: 0.08, head: 0.12, sh: 0.2, hip: 0.12, ua: 0.29, fa: 0.27, th: 0.45, sn: 0.45, foot: 0.13 };
+// Proporções humanas (Drillis & Contini, fração da altura H; pernas 0,9 m -> H ≈ 1,83 m): tronco 0,288H (spine − 0,03),
+// braço 0,186H, antebraço 0,146H, ombros 0,259H (sh = meia largura). Cabeça e pé ficam estilizados (traço do TAIREN).
+export const BONES = { spine: 0.53, neck: 0.08, head: 0.12, sh: 0.23, hip: 0.12, ua: 0.34, fa: 0.27, th: 0.45, sn: 0.45, foot: 0.13 };
 
 // Dois ossos (IK): raiz, alvo, comprimentos, direção do "polo" (pra onde o cotovelo/joelho aponta)
 function ik2(root, target, a, b, poleDir) {
@@ -37,6 +39,19 @@ function ik2(root, target, a, b, poleDir) {
    p: [x,y,z] pélvis · py: giro do quadril (°) · cy: giro do tronco (°) · lean: inclinação pra frente (°) · tw: rolar no eixo da coluna (°, deitado)
    hL/hR: mão em coords do tronco [frente, cima, lado(+ = esquerda)] · eL/eR: direção do cotovelo nas mesmas coords
    chin: cabeça desliza pra trás (+) ou pra frente (−), sem inclinar · fL/fR: pé no mundo [x,y,z] · kL/kR: direção do joelho no mundo · tL/tR: direção da ponta do pé no mundo */
+// chão (corpo não atravessa o chão): se o polo dobra joelho/cotovelo pra baixo do chão, dobra pra cima;
+// se a ponta do pé entraria no chão, ela assenta no chão mantendo a direção horizontal (igual ao Animation Studio)
+function ik2Chao(root, target, a, b, pole) {
+  let r = ik2(root, target, a, b, pole);
+  if (r[0][1] < 0) { const up = ik2(root, target, a, b, [0, 1, 0]); if (up[0][1] > r[0][1]) r = up; }
+  return r;
+}
+function pisa(an, td, foot, Fp) {
+  if (an[1] + td[1] * foot >= 0) return td;
+  const ty = Math.min(1, -an[1] / foot), hh = Math.sqrt(Math.max(0, 1 - ty * ty)), hz = Math.hypot(td[0], td[2]);
+  const h = hz > 1e-6 ? [td[0] / hz, 0, td[2] / hz] : [Fp[0], 0, Fp[2]];
+  return [h[0] * hh, ty, h[2] * hh];
+}
 export function solve(P) {
   const py = (P.py ?? -40) * D, cy = (P.cy ?? -45) * D, lean = (P.lean ?? 8) * D, tw = (P.tw ?? 0) * D;
   const pel = P.p || [0, 0.92, 0];
@@ -65,11 +80,11 @@ export function solve(P) {
   for (const s of ['L', 'R']) {
     const sh = J['sh' + s], h = P['w' + s] || loc(P['h' + s]); // w = mão em coordenadas do mundo (barra, banco, chão)
     const pole = locDir(P['e' + s] || [-0.25, -1, s === 'L' ? 0.55 : -0.55]);
-    [J['el' + s], J['ha' + s]] = ik2(sh, h, B.ua, B.fa, pole);
+    [J['el' + s], J['ha' + s]] = ik2Chao(sh, h, B.ua, B.fa, pole);
     const hip = J['hip' + s], f = P['f' + s];
     const kp = P['k' + s] || add(Fp, mul(Lp, s === 'L' ? 0.25 : -0.25));
-    [J['kn' + s], J['an' + s]] = ik2(hip, f, B.th, B.sn, kp);
-    const td = norm(P['t' + s] || (s === 'L' ? Fp : rot(Fp, [0, 1, 0], -35 * D)));
+    [J['kn' + s], J['an' + s]] = ik2Chao(hip, f, B.th, B.sn, kp);
+    const td = pisa(J['an' + s], norm(P['t' + s] || (s === 'L' ? Fp : rot(Fp, [0, 1, 0], -35 * D))), B.foot, Fp);
     J['to' + s] = add(J['an' + s], mul(td, B.foot));
   }
   return J;
@@ -78,18 +93,44 @@ export function solve(P) {
 // ---------- interpolação ----------
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+// valor que o solve usa quando a pose não define um canal (giros, inclinação, pélvis, cotovelo, joelho, ponta do pé): o mix preenche o lado
+// que falta com ele, e a transição fica contínua em vez de saltar no meio (igual ao Animation Studio, regra `estalo`)
+const DEF_CANAL = {
+  py: () => -40, cy: () => -45, lean: () => 8, tw: () => 0, ext: () => 0, shrug: () => 0, chin: () => 0,
+  ay: P => (P.tw ? P.cy ?? 0 : 0), p: () => [0, 0.92, 0],
+  eL: () => [-0.25, -1, 0.55], eR: () => [-0.25, -1, -0.55],
+  kL: P => { const py = (P.py ?? -40) * D; return add(fwdY(py), mul(leftY(py), 0.25)); },
+  kR: P => { const py = (P.py ?? -40) * D; return add(fwdY(py), mul(leftY(py), -0.25)); },
+  tL: P => fwdY((P.py ?? -40) * D),
+  tR: P => rot(fwdY((P.py ?? -40) * D), [0, 1, 0], -35 * D)
+};
 export function mix(A, B, t) {
   const o = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
-    const a = A[k], b = B[k];
+    let a = A[k], b = B[k];
+    if ((a === undefined) !== (b === undefined) && DEF_CANAL[k]) { a = a ?? DEF_CANAL[k](A); b = b ?? DEF_CANAL[k](B); }
     if (a === undefined || b === undefined) { o[k] = t < 0.5 ? (a ?? b) : (b ?? a); continue; }
     if (a === null || b === null) { o[k] = t < 0.5 ? a : b; continue; }
     o[k] = Array.isArray(a) ? lerp3(a, b, t) : typeof a === 'number' ? lerp(a, b, t) : (t < 0.5 ? a : b);
+    // passo: pé que sai do chão e volta ao chão andando mais de 10 cm sobe num arco (nada de "deslizar" no chão)
+    if ((k === 'fL' || k === 'fR') && Array.isArray(a) && Array.isArray(b) && a[1] <= 0.01 && b[1] <= 0.01) {
+      const dh = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      if (dh > PASSO_MIN) o[k][1] += 4 * Math.min(PASSO_ALT, dh * 0.2) * t * (1 - t);
+    }
   }
   return o;
 }
+const PASSO_MIN = 0.1, PASSO_ALT = 0.06;
+// cubic-bezier do CSS (x1,y1,x2,y2): resolve x(u) = t por bisseção (igual ao Animation Studio)
+function bezier(x1, y1, x2, y2) {
+  return t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let lo = 0, hi = 1, u = 0.5;
+    for (let i = 0; i < 40; i++) { u = (lo + hi) / 2; const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3; if (x < t) lo = u; else hi = u; }
+    u = (lo + hi) / 2; return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3; };
+}
 export const EASE = {
   inout: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  atk: bezier(0.16, 1, 0.3, 1),               // ataque: explode e assenta (padrão das animações novas)
+  ret: bezier(0.45, 0, 0.55, 1),              // retorno à guarda / transição suave (padrão das animações novas)
   snap: t => 1 - Math.pow(1 - t, 4),          // sai rápido (golpe)
   load: t => t * t,                            // carrega devagar
   lin: t => t
@@ -253,7 +294,14 @@ function propSVG(list) {
       ln(A, B, 4, 'prb', it.layer || 'front'); circ(A, 0.06 * S, 'dbb', it.layer || 'front'); circ(B, 0.06 * S, 'dbb', it.layer || 'front');
     } else if (it.k === 'badge') { /* desenhado à parte */ }
     else if (it.k === 'ball') circ(it.p, (it.r || 0.12) * S, it.cls || 'mbl', it.layer || 'front');
-    else if (it.k === 'box') { // caixa/banco visto de lado: x1..x2, altura y, profundidade z1..z2
+    else if (it.k === 'wall') { // parede: painel fino atrás do boneco (x = face da parede, z1..z2 largura, h altura)
+      const x = it.x ?? 0, t = it.t ?? 0.06, sg = it.side ?? 1; // side: 1 = parede à frente (+x), -1 = atrás
+      out.push(slab(sg > 0 ? x : x - t, sg > 0 ? x + t : x, it.y0 ?? 0, it.h ?? 2.0, it.z1 ?? -0.5, it.z2 ?? 0.5, it.layer || 'back'));
+    } else if (it.k === 'door') { // batente: 2 montantes + travessa no plano x; o montante perto da câmera fica NA FRENTE do boneco
+      const x = it.x ?? 0, t = it.t ?? 0.08, w = it.w ?? 0.08, z1 = it.z1 ?? -0.45, z2 = it.z2 ?? 0.45, h = it.h ?? 2.05;
+      out.push(slab(x - t / 2, x + t / 2, 0, h, z1 - w, z1, it.layer), slab(x - t / 2, x + t / 2, 0, h, z2, z2 + w, it.layer),
+        slab(x - t / 2, x + t / 2, h, h + w, z1 - w, z2 + w, 'back'));
+    } else if (it.k === 'box') { // caixa/banco visto de lado: x1..x2, altura y, profundidade z1..z2
       const z1 = it.z1 ?? -0.25, z2 = it.z2 ?? 0.25, y0 = it.y0 ?? 0;
       const c = [[it.x1, y0, z2], [it.x2, y0, z2], [it.x2, it.y, z2], [it.x1, it.y, z2], [it.x1, it.y, z1], [it.x2, it.y, z1], [it.x2, y0, z1]].map(proj);
       const pts = k => k.map(i => f1(c[i][0]) + ',' + f1(c[i][1])).join(' ');
@@ -261,6 +309,16 @@ function propSVG(list) {
     }
   }
   return out;
+}
+
+// caixa fina (parede, montante): só as faces viradas pra câmera; z = profundidade do centro (ordena com o boneco)
+function slab(x1, x2, y0, y1, z1, z2, layer) {
+  const V = [[x1, y0, z1], [x2, y0, z1], [x2, y1, z1], [x1, y1, z1], [x1, y0, z2], [x2, y0, z2], [x2, y1, z2], [x1, y1, z2]].map(proj);
+  const s = Math.sin(CAM), c = Math.cos(CAM), fc = (ix, cls) => `<polygon points="${ix.map(i => f1(V[i][0]) + ',' + f1(V[i][1])).join(' ')}" class="${cls}"/>`;
+  let svg = c >= 0 ? fc([0, 1, 2, 3], 'bxf') : fc([4, 5, 6, 7], 'bxf');
+  if (s > 1e-3) svg += fc([1, 5, 6, 2], 'bxs'); else if (s < -1e-3) svg += fc([0, 4, 7, 3], 'bxs');
+  if (TILT > 0) svg += fc([3, 2, 6, 7], 'bxt');
+  return { z: proj([(x1 + x2) / 2, (y0 + y1) / 2, (z1 + z2) / 2])[2], layer, svg };
 }
 
 // selo com a posição da mão: palma pra você (supinada), dorso pra você (pronada) ou de lado (neutra)

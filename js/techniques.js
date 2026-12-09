@@ -44,7 +44,7 @@ function pivot(deg) {
 const KICK_STEP = P({ p: [0.12, 0.86, -0.08], py: -15, fL: [0.48, 0, -0.3], tL: [0.45, 0, -0.9] });
 const KICK_CH = P({ p: [0.14, 0.9, -0.12], py: 35, cy: 15, lean: -8, fL: [0.48, 0, -0.3], tL: [0.3, 0, -1], fR: [0.12, 0.55, 0.12], kR: [0.5, 0.9, -0.4], tR: [0.6, -0.6, -0.5], hR: [-0.05, -0.3, -0.22], eR: [-1, 0, -0.3], hL: [0.18, 0.26, 0.14] });
 const KICK = P({ p: [0.15, 0.92, -0.15], py: 72, cy: 40, lean: -28, fL: [0.48, 0, -0.3], tL: [-0.45, 0, -1], fR: [1.12, 1.18, -0.38], kR: [0, 1, 0], tR: [0.6, 0.1, -0.8], hR: [-0.25, -0.38, -0.25], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.16] });
-const LOWKICK = P({ p: [0.14, 0.86, -0.12], py: 62, cy: 32, lean: -14, fL: [0.48, 0, -0.3], tL: [0.15, 0, -1], fR: [1.0, 0.34, -0.36], kR: [0.2, 1, -0.2], tR: [0.6, -0.3, -0.75], hR: [-0.2, -0.35, -0.25], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.14] });
+const LOWKICK = P({ p: [0.14, 0.86, -0.12], py: 62, cy: 32, lean: -14, fL: [0.48, 0, -0.3], tL: [0.15, 0, -1], fR: [1.0, 0.34, -0.36], kR: [0.2, 1, -0.2], tR: [0.6, -0.3, -0.75], hR: [-0.18, -0.4, -0.3], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.14] });
 const SWITCH = P({ p: [-0.02, 0.88, 0.04], fL: [0.05, 0, -0.14], fR: [0.08, 0, 0.16], cy: -40 });
 const SW_CH = P({ p: [0.02, 0.9, 0.12], py: -110, cy: -95, lean: -8, fR: [0.08, 0, 0.16], tR: [0.3, 0, 1], fL: [0.12, 0.55, -0.12], kL: [0.5, 0.9, 0.4], tL: [0.6, -0.6, 0.5], hL: [-0.05, -0.3, 0.22], eL: [-1, 0, 0.3], hR: [0.18, 0.26, -0.14] });
 const SW_KICK = P({ p: [0.04, 0.92, 0.15], py: -140, cy: -120, lean: -26, fR: [0.08, 0, 0.16], tR: [0.1, 0, 1], fL: [1.06, 1.12, 0.42], kL: [0, 1, 0], tL: [0.6, 0.1, 0.8], hL: [-0.25, -0.38, 0.25], eL: [-1, 0, 0.2], hR: [0.18, 0.28, -0.16] });
@@ -100,7 +100,7 @@ const MAW_CH = KP({ p: [0.06, 0.88, -0.06], py: 20, cy: 0, lean: -10, fL: [0.5, 
 const MAW = KP({ p: [0.08, 0.9, -0.1], py: 78, cy: 45, lean: -34, fL: [0.5, 0, -0.1], tL: [-0.4, 0, -1], fR: [0.98, 1.5, -0.32], kR: [0, 1, 0], tR: [0.5, -0.2, -0.85], hR: [0.12, 0.14, -0.2], hL: [0.22, 0.24, 0.16] });
 const YOK_CH = KP({ p: [-0.02, 0.86, 0.02], py: -88, cy: -85, lean: -8, fR: [-0.3, 0, 0.12], fL: [0.2, 0.58, -0.04], kL: [0.6, 0.7, -0.7], tL: [0.3, -0.9, 0] });
 const YOK = KP({ p: [-0.08, 0.86, 0.04], py: -92, cy: -90, lean: -30, fR: [-0.3, 0, 0.12], fL: [0.92, 0.86, -0.08], kL: [0, 1, 0], tL: [0, -1, 0.3], hL: [0.2, 0.18, 0.1] });
-const AGE0 = KP({ hL: [0.1, -0.08, 0.1], hR: [0.42, 0.24, 0.0] });
+const AGE0 = KP({ hL: [0.2, -0.38, 0.14], hR: [0.42, 0.24, 0.0] });
 const AGE = KP({ p: [0.04, 0.8, 0], cy: -15, hL: [0.17, 0.34, -0.05], eL: [0.2, -0.2, 1], hR: [0.02, -0.25, -0.2], eR: [-1, -1, -0.2] });
 const GED0 = KP({ _wk: 'armL', hL: [0.16, 0.3, -0.18], eL: [0, -1, 0.6], hR: [0.3, -0.1, -0.04] });
 const GED = KP({ _wk: 'armL', lean: 8, hL: [0.5, -0.42, -0.04], eL: [0, -0.2, 1], hR: [0.02, -0.18, -0.16], eR: [-1, -0.3, -0.3] });
@@ -108,8 +108,9 @@ const TS_F1 = KP({ p: [0.12, 0.82, 0], fL: [0.8, 0, -0.1] });
 const TS_F2 = KP({ p: [0.3, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.14, 0, 0.14] });
 const TS_B1 = KP({ p: [0.18, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.44, 0, 0.14] });
 // ---------- Boxe: gancho no corpo e passos ----------
-const BHOOK_LOAD = P({ p: [0.06, 0.66, 0], lean: 26, cy: -62, py: -48, hL: [0.22, 0.04, 0.12], hR: [0.12, 0.18, -0.1], fL: [0.44, 0, -0.12], tL: [0.5, 0, -0.86] });
-const BHOOK = P({ p: [0.12, 0.68, 0], lean: 24, cy: 14, py: 0, hL: [0.5, -0.12, 0.02], eL: [-0.1, 0.2, 1], hR: [0.14, 0.2, -0.08], fL: [0.44, 0, -0.12], tL: [0.8, 0, 0.6] });
+// gancho no fígado (vídeos Liver Shot): desce pelos joelhos, cotovelo ~90° no impacto, mão de trás colada no rosto
+const BHOOK_LOAD = P({ p: [0.06, 0.66, 0], lean: 26, cy: -62, py: -48, hL: [0.4, -0.22, 0.3], eL: [-0.6, -0.6, 0.5], hR: [0.12, 0.26, -0.1], fL: [0.44, 0, -0.12], tL: [0.5, 0, -0.86] });
+const BHOOK = P({ p: [0.12, 0.68, 0], lean: 24, cy: 14, py: 0, hL: [0.4, -0.1, 0.1], eL: [-0.3, -0.7, 0.7], hR: [0.12, 0.26, -0.06], fL: [0.44, 0, -0.12], tL: [0.8, 0, 0.6] });
 const STEP_F1 = P({ p: [0.12, 0.86, 0], fL: [0.62, 0, -0.12] });
 const STEP_F2 = P({ p: [0.24, 0.86, 0], fL: [0.62, 0, -0.12], fR: [-0.06, 0, 0.12] });
 const STEP_L1 = P({ p: [0.24, 0.86, -0.12], fL: [0.62, 0, -0.36], fR: [-0.06, 0, 0.12] });
@@ -284,9 +285,9 @@ const OVR = P({ ...OVER, hR: [0.8, 0.08, 0.0], eR: [0, 1, -0.5] });
 const SLIPO = P({ p: [0.02, 0.8, 0.09], py: -66, cy: -80, lean: 12, hL: [0.24, 0.2, 0.06], hR: [0.14, 0.24, -0.1], tL: [0.5, 0, -0.86], fL: [0.38, 0, -0.12] });
 const SLIPI = P({ p: [0.06, 0.8, -0.09], py: -18, cy: -12, lean: 12, tR: [0.75, -0.35, 0.55], fR: [-0.27, 0.04, 0.12], hL: [0.24, 0.2, 0.06], hR: [0.16, 0.24, -0.08] });
 // pêndulo: "U" grande por baixo do gancho
-const BOBA = P({ p: [0.06, 0.64, 0.16], lean: 18, cy: -60, py: -50, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
+const BOBA = P({ p: [0.06, 0.64, 0.13], lean: 18, cy: -60, py: -50, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
 const BOBB = P({ p: [0.1, 0.5, 0.02], lean: 24, cy: -45, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
-const BOBC = P({ p: [0.08, 0.68, -0.16], lean: 16, cy: -22, py: -25, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
+const BOBC = P({ p: [0.08, 0.68, -0.13], lean: 16, cy: -22, py: -25, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
 // gancho do parceiro no pêndulo: punho na altura da cabeça, de um lado pro outro (mãos em coords do mundo dele)
 const PHB = P({ cy: -20, py: -25, lean: 10, p: [0.04, 0.84, 0], wL: [0.56, 1.4, -0.24], eL: [-0.3, 0.3, 1], tL: [0.7, 0, -0.3] });
 const PHC = P({ cy: 22, py: 0, lean: 12, p: [0.07, 0.84, 0], wL: [0.5, 1.38, 0.24], eL: [-0.1, 0.5, 1], hR: [0.16, 0.22, -0.06], tL: [0.8, 0, 0.6] });
@@ -308,12 +309,13 @@ const KZ4 = KP({ p: [0.12, 0.8, 0], fL: [0.8, 0, -0.1], fR: [-0.44, 0.02, 0.14] 
 // gazelle punch (Floyd Patterson): agacha fundo e sobe explodindo com o cruzado da mão da frente
 const GZ_LOW = P({ p: [0, 0.68, 0], lean: 30, cy: -50, py: -40, hL: [0.2, 0.24, 0.08], hR: [0.12, 0.27, -0.08] });
 const GZ_UP = P({ cy: 0, py: -6, lean: 4, p: [0.3, 0.92, 0], hL: [0.5, 0.26, -0.02], eL: [-0.2, 0.2, 1], hR: [0.16, 0.24, -0.06], fL: [0.66, 0.03, -0.12], fR: [-0.08, 0.08, 0.12], tL: [0.8, 0, 0.6] });
-const GU_CRUZ = P({ cy: -55, lean: 14, hL: [0.16, -0.04, -0.22], eL: [0.2, -0.4, 1], hR: [0.14, 0.26, 0.02], eR: [0.1, -1, -0.3] });
-const GU_BAIXA = P({ cy: -62, lean: 4, hL: [0.1, -0.26, 0.08], eL: [0, -1, 0.4], hR: [0.12, 0.22, -0.08] });
-// guardas do muay thai: base mais de frente que a do boxe (pra checar chute)
-const MT_ALTA = P({ cy: -22, lean: 4, hL: [0.22, 0.3, 0.1], hR: [0.18, 0.3, -0.14], eL: [0.1, -1, 0.5], eR: [0.1, -1, -0.5] });
-const MT_LONGA = P({ cy: -22, lean: 4, hL: [0.74, 0.26, 0.02], hR: [0.16, 0.28, -0.1] });
-const MT_FECHA = P({ cy: -22, lean: 10, hL: [0.16, 0.33, 0.02], hR: [0.15, 0.33, -0.08], eL: [0.3, -1, 0.1], eR: [0.3, -1, -0.1] });
+const GU_CRUZ = P({ p: [0, 0.82, 0], cy: -55, lean: 18, hL: [0.16, -0.04, -0.22], eL: [0.2, -0.4, 1], hR: [0.14, 0.26, 0.02], eR: [0.1, -1, -0.3] });
+const GU_BAIXA = P({ p: [0, 0.84, 0], cy: -62, lean: 4, hL: [0.1, -0.26, 0.08], eL: [0, -1, 0.4], hR: [0.12, 0.22, -0.08] });
+// guardas do muay thai: base mais de frente que a do boxe (pra checar chute), mais alta e com o tronco reto:
+// joelhos ~17° de flexão e tronco ~6° medidos no vídeo de referência da guarda longa (Animation Studio, knowledge_base)
+const MT_ALTA = P({ p: [0, 0.85, 0], cy: -22, lean: 4, hL: [0.22, 0.3, 0.1], hR: [0.18, 0.3, -0.14], eL: [0.1, -1, 0.5], eR: [0.1, -1, -0.5] });
+const MT_LONGA = P({ p: [0, 0.85, 0], cy: -22, lean: 4, hL: [0.74, 0.26, 0.02], hR: [0.16, 0.28, -0.1] });
+const MT_FECHA = P({ p: [0, 0.85, 0], cy: -22, lean: 10, hL: [0.16, 0.33, 0.02], hR: [0.15, 0.33, -0.08], eL: [0.3, -1, 0.1], eR: [0.3, -1, -0.1] });
 // passo em L (base destra): o pé da frente recua até o de trás, um pulinho leva o pé de trás pro lado (quadril de frente),
 // e o pé da frente volta pra frente girando a base pro adversário, que passou reto. Daí sai o direto.
 const LR = -24; // quanto a base gira pra ficar de frente pro adversário no fim
@@ -325,11 +327,16 @@ const LS5 = P({ ...CROSS, p: [-0.12, 0.86, 0.33], py: -2 - LR, cy: 12 - LR, fL: 
 // parceiro: entra com jab e passa pela linha onde você estava
 const PLJ = P({ p: [0.3, 0.86, 0], cy: -60, lean: 15, hL: [0.85, 0.19, -0.03], fL: [0.72, 0, -0.12], fR: [0.02, 0, 0.12] });
 const PLJ2 = P({ p: [0.5, 0.86, 0], cy: -50, fL: [0.9, 0, -0.12], fR: [0.22, 0, 0.12], hL: [0.6, 0.2, -0.03] });
-// tipos de guarda do boxe (poses paradas)
-const GU_ALTA = P({ lean: 10, hL: [0.16, 0.26, 0.02], hR: [0.1, 0.26, -0.1], eL: [0.2, -1, 0.3], eR: [0.1, -1, -0.3] });
-const GU_PEEK = P({ p: [0.02, 0.7, 0], lean: 38, py: -36, cy: -38, hL: [0.24, 0.34, 0.07], hR: [0.23, 0.34, -0.07], eL: [0.2, -1, 0.1], eR: [0.2, -1, -0.1] });
-const GU_PHILLY = P({ cy: -62, lean: 8, shrug: 1, hL: [0.1, -0.14, -0.12], eL: [0.1, -0.3, 1], hR: [0.1, 0.24, -0.04] });
-const GU_LONGA = P({ lean: 8, hL: [0.74, 0.2, 0.02], hR: [0.12, 0.23, -0.1] });
+// tipos de guarda do boxe (poses paradas). Joelhos medidos nos vídeos de referência (Animation Studio): ~30° de flexão no boxe
+// (pélvis 0.83 → 22°/34°; mais baixo o tornozelo de trás passa de 20°), braços cruzados mais agachada (~36°), tronco ~11° na philly
+const GU_PAD = P({ p: [0, 0.83, 0] });
+const GU_ALTA = P({ p: [0, 0.83, 0], lean: 10, hL: [0.16, 0.26, 0.02], hR: [0.1, 0.26, -0.1], eL: [0.2, -1, 0.3], eR: [0.1, -1, -0.3] });
+// peek-a-boo medida nos vídeos de referência (Animation Studio, knowledge_base): tronco ~28° com as costas ARREDONDADAS (ext < 0, nada de lordose),
+// joelhos ~55° à frente, base mais de frente, luvas coladas no rosto e cotovelos ~100–125° fechados no corpo
+// calcanhar de trás levantado (na ponta do pé, como no vídeo): o tornozelo de trás fica em ~15° (limite 20°) em vez de 33°
+const GU_PEEK = P({ p: [0.04, 0.77, 0], fR: [-0.3, 0.06, 0.12], tR: [0.45, -0.5, 0.89], lean: 22, ext: -14, py: -28, cy: -22, ay: -2, hL: [0.1, 0.28, 0.1], hR: [0.08, 0.28, -0.1], eL: [0.2, -1, 0.3], eR: [0.2, -1, -0.3] });
+const GU_PHILLY = P({ p: [0, 0.83, 0], cy: -62, lean: 11, shrug: 1, hL: [0.1, -0.14, -0.12], eL: [0.1, -0.3, 1], hR: [0.1, 0.24, -0.04] });
+const GU_LONGA = P({ p: [0, 0.83, 0], lean: 8, hL: [0.74, 0.2, 0.02], hR: [0.12, 0.23, -0.1] });
 // passos: frente, trás, lados (a base nunca muda)
 const PS_F1 = P({ p: [0.12, 0.86, 0], fL: [0.62, 0.02, -0.12] });
 const PS_F2 = P({ p: [0.24, 0.86, 0], fL: [0.62, 0, -0.12], fR: [-0.06, 0, 0.12] });
@@ -359,9 +366,9 @@ const PSKN = { ...PKNEEL, _d: 0.9 };
 const PSC = { ...SAME({ ...TORD3, p: [-0.3, 0.3, 0.6], lean: 80, fL: [-0.45, 0, 0.84], fR: [-0.15, 0, 0.84], wL: [-0.66, 0.08, 0.0], wR: [0.12, 0.16, 0.22] }), _d: 0, _ord: 'mb mt ms mn mh pb pt ps pn ph pf mf' };
 const PSC2 = { ...PSC, _ord: 'mb mt ms mh pb pt ps pn ph pf mn mf' };
 const FU0 = P({ wL: [-0.22, 0.44, 0.08], wR: [-0.3, 0.5, 0.16], eL: [0, 0, -1], eR: [0, 0, -1] }, LIE);
-const FU1 = P({ p: [0.1, 0.18, -0.06], lean: -96, tw: -60, fL: [0.45, 0, -0.22], fR: [0.42, 0, 0.04], kL: [0.2, 1, -0.6], kR: [0.2, 1, 0.2], wL: [-0.16, 0.42, 0.12], wR: [-0.26, 0.5, 0.16] }, LIE);
-const FU2 = P({ ...FU1, p: [0.0, 0.18, -0.36], lean: -100, tw: -64, fL: [0.32, 0, -0.5], fR: [0.36, 0.04, -0.16], wL: [-0.14, 0.42, 0.1], wR: [-0.24, 0.48, 0.14] }, LIE);
-const FU3 = P({ ...FU2, fR: [0.08, 0.3, -0.1], kR: [0.3, 0.6, 1], tR: [1, 0, 0] }, LIE);
+const FU1 = P({ p: [0.1, 0.23, -0.06], lean: -93, tw: -58, fL: [0.45, 0, -0.22], fR: [0.42, 0, 0.04], kL: [0.2, 1, -0.6], kR: [0.2, 1, 0.2], wL: [-0.16, 0.42, 0.12], wR: [-0.26, 0.5, 0.16] }, LIE);
+const FU2 = P({ ...FU1, p: [0.0, 0.22, -0.36], lean: -94, tw: -60, fL: [0.32, 0, -0.5], fR: [0.36, 0.04, -0.16], wL: [-0.14, 0.42, 0.1], wR: [-0.24, 0.48, 0.14] }, LIE);
+const FU3 = P({ ...FU2, fR: [0.12, 0.3, -0.1], kR: [0.3, 0.6, 1], tR: [1, 0, 0] }, LIE);
 
 // age-uke contra o soco no rosto; cruzado no corpo com o parceiro
 const PKZ = KP({ p: [0.24, 0.8, 0], cy: -68, lean: 6, fL: [0.78, 0, -0.1], fR: [-0.2, 0, 0.14], hL: [0.95, 0.42, -0.04], hR: [0.14, 0.1, -0.08] });
@@ -553,7 +560,7 @@ export const TECHNIQUES = [
     ['Abaixe fundo dobrando os joelhos (muitas vezes depois de uma esquiva), guarda colada.', 'Empurre o chão com as duas pernas e avance: o corpo sobe junto com o soco.', 'O golpe sai em arco, entre o cruzado e o uppercut, na cabeça.', 'Caia de volta em base e guarda; se errar, fica exposto.'],
     ['Pular sem avançar (perde a força).', 'Abrir a guarda ao agachar.', 'Usar de longe: é golpe pra fechar a distância rápido.'], { cam: 76, tilt: 22 }),
   T('g_padrao', ['boxe'], 'Guardas', 'Guarda padrão', 'A base de todo boxeador: mão da frente na altura do queixo e um pouco à frente, mão de trás colada no queixo.',
-    [F(G, 1400, 0), F(G, 1400, 0)], ['Mão da frente à frente do rosto, pronta pro jab; mão de trás no queixo; cotovelos protegendo a costela.', 'Protege: equilíbrio entre ataque e defesa, serve pra tudo.', 'Abre: nada em especial; é o ponto de partida das outras guardas.'],
+    [F(GU_PAD, 1400, 0), F(GU_PAD, 1400, 0)], ['Mão da frente à frente do rosto, pronta pro jab; mão de trás no queixo; cotovelos protegendo a costela.', 'Protege: equilíbrio entre ataque e defesa, serve pra tudo.', 'Abre: nada em especial; é o ponto de partida das outras guardas.'],
     ['Mão de trás longe do queixo.', 'Cotovelos abertos (costela exposta).', 'Queixo pra cima.'], { cam: 98, tilt: 10, still: true }),
   T('g_alta', ['boxe'], 'Guardas', 'Guarda alta', 'Luvas na testa e cotovelos colados no corpo: um escudo na frente da cabeça.',
     [F(GU_ALTA, 1400, 0), F(GU_ALTA, 1400, 0)], ['Luvas na altura da testa, cotovelos fechados nas costelas, queixo pra baixo.', 'Protege: cabeça e costela contra sequências de socos.', 'Abre: o meio do corpo por baixo dos braços (uppercut); cansa os ombros e tira visão.'],
