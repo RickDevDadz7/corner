@@ -39,13 +39,8 @@ function ik2(root, target, a, b, poleDir) {
    p: [x,y,z] pélvis · py: giro do quadril (°) · cy: giro do tronco (°) · lean: inclinação pra frente (°) · tw: rolar no eixo da coluna (°, deitado)
    hL/hR: mão em coords do tronco [frente, cima, lado(+ = esquerda)] · eL/eR: direção do cotovelo nas mesmas coords
    chin: cabeça desliza pra trás (+) ou pra frente (−), sem inclinar · fL/fR: pé no mundo [x,y,z] · kL/kR: direção do joelho no mundo · tL/tR: direção da ponta do pé no mundo */
-// chão (corpo não atravessa o chão): se o polo dobra joelho/cotovelo pra baixo do chão, dobra pra cima;
-// se a ponta do pé entraria no chão, ela assenta no chão mantendo a direção horizontal (igual ao Animation Studio)
-function ik2Chao(root, target, a, b, pole) {
-  let r = ik2(root, target, a, b, pole);
-  if (r[0][1] < 0) { const up = ik2(root, target, a, b, [0, 1, 0]); if (up[0][1] > r[0][1]) r = up; }
-  return r;
-}
+// chão: se a ponta do pé entraria no chão, ela assenta no chão mantendo a direção horizontal (igual ao Animation Studio).
+// (joelho/cotovelo NÃO são virados para cima: isso dobrava o joelho ao contrário na flexão — a pose é que tem de estar certa)
 function pisa(an, td, foot, Fp) {
   if (an[1] + td[1] * foot >= 0) return td;
   const ty = Math.min(1, -an[1] / foot), hh = Math.sqrt(Math.max(0, 1 - ty * ty)), hz = Math.hypot(td[0], td[2]);
@@ -80,10 +75,10 @@ export function solve(P) {
   for (const s of ['L', 'R']) {
     const sh = J['sh' + s], h = P['w' + s] || loc(P['h' + s]); // w = mão em coordenadas do mundo (barra, banco, chão)
     const pole = locDir(P['e' + s] || [-0.25, -1, s === 'L' ? 0.55 : -0.55]);
-    [J['el' + s], J['ha' + s]] = ik2Chao(sh, h, B.ua, B.fa, pole);
+    [J['el' + s], J['ha' + s]] = ik2(sh, h, B.ua, B.fa, pole);
     const hip = J['hip' + s], f = P['f' + s];
     const kp = P['k' + s] || add(Fp, mul(Lp, s === 'L' ? 0.25 : -0.25));
-    [J['kn' + s], J['an' + s]] = ik2Chao(hip, f, B.th, B.sn, kp);
+    [J['kn' + s], J['an' + s]] = ik2(hip, f, B.th, B.sn, kp);
     const td = pisa(J['an' + s], norm(P['t' + s] || (s === 'L' ? Fp : rot(Fp, [0, 1, 0], -35 * D))), B.foot, Fp);
     J['to' + s] = add(J['an' + s], mul(td, B.foot));
   }

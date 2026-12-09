@@ -641,13 +641,14 @@ export const TECHNIQUES = [
 
 // ---------- técnicas em dupla ----------
 const qOf = (t, i) => { for (let j = i; j >= 0; j--) if (t.frames[j].q) return t.frames[j].q; return t.frames.find(f => f.q)?.q || null; };
+// duplas em pé: câmera em diagonal (cam 16, tilt 20) para um braço não "atravessar" o outro lutador no desenho
 const DUO = {
-  bloqueio: { o: { d: 1.15 }, q: [G, CROSS_LOAD, CROSS, G] },
-  aparada: { o: { d: 1.1 }, q: [G, JAB, JAB, G, PHIT, G] },
+  bloqueio: { o: { d: 1.15, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, CROSS_LOAD, CROSS, G] },
+  aparada: { o: { d: 1.1, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, JAB, JAB, G, PHIT, G] },
   esquiva: { o: { d: 1.1, cam: 15, tilt: 50, fit: true, zmax: 1.05, props: PRINTS(G) }, q: [G, JAB, JAB, G, CROSS, CROSS, G] },
   pendulo: { o: { d: 0.85, cam: 20, tilt: 26, fit: true, zmax: 1.05 }, q: [G, HOOK_LOAD, PHB, PHC, G] },
-  recuo: { o: { d: 1.12 }, q: [G, JAB, JAB, PHIT, G] },
-  checar: { o: { d: 1.25 }, q: [G, LOWKICK, LOWKICK, Q(G, { _d: 1.08 }), Q(PHIT, { _d: 1.08 }), G] },
+  recuo: { o: { d: 1.12, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, JAB, JAB, PHIT, G] },
+  checar: { o: { d: 1.25, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, LOWKICK, LOWKICK, Q(G, { _d: 1.08 }), Q(PHIT, { _d: 1.08 }), G] },
   clinch: { o: { d: 0.8 }, q: [Q(G, { _d: 1.0 }), G, PDOWN, PKNEED, PDOWN, Q(G, { _d: 1.0 })] },
   ageuke: { o: { d: 1.3, gloves: false, cam: 40, tilt: 10, fit: true, zmax: 1.05 }, q: [KA, KIZ_SL, PKZ, PKZ, KA] },
   sprawl: { o: { d: 1.15, cam: 16, tilt: 22, fit: true, zmax: 1.05 }, q: [G, PSH, PSFL, PSFL, PSKN, PDOWN, G] },

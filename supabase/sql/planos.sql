@@ -60,3 +60,5 @@ grant execute on function public.tairen_give(uuid) to service_role;
 
 -- O servidor (service_role) precisa ler e gravar o plano de cada pessoa (sem isso o teste grátis nunca era salvo)
 grant select, insert, update on public.tairen_plan to service_role;
+-- o servidor lê o uso do mês pra mostrar quantas perguntas sobram (sem isso: 403 no status)
+grant select on public.tairen_ai_use to service_role;
