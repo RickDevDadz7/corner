@@ -575,6 +575,11 @@ def('superman', { ...PAT.superman, cam: 22, tilt: 22 });
 // ==================== Pranchas laterais vistas de frente (v3.25.1) ====================
 // O esqueleto 3D é de perfil; a prancha lateral acontece no plano da frente. Aqui o boneco é 2D, visto de frente
 // (ombros empilhados, peito virado pra câmera), no mesmo estilo dos outros. Medidas em metros, y pra cima.
+// olhos deitam junto com a cabeça: (ux, uy) = direção do pescoço pro alto da cabeça
+function olhosFlat(x, y, ux, uy) {
+  const n = Math.hypot(ux, uy) || 1, a = ux / n, b = uy / n;
+  return [-4, 4].map(o => `<circle cx="${(x + a * 1.5 - b * o).toFixed(1)}" cy="${(y + b * 1.5 + a * o).toFixed(1)}" r="2.2" class="olho"/>`).join('');
+}
 function flatSVG(p, d) {
   const S = 100, X = v => (8 + (v[0] + 0.75) * S).toFixed(1), Y = v => (178 - v[1] * S).toFixed(1);
   const seg = (a, b, w, c) => `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${w}" class="${c}" stroke-linecap="round"/>`;
@@ -587,7 +592,7 @@ function flatSVG(p, d) {
     <line x1="0" y1="178" x2="230" y2="178" class="gr"/>${bench}
     ${limb([p.Hb, p.Kb, p.Ab], 15, true)}${limb([p.Sb, p.Eb, p.Wb], 12, true)}
     ${seg(p.N, p.Hd, 9, 'fn')}${poly([p.Sb, p.St, p.Ht, p.Hb], 'tor')}
-    <circle cx="${X(p.Hd)}" cy="${Y(p.Hd)}" r="13" class="hd"/>${[-4, 4].map(o => `<circle cx="${(+X(p.Hd) + o).toFixed(1)}" cy="${(+Y(p.Hd) - 1).toFixed(1)}" r="2.2" class="olho"/>`).join('')}
+    <circle cx="${X(p.Hd)}" cy="${Y(p.Hd)}" r="13" class="hd"/>${olhosFlat(+X(p.Hd), +Y(p.Hd), +X(p.Hd) - +X(p.N), +Y(p.Hd) - +Y(p.N))}
     ${limb([p.Ht, p.Kt, p.At], 16, false)}${short(p)}${limb([p.St, p.Et, p.Wt], 12, false)}</svg>`;
 }
 // monta a pose de frente a partir de: ombro de baixo (sobre o cotovelo), quadril de baixo e tornozelos
