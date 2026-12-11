@@ -285,9 +285,10 @@ const rep4 = (a, b, d1 = 900, d2 = 1000) => [F(a, 400, 0), F(b, d1, 0), F(b, 200
   const dn = P(up, { p: [-0.2, 0.5, 0], lean: -4, kL: [1, 0.2, -0.4], kR: [1, 0.2, 0.4] });
   def('hack', { frames: rep4(up, dn, 1200, 900), steps: ['Costas coladas no apoio, desce fundo', 'Sobe empurrando a plataforma com o pé inteiro'],
     props: J => [{ k: 'line', a: [J.pel[0] - 0.14, J.pel[1] - 0.06, 0], b: [J.neck[0] - 0.14, J.neck[1] + 0.02, 0], w: 13, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.3, 0.01, 0], b: [0.4, 0.01, 0], w: 6, c: 'prb', layer: 'back' }] }); }
-{ const up = P(ST, { p: [0, 0.88, 0], fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], wL: [0.07, 0.76, -0.24], wR: [0.07, 0.76, 0.24], eL: [-1, -0.3, 0.2], eR: [-1, -0.3, -0.2] });
-  const dn = P(up, { p: [-0.24, 0.62, 0], lean: 62, wL: [0.15, 0.28, -0.24], wR: [0.15, 0.28, 0.24], kL: [1, 0, -0.3], kR: [1, 0, 0.3] });
-  def('dl', { cam: 30, frames: [F(dn, 500, 0), F(up, 1100, 0), F(up, 300, 1), F(dn, 1100, 1)], steps: ['Barra colada na canela, peito aberto, empurra o chão com as pernas', 'Trava o quadril em cima e desce com a barra raspando na perna'], props: barP(0.22) }); }
+{ // pegada por fora das pernas: joelhos apontam quase retos e os braços passam por fora, sem atravessar
+  const up = P(ST, { p: [0, 0.88, 0], fL: [0.03, 0, -0.12], fR: [0.03, 0, 0.12], wL: [0.1, 0.76, -0.34], wR: [0.1, 0.76, 0.34], eL: [-1, -0.3, 0.2], eR: [-1, -0.3, -0.2] });
+  const dn = P(up, { p: [-0.24, 0.62, 0], lean: 62, wL: [0.17, 0.28, -0.34], wR: [0.17, 0.28, 0.34], kL: [1, 0, -0.04], kR: [1, 0, 0.04] });
+  def('dl', { cam: 30, act: ['armL', '-armR', 'legL', '-legR'], frames: [F(dn, 500, 0), F(up, 1100, 0), F(up, 300, 1), F(dn, 1100, 1)], steps: ['Barra colada na canela, peito aberto, empurra o chão com as pernas', 'Trava o quadril em cima e desce com a barra raspando na perna'], props: barP(0.22) }); }
 { const up = P(ST, { fL: [0.03, 0, -0.36], fR: [0.03, 0, 0.36], tL: [0.6, 0, -0.8], tR: [0.6, 0, 0.8], kL: [0.6, 0, -0.8], kR: [0.6, 0, 0.8], wL: [0.2, 0.82, -0.055], wR: [0.2, 0.82, 0.055], eL: [0, -0.2, -1], eR: [0, -0.2, 1] });
   const dn = P(up, { p: [-0.08, 0.55, 0], lean: 12, wL: [0.24, 0.5, -0.055], wR: [0.24, 0.5, 0.055] });
   def('sumo', { cam: 74, act: ['armL', 'armR'], frames: rep4(up, dn, 1100, 900), steps: ['Pés afastados e virados pra fora, desce reto com o halter entre as pernas', 'Sobe empurrando os joelhos pra fora'],
@@ -905,7 +906,7 @@ const trailOn = (fr, j) => fr.map(f => ({ ...f, fx: j })); // rastro vermelho se
   const d1 = P(d0, { wL: [-0.34, 0.66, -0.38], wR: [-0.34, 0.66, 0.38] });
   def('declbp', { ox: 20, zoom: 0.92, cam: 24, frames: rep4(d0, d1, 1100, 900), steps: ['Deitado no banco declinado, pés presos, barra acima do peito', 'Desce até a parte de baixo do peito e empurra'],
     props: J => [{ k: 'line', a: [0.1, 0.52, 0], b: [-0.75, 0.28, 0], w: 12, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.6, 0.3, 0], b: [-0.6, 0, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'line', a: [0.05, 0.5, 0], b: [0.1, 0, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'bar', a: J.haL, b: J.haR }] }); }
-def('smithsq', { ...PAT.sq, steps: ['Barra guiada nas costas, desce controlando', 'Sobe empurrando o chão'], props: J => { const c = mid(J.haL, J.haR); return [{ k: 'line', a: [c[0] - 0.02, 0, -0.62], b: [c[0] - 0.02, 2.0, -0.62], w: 5, c: 'pr', layer: 'back' }, { k: 'line', a: [c[0] - 0.02, 0, 0.62], b: [c[0] - 0.02, 2.0, 0.62], w: 5, c: 'pr', layer: 'back' }, { k: 'bar', a: J.haL, b: J.haR }]; } });
+def('smithsq', { ...PAT.sq, steps: ['Barra guiada nas costas, desce controlando', 'Sobe empurrando o chão'], props: J => { const c = mid(J.haL, J.haR); return [{ k: 'line', a: [c[0] - 0.02, 0, -0.62], b: [c[0] - 0.02, 2.0, -0.62], w: 5, c: 'pr', layer: 'back' }, { k: 'line', a: [c[0] - 0.02, 0, 0.62], b: [c[0] - 0.02, 2.0, 0.62], w: 5, c: 'pr', layer: 'back' }, { k: 'bar', a: J.haL, b: J.haR, layer: 'back' }]; } });
 def('cablecurl', { ...PAT.curl, steps: ['Cotovelo parado, sobe a barra puxando o cabo', 'Desce devagar até esticar o braço'], props: J => [{ k: 'line', a: mid(J.haL, J.haR), b: [0.55, 0.08, 0], w: 2, c: 'pr', layer: 'back' }, { k: 'line', a: [0.55, 0, 0], b: [0.55, 0.25, 0], w: 9, c: 'prb', layer: 'back' }, { k: 'line', a: J.haL, b: J.haR, w: 5, c: 'prb' }] });
 { const dn = P(ST, { fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [0.14, -0.54, 0.18], hR: [0.14, -0.54, -0.18], eL: [-1, -0.2, 0.3], eR: [-1, -0.2, -0.3] });
   const up = P(dn, { hL: [0.55, 0.0, 0.18], hR: [0.55, 0.0, -0.18], eL: [-0.2, -1, 0.3], eR: [-0.2, -1, -0.3] });
