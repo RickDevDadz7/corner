@@ -44,7 +44,7 @@ function pivot(deg) {
 const KICK_STEP = P({ p: [0.12, 0.86, -0.08], py: -15, fL: [0.48, 0, -0.3], tL: [0.45, 0, -0.9] });
 const KICK_CH = P({ p: [0.14, 0.9, -0.12], py: 35, cy: 15, lean: -8, fL: [0.48, 0, -0.3], tL: [0.3, 0, -1], fR: [0.12, 0.55, 0.12], kR: [0.5, 0.9, -0.4], tR: [0.6, -0.6, -0.5], hR: [-0.05, -0.3, -0.22], eR: [-1, 0, -0.3], hL: [0.18, 0.26, 0.14] });
 const KICK = P({ p: [0.15, 0.92, -0.15], py: 72, cy: 40, lean: -28, fL: [0.48, 0, -0.3], tL: [-0.45, 0, -1], fR: [1.12, 1.18, -0.38], kR: [0, 1, 0], tR: [0.6, 0.1, -0.8], hR: [-0.25, -0.38, -0.25], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.16] });
-const LOWKICK = P({ p: [0.14, 0.86, -0.12], py: 62, cy: 32, lean: -14, fL: [0.48, 0, -0.3], tL: [0.15, 0, -1], fR: [1.0, 0.34, -0.36], kR: [0.2, 1, -0.2], tR: [0.6, -0.3, -0.75], hR: [-0.18, -0.4, -0.3], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.14] });
+const LOWKICK = P({ p: [0.14, 0.86, -0.12], py: 62, cy: 32, lean: -14, fL: [0.48, 0, -0.3], tL: [0.15, 0, -1], fR: [1.0, 0.34, -0.36], kR: [0.2, 1, -0.2], tR: [0.6, -0.3, -0.75], hR: [-0.2, -0.35, -0.25], eR: [-1, 0, -0.2], hL: [0.18, 0.28, 0.14] });
 const SWITCH = P({ p: [-0.02, 0.88, 0.04], fL: [0.05, 0, -0.14], fR: [0.08, 0, 0.16], cy: -40 });
 const SW_CH = P({ p: [0.02, 0.9, 0.12], py: -110, cy: -95, lean: -8, fR: [0.08, 0, 0.16], tR: [0.3, 0, 1], fL: [0.12, 0.55, -0.12], kL: [0.5, 0.9, 0.4], tL: [0.6, -0.6, 0.5], hL: [-0.05, -0.3, 0.22], eL: [-1, 0, 0.3], hR: [0.18, 0.26, -0.14] });
 const SW_KICK = P({ p: [0.04, 0.92, 0.15], py: -140, cy: -120, lean: -26, fR: [0.08, 0, 0.16], tR: [0.1, 0, 1], fL: [1.06, 1.12, 0.42], kL: [0, 1, 0], tL: [0.6, 0.1, 0.8], hL: [-0.25, -0.38, 0.25], eL: [-1, 0, 0.2], hR: [0.18, 0.28, -0.16] });
@@ -100,17 +100,17 @@ const MAW_CH = KP({ p: [0.06, 0.88, -0.06], py: 20, cy: 0, lean: -10, fL: [0.5, 
 const MAW = KP({ p: [0.08, 0.9, -0.1], py: 78, cy: 45, lean: -34, fL: [0.5, 0, -0.1], tL: [-0.4, 0, -1], fR: [0.98, 1.5, -0.32], kR: [0, 1, 0], tR: [0.5, -0.2, -0.85], hR: [0.12, 0.14, -0.2], hL: [0.22, 0.24, 0.16] });
 const YOK_CH = KP({ p: [-0.02, 0.86, 0.02], py: -88, cy: -85, lean: -8, fR: [-0.3, 0, 0.12], fL: [0.2, 0.58, -0.04], kL: [0.6, 0.7, -0.7], tL: [0.3, -0.9, 0] });
 const YOK = KP({ p: [-0.08, 0.86, 0.04], py: -92, cy: -90, lean: -30, fR: [-0.3, 0, 0.12], fL: [0.92, 0.86, -0.08], kL: [0, 1, 0], tL: [0, -1, 0.3], hL: [0.2, 0.18, 0.1] });
-const AGE0 = KP({ hL: [0.2, -0.38, 0.14], hR: [0.42, 0.24, 0.0] });
-const AGE = KP({ p: [0.04, 0.8, 0], cy: -15, hL: [0.17, 0.34, -0.05], eL: [0.2, -0.2, 1], hR: [0.02, -0.25, -0.2], eR: [-1, -1, -0.2] });
+const AGE0 = KP({ hL: [0.1, -0.08, 0.1], hR: [0.38, -0.02, -0.04] });
+const AGE = KP({ p: [0.04, 0.8, 0], cy: -15, hL: [0.17, 0.34, -0.05], eL: [0.2, -0.2, 1], hR: [-0.18, -0.32, 0], eR: [-0.15, -1, 0.1] });
 const GED0 = KP({ _wk: 'armL', hL: [0.16, 0.3, -0.18], eL: [0, -1, 0.6], hR: [0.3, -0.1, -0.04] });
 const GED = KP({ _wk: 'armL', lean: 8, hL: [0.5, -0.42, -0.04], eL: [0, -0.2, 1], hR: [0.02, -0.18, -0.16], eR: [-1, -0.3, -0.3] });
 const TS_F1 = KP({ p: [0.12, 0.82, 0], fL: [0.8, 0, -0.1] });
 const TS_F2 = KP({ p: [0.3, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.14, 0, 0.14] });
 const TS_B1 = KP({ p: [0.18, 0.82, 0], fL: [0.8, 0, -0.1], fR: [-0.44, 0, 0.14] });
 // ---------- Boxe: gancho no corpo e passos ----------
-// gancho no fígado (vídeos Liver Shot): desce pelos joelhos, cotovelo ~90° no impacto, mão de trás colada no rosto
-const BHOOK_LOAD = P({ p: [0.06, 0.66, 0], lean: 26, cy: -62, py: -48, hL: [0.4, -0.22, 0.3], eL: [-0.6, -0.6, 0.5], hR: [0.12, 0.26, -0.1], fL: [0.44, 0, -0.12], tL: [0.5, 0, -0.86] });
-const BHOOK = P({ p: [0.12, 0.68, 0], lean: 24, cy: 14, py: 0, hL: [0.4, -0.1, 0.1], eL: [-0.3, -0.7, 0.7], hR: [0.12, 0.26, -0.06], fL: [0.44, 0, -0.12], tL: [0.8, 0, 0.6] });
+const BHOOK_LOAD = P({ p: [0.06, 0.66, 0], lean: 26, cy: -62, py: -48, hL: [0.22, 0.04, 0.12], hR: [0.12, 0.18, -0.1], fL: [0.44, 0, -0.12], tL: [0.5, 0, -0.86] });
+const BHOOK_ABRE = P({ p: [0.07, 0.66, 0], lean: 26, cy: -48, py: -34, hL: [0.2, -0.1, 0.5], eL: [-0.7, 0.05, 0.7], hR: [0.12, 0.2, -0.1], fL: [0.44, 0, -0.12], tL: [0.65, 0, -0.5] });
+const BHOOK = P({ p: [0.12, 0.68, 0], lean: 24, cy: 12, py: 0, hL: [0.36, -0.12, -0.12], eL: [0.25, 0, 1], hR: [0.14, 0.2, -0.08], fL: [0.44, 0, -0.12], tL: [0.8, 0, 0.6] });
 const STEP_F1 = P({ p: [0.12, 0.86, 0], fL: [0.62, 0, -0.12] });
 const STEP_F2 = P({ p: [0.24, 0.86, 0], fL: [0.62, 0, -0.12], fR: [-0.06, 0, 0.12] });
 const STEP_L1 = P({ p: [0.24, 0.86, -0.12], fL: [0.62, 0, -0.36], fR: [-0.06, 0, 0.12] });
@@ -147,8 +147,8 @@ const PBKICK = P({ p: [0.15, 0.9, -0.15], py: 70, cy: 38, lean: -22, fL: [0.48, 
 const PCAUGHT = P({ ...PBKICK, p: [0.1, 0.88, -0.12], lean: -18, hL: [0.2, 0.25, 0.25], fR: [1.0, 0.92, -0.3] });
 const PSHOOT = P({ ...SHOT, _d: 1.05 });
 // agarrar o chute (muay thai): braço da frente prende a perna e o direto sai na hora
-const CATCH = P({ p: [0.06, 0.84, 0], lean: 12, cy: -40, hL: [0.36, -0.12, 0.06], eL: [0, -1, 0.6], hR: [0.16, 0.24, -0.1] });
-const CATCH_X = P({ ...CROSS, p: [0.2, 0.84, 0], hL: [0.3, -0.12, 0.06], eL: [0, -1, 0.6] });
+const CATCH = P({ p: [0.06, 0.84, 0], lean: 12, cy: -40, hL: [0.38, -0.28, -0.02], eL: [-0.55, -0.9, 0.5], hR: [0.16, 0.24, -0.1] });
+const CATCH_X = P({ ...CROSS, p: [0.2, 0.84, 0], hL: [0.32, -0.28, -0.02], eL: [-0.55, -0.9, 0.5] });
 // contra no tempo (karatê): ele entra, você chega antes com o gyaku
 const DEAI = KP({ p: [0.1, 0.78, 0], py: -8, cy: 8, lean: 12, fR: [-0.4, 0.03, 0.14], tR: [0.8, -0.3, 0.5], hR: [0.92, 0.12, 0.0], hL: [0.0, -0.2, 0.16], eL: [-1, -0.3, 0.3] });
 
@@ -277,17 +277,17 @@ const FOOT = (f, w = 9) => ({ k: 'line', a: [f[0] - 0.08, 0.002, f[2]], b: [f[0]
 const PRINTS = (...ps) => () => ps.flatMap(p => [FOOT(p.fL), FOOT(p.fR)]);
 
 // cruzado por cima: a mão sai por fora e por cima, longe da cabeça, e desce no alvo
-const OVR_UP = P({ p: [0.03, 0.8, 0], cy: -30, lean: 18, hR: [0.02, 0.56, -0.44], eR: [-0.4, 0.4, -1] });
-const OVR_TOP = P({ p: [0.07, 0.79, 0], cy: 0, py: -10, lean: 24, hR: [0.48, 0.5, -0.3], eR: [0, 1, -0.7], fR: [-0.28, 0.03, 0.1], tR: [0.8, -0.3, 0.5] });
-const OVR = P({ ...OVER, hR: [0.8, 0.08, 0.0], eR: [0, 1, -0.5] });
+const OVR_UP = P({ p: [0.02, 0.72, 0.03], cy: -48, lean: 22, hR: [0.12, 0.42, -0.4], eR: [-0.3, 0.5, -1], kL: [1, 0, -0.3], kR: [1, -0.1, 0.3] });
+const OVR_TOP = P({ p: [0.1, 0.69, 0.05], cy: -8, py: -16, lean: 28, hR: [0.5, 0.56, -0.3], eR: [0, 1, -0.7], fR: [-0.28, 0.04, 0.1], tR: [0.8, -0.3, 0.5], kL: [1, 0, -0.3], kR: [1, -0.3, 0.3] });
+const OVR = P({ ...OVER, p: [0.15, 0.68, 0.08], cy: 30, lean: 34, hR: [0.76, 0.3, 0.2], eR: [0, 1, -0.5], hL: [0.14, 0.2, 0.14], kL: [1, 0, -0.3], kR: [1, -0.4, 0.3] });
 
 // esquiva: o pé e o quadril giram e a cabeça sai da linha (sem tombar o tronco)
 const SLIPO = P({ p: [0.02, 0.8, 0.09], py: -66, cy: -80, lean: 12, hL: [0.24, 0.2, 0.06], hR: [0.14, 0.24, -0.1], tL: [0.5, 0, -0.86], fL: [0.38, 0, -0.12] });
 const SLIPI = P({ p: [0.06, 0.8, -0.09], py: -18, cy: -12, lean: 12, tR: [0.75, -0.35, 0.55], fR: [-0.27, 0.04, 0.12], hL: [0.24, 0.2, 0.06], hR: [0.16, 0.24, -0.08] });
 // pêndulo: "U" grande por baixo do gancho
-const BOBA = P({ p: [0.06, 0.64, 0.13], lean: 18, cy: -60, py: -50, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
+const BOBA = P({ p: [0.06, 0.64, 0.16], lean: 18, cy: -60, py: -50, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
 const BOBB = P({ p: [0.1, 0.5, 0.02], lean: 24, cy: -45, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
-const BOBC = P({ p: [0.08, 0.68, -0.13], lean: 16, cy: -22, py: -25, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
+const BOBC = P({ p: [0.08, 0.68, -0.16], lean: 16, cy: -22, py: -25, kL: [1, 0, -0.4], kR: [1, 0, 0.4] });
 // gancho do parceiro no pêndulo: punho na altura da cabeça, de um lado pro outro (mãos em coords do mundo dele)
 const PHB = P({ cy: -20, py: -25, lean: 10, p: [0.04, 0.84, 0], wL: [0.56, 1.4, -0.24], eL: [-0.3, 0.3, 1], tL: [0.7, 0, -0.3] });
 const PHC = P({ cy: 22, py: 0, lean: 12, p: [0.07, 0.84, 0], wL: [0.5, 1.38, 0.24], eL: [-0.1, 0.5, 1], hR: [0.16, 0.22, -0.06], tL: [0.8, 0, 0.6] });
@@ -309,13 +309,12 @@ const KZ4 = KP({ p: [0.12, 0.8, 0], fL: [0.8, 0, -0.1], fR: [-0.44, 0.02, 0.14] 
 // gazelle punch (Floyd Patterson): agacha fundo e sobe explodindo com o cruzado da mão da frente
 const GZ_LOW = P({ p: [0, 0.68, 0], lean: 30, cy: -50, py: -40, hL: [0.2, 0.24, 0.08], hR: [0.12, 0.27, -0.08] });
 const GZ_UP = P({ cy: 0, py: -6, lean: 4, p: [0.3, 0.92, 0], hL: [0.5, 0.26, -0.02], eL: [-0.2, 0.2, 1], hR: [0.16, 0.24, -0.06], fL: [0.66, 0.03, -0.12], fR: [-0.08, 0.08, 0.12], tL: [0.8, 0, 0.6] });
-const GU_CRUZ = P({ p: [0, 0.82, 0], cy: -55, lean: 18, hL: [0.16, -0.04, -0.22], eL: [0.2, -0.4, 1], hR: [0.14, 0.26, 0.02], eR: [0.1, -1, -0.3] });
-const GU_BAIXA = P({ p: [0, 0.84, 0], cy: -62, lean: 4, hL: [0.1, -0.26, 0.08], eL: [0, -1, 0.4], hR: [0.12, 0.22, -0.08] });
-// guardas do muay thai: base mais de frente que a do boxe (pra checar chute), mais alta e com o tronco reto:
-// joelhos ~17° de flexão e tronco ~6° medidos no vídeo de referência da guarda longa (Animation Studio, knowledge_base)
-const MT_ALTA = P({ p: [0, 0.85, 0], cy: -22, lean: 4, hL: [0.22, 0.3, 0.1], hR: [0.18, 0.3, -0.14], eL: [0.1, -1, 0.5], eR: [0.1, -1, -0.5] });
-const MT_LONGA = P({ p: [0, 0.85, 0], cy: -22, lean: 4, hL: [0.74, 0.26, 0.02], hR: [0.16, 0.28, -0.1] });
-const MT_FECHA = P({ p: [0, 0.85, 0], cy: -22, lean: 10, hL: [0.16, 0.33, 0.02], hR: [0.15, 0.33, -0.08], eL: [0.3, -1, 0.1], eR: [0.3, -1, -0.1] });
+const GU_CRUZ = P({ cy: -55, lean: 14, hL: [0.16, -0.04, -0.22], eL: [0.2, -0.4, 1], hR: [0.14, 0.26, 0.02], eR: [0.1, -1, -0.3] });
+const GU_BAIXA = P({ cy: -62, lean: 4, hL: [0.1, -0.26, 0.08], eL: [0, -1, 0.4], hR: [0.12, 0.22, -0.08] });
+// guardas do muay thai: base mais de frente que a do boxe (pra checar chute)
+const MT_ALTA = P({ cy: -22, lean: 4, hL: [0.22, 0.3, 0.1], hR: [0.18, 0.3, -0.14], eL: [0.1, -1, 0.5], eR: [0.1, -1, -0.5] });
+const MT_LONGA = P({ cy: -22, lean: 4, hL: [0.74, 0.26, 0.02], hR: [0.16, 0.28, -0.1] });
+const MT_FECHA = P({ cy: -22, lean: 10, hL: [0.16, 0.33, 0.02], hR: [0.15, 0.33, -0.08], eL: [0.3, -1, 0.1], eR: [0.3, -1, -0.1] });
 // passo em L (base destra): o pé da frente recua até o de trás, um pulinho leva o pé de trás pro lado (quadril de frente),
 // e o pé da frente volta pra frente girando a base pro adversário, que passou reto. Daí sai o direto.
 const LR = -24; // quanto a base gira pra ficar de frente pro adversário no fim
@@ -327,16 +326,18 @@ const LS5 = P({ ...CROSS, p: [-0.12, 0.86, 0.33], py: -2 - LR, cy: 12 - LR, fL: 
 // parceiro: entra com jab e passa pela linha onde você estava
 const PLJ = P({ p: [0.3, 0.86, 0], cy: -60, lean: 15, hL: [0.85, 0.19, -0.03], fL: [0.72, 0, -0.12], fR: [0.02, 0, 0.12] });
 const PLJ2 = P({ p: [0.5, 0.86, 0], cy: -50, fL: [0.9, 0, -0.12], fR: [0.22, 0, 0.12], hL: [0.6, 0.2, -0.03] });
-// tipos de guarda do boxe (poses paradas). Joelhos medidos nos vídeos de referência (Animation Studio): ~30° de flexão no boxe
-// (pélvis 0.83 → 22°/34°; mais baixo o tornozelo de trás passa de 20°), braços cruzados mais agachada (~36°), tronco ~11° na philly
-const GU_PAD = P({ p: [0, 0.83, 0] });
-const GU_ALTA = P({ p: [0, 0.83, 0], lean: 10, hL: [0.16, 0.26, 0.02], hR: [0.1, 0.26, -0.1], eL: [0.2, -1, 0.3], eR: [0.1, -1, -0.3] });
-// peek-a-boo medida nos vídeos de referência (Animation Studio, knowledge_base): tronco ~28° com as costas ARREDONDADAS (ext < 0, nada de lordose),
-// joelhos ~55° à frente, base mais de frente, luvas coladas no rosto e cotovelos ~100–125° fechados no corpo
-// calcanhar de trás levantado (na ponta do pé, como no vídeo): o tornozelo de trás fica em ~15° (limite 20°) em vez de 33°
-const GU_PEEK = P({ p: [0.04, 0.77, 0], fR: [-0.3, 0.06, 0.12], tR: [0.45, -0.5, 0.89], lean: 22, ext: -14, py: -28, cy: -22, ay: -2, hL: [0.1, 0.28, 0.1], hR: [0.08, 0.28, -0.1], eL: [0.2, -1, 0.3], eR: [0.2, -1, -0.3] });
-const GU_PHILLY = P({ p: [0, 0.83, 0], cy: -62, lean: 11, shrug: 1, hL: [0.1, -0.14, -0.12], eL: [0.1, -0.3, 1], hR: [0.1, 0.24, -0.04] });
-const GU_LONGA = P({ p: [0, 0.83, 0], lean: 8, hL: [0.74, 0.2, 0.02], hR: [0.12, 0.23, -0.1] });
+// tipos de guarda do boxe (poses paradas)
+const GU_ALTA = P({ lean: 10, hL: [0.16, 0.26, 0.02], hR: [0.1, 0.26, -0.1], eL: [0.2, -1, 0.3], eR: [0.1, -1, -0.3] });
+// peek-a-boo (Cus D'Amato / Tyson): base quase de frente, agachado, luvas nas bochechas e cotovelos pra baixo.
+// As mãos seguem a cabeça, então no balanço de um lado pro outro elas continuam coladas no rosto.
+const PEEK = (x, y, z, lean) => {
+  const b = P({ p: [x, y, z], lean, py: -14, cy: -14, hL: [0.2, 0.2, 0.1], hR: [0.2, 0.2, -0.1], eL: [1, 0, -0.25], eR: [1, -0.25, 0.25], fL: [0.2, 0, -0.24], fR: [-0.12, 0, 0.24], tL: [0.95, 0, -0.3], tR: [0.9, 0, 0.45], kL: [1, 0, -0.3], kR: [1, 0, 0.3] });
+  const H = solve(b).head;
+  return { ...b, wL: [H[0] + 0.14, H[1] - 0.1, H[2] - 0.09], wR: [H[0] + 0.14, H[1] - 0.1, H[2] + 0.09] };
+};
+const GU_PEEK = PEEK(0.02, 0.72, 0, 22), PEEK_E = PEEK(0.04, 0.66, -0.14, 28), PEEK_D = PEEK(0.04, 0.66, 0.14, 28);
+const GU_PHILLY = P({ cy: -62, lean: 8, shrug: 1, hL: [0.1, -0.14, -0.12], eL: [0.1, -0.3, 1], hR: [0.1, 0.24, -0.04] });
+const GU_LONGA = P({ lean: 8, hL: [0.74, 0.2, 0.02], hR: [0.12, 0.23, -0.1] });
 // passos: frente, trás, lados (a base nunca muda)
 const PS_F1 = P({ p: [0.12, 0.86, 0], fL: [0.62, 0.02, -0.12] });
 const PS_F2 = P({ p: [0.24, 0.86, 0], fL: [0.62, 0, -0.12], fR: [-0.06, 0, 0.12] });
@@ -366,9 +367,9 @@ const PSKN = { ...PKNEEL, _d: 0.9 };
 const PSC = { ...SAME({ ...TORD3, p: [-0.3, 0.3, 0.6], lean: 80, fL: [-0.45, 0, 0.84], fR: [-0.15, 0, 0.84], wL: [-0.66, 0.08, 0.0], wR: [0.12, 0.16, 0.22] }), _d: 0, _ord: 'mb mt ms mn mh pb pt ps pn ph pf mf' };
 const PSC2 = { ...PSC, _ord: 'mb mt ms mh pb pt ps pn ph pf mn mf' };
 const FU0 = P({ wL: [-0.22, 0.44, 0.08], wR: [-0.3, 0.5, 0.16], eL: [0, 0, -1], eR: [0, 0, -1] }, LIE);
-const FU1 = P({ p: [0.1, 0.23, -0.06], lean: -93, tw: -58, fL: [0.45, 0, -0.22], fR: [0.42, 0, 0.04], kL: [0.2, 1, -0.6], kR: [0.2, 1, 0.2], wL: [-0.16, 0.42, 0.12], wR: [-0.26, 0.5, 0.16] }, LIE);
-const FU2 = P({ ...FU1, p: [0.0, 0.22, -0.36], lean: -94, tw: -60, fL: [0.32, 0, -0.5], fR: [0.36, 0.04, -0.16], wL: [-0.14, 0.42, 0.1], wR: [-0.24, 0.48, 0.14] }, LIE);
-const FU3 = P({ ...FU2, fR: [0.12, 0.3, -0.1], kR: [0.3, 0.6, 1], tR: [1, 0, 0] }, LIE);
+const FU1 = P({ p: [0.1, 0.18, -0.06], lean: -96, tw: -60, fL: [0.45, 0, -0.22], fR: [0.42, 0, 0.04], kL: [0.2, 1, -0.6], kR: [0.2, 1, 0.2], wL: [-0.16, 0.42, 0.12], wR: [-0.26, 0.5, 0.16] }, LIE);
+const FU2 = P({ ...FU1, p: [0.0, 0.18, -0.36], lean: -100, tw: -64, fL: [0.32, 0, -0.5], fR: [0.36, 0.04, -0.16], wL: [-0.14, 0.42, 0.1], wR: [-0.24, 0.48, 0.14] }, LIE);
+const FU3 = P({ ...FU2, fR: [0.08, 0.3, -0.1], kR: [0.3, 0.6, 1], tR: [1, 0, 0] }, LIE);
 
 // age-uke contra o soco no rosto; cruzado no corpo com o parceiro
 const PKZ = KP({ p: [0.24, 0.8, 0], cy: -68, lean: 6, fL: [0.78, 0, -0.1], fR: [-0.2, 0, 0.14], hL: [0.95, 0.42, -0.04], hR: [0.14, 0.1, -0.08] });
@@ -410,7 +411,7 @@ export const TECHNIQUES = [
   T('overhand', ['boxe', 'mma'], 'Socos', 'Cruzado por cima (overhand)', 'Por cima da guarda: arco alto, corpo cai junto.',
     [F(G, 480, 0), F(OVR_UP, 200, 0, { e: 'load', fx: 'haR' }), F(OVR_TOP, 130, 1, { e: 'lin', fx: 'haR' }), F(OVR, 130, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(OVR, 140, 2, { hi: ['pel'] }), F(G, 400, 3)],
     ['Troque levemente de nível, cabeça fora da linha.', 'A mão de trás faz um arco por cima, como um laço.', 'O peso do corpo vai junto pra frente.', 'Volte rápido pra guarda: é golpe de risco.'],
-    ['Lançar de muito longe.', 'Cabeça no centro, sem esquiva.', 'Ficar caído pra frente depois do golpe.'], { cam: 62, tilt: 18, zoom: 1.05 }),
+    ['Lançar de muito longe.', 'Cabeça no centro, sem esquiva.', 'Ficar caído pra frente depois do golpe.'], { cam: 28, tilt: 12, zoom: 1.05 }),
   // ===== DEFESA =====
   T('bloqueio', SC, 'Defesa', 'Bloqueio (guarda alta)', 'A defesa mais simples: luvas na testa, cotovelos fechados.',
     [F(G, 480, 0), F(BLOCK, 160, 0, { e: 'snap', hi: ['haL', 'haR'] }), F(BLOCK, 380, 1, { hi: ['elL', 'elR'] }), F(G, 300, 2)],
@@ -552,7 +553,7 @@ export const TECHNIQUES = [
     ['Kamae, peso na ponta dos pés.', 'O pé da frente desliza pra frente e o de trás acompanha a mesma distância.', 'Pra sair, o pé de trás recua primeiro e o da frente acompanha.', 'A base nunca diminui nem aumenta.'],
     ['Cruzar os pés.', 'Saltar alto (fica sem base no ar).', 'Mover o tronco antes das pernas.'], { gloves: false, cam: 14 }),
   T('ganchocorpo', SC, 'Socos', 'Cruzado no corpo (fígado)', 'O liver shot: desce com as pernas e acerta o fígado, no lado direito do adversário.',
-    [F(G, 480, 0), F(BHOOK_LOAD, 260, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BHOOK, 160, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(BHOOK, 160, 2), F(G, 420, 3), F(G, 700, 3)],
+    [F(G, 480, 0), F(BHOOK_LOAD, 260, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BHOOK_ABRE, 150, 1, { e: 'lin', fx: 'haL' }), F(BHOOK, 150, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(BHOOK, 220, 2), F(G, 420, 3), F(G, 500, 3)],
     ['Dobre os joelhos e incline pro lado da frente.', 'Gire o pé e o quadril, como no cruzado.', 'O soco entra em arco na altura da costela.', 'Sobe já em guarda, mão de trás no rosto.'],
     ['Abaixar só o tronco.', 'Abrir demais o braço (fica lento).', 'Ficar embaixo depois do golpe.'], { cam: 40 }),
   T('gazela', ['boxe'], 'Socos', 'Gazelle punch', 'O soco do Floyd Patterson: agacha fundo e explode pra cima com o cruzado da frente.',
@@ -560,14 +561,14 @@ export const TECHNIQUES = [
     ['Abaixe fundo dobrando os joelhos (muitas vezes depois de uma esquiva), guarda colada.', 'Empurre o chão com as duas pernas e avance: o corpo sobe junto com o soco.', 'O golpe sai em arco, entre o cruzado e o uppercut, na cabeça.', 'Caia de volta em base e guarda; se errar, fica exposto.'],
     ['Pular sem avançar (perde a força).', 'Abrir a guarda ao agachar.', 'Usar de longe: é golpe pra fechar a distância rápido.'], { cam: 76, tilt: 22 }),
   T('g_padrao', ['boxe'], 'Guardas', 'Guarda padrão', 'A base de todo boxeador: mão da frente na altura do queixo e um pouco à frente, mão de trás colada no queixo.',
-    [F(GU_PAD, 1400, 0), F(GU_PAD, 1400, 0)], ['Mão da frente à frente do rosto, pronta pro jab; mão de trás no queixo; cotovelos protegendo a costela.', 'Protege: equilíbrio entre ataque e defesa, serve pra tudo.', 'Abre: nada em especial; é o ponto de partida das outras guardas.'],
+    [F(G, 1400, 0), F(G, 1400, 0)], ['Mão da frente à frente do rosto, pronta pro jab; mão de trás no queixo; cotovelos protegendo a costela.', 'Protege: equilíbrio entre ataque e defesa, serve pra tudo.', 'Abre: nada em especial; é o ponto de partida das outras guardas.'],
     ['Mão de trás longe do queixo.', 'Cotovelos abertos (costela exposta).', 'Queixo pra cima.'], { cam: 98, tilt: 10, still: true }),
   T('g_alta', ['boxe'], 'Guardas', 'Guarda alta', 'Luvas na testa e cotovelos colados no corpo: um escudo na frente da cabeça.',
     [F(GU_ALTA, 1400, 0), F(GU_ALTA, 1400, 0)], ['Luvas na altura da testa, cotovelos fechados nas costelas, queixo pra baixo.', 'Protege: cabeça e costela contra sequências de socos.', 'Abre: o meio do corpo por baixo dos braços (uppercut); cansa os ombros e tira visão.'],
     ['Ficar parado só cobrindo.', 'Fechar os olhos atrás das luvas.'], { cam: 98, tilt: 10, still: true }),
   T('g_peek', ['boxe'], 'Guardas', 'Peek-a-boo', 'A guarda do Cus D’Amato e do Mike Tyson: tronco curvado, luvas coladas no queixo e cotovelos fechados no corpo.',
-    [F(GU_PEEK, 1400, 0), F(GU_PEEK, 1400, 0)], ['Joelhos dobrados e tronco bem curvado pra frente; luvas coladas no queixo; cotovelos fechados na frente da barriga e da costela.', 'Protege: o queixo e o corpo ao mesmo tempo; ótima pra entrar curto, com muito movimento de cabeça.', 'Abre: difícil de usar de longe; sem movimento de cabeça vira alvo parado.'],
-    ['Usar sem mexer a cabeça o tempo todo.', 'Ficar alto demais (perde o sentido da guarda).'], { cam: 60, tilt: 10, still: true }),
+    [F(GU_PEEK, 700, 0), F(PEEK_E, 520, 0), F(GU_PEEK, 420, 0), F(PEEK_D, 520, 0), F(GU_PEEK, 420, 0)], ['Joelhos dobrados e tronco bem curvado pra frente; luvas coladas no queixo; cotovelos fechados na frente da barriga e da costela.', 'Protege: o queixo e o corpo ao mesmo tempo; ótima pra entrar curto, com muito movimento de cabeça.', 'Abre: difícil de usar de longe; sem movimento de cabeça vira alvo parado.'],
+    ['Usar sem mexer a cabeça o tempo todo.', 'Ficar alto demais (perde o sentido da guarda).'], { cam: 60, tilt: 10 }),
   T('g_philly', ['boxe'], 'Guardas', 'Philly shell', 'Mão da frente baixa na barriga, ombro da frente protegendo o queixo, mão de trás no rosto (Floyd Mayweather).',
     [F(GU_PHILLY, 1400, 0), F(GU_PHILLY, 1400, 0)], ['Base mais de lado, braço da frente cruzando a barriga, ombro da frente levantado, mão de trás no queixo.', 'Protege: o ombro desvia o direto (rolagem de ombro) e deixa pronto pro contra-ataque.', 'Abre: o lado da mão baixa pra cruzados; leva muito tempo pra dominar.'],
     ['Copiar sem saber rolar o ombro.', 'Deixar o queixo fora da linha do ombro.'], { cam: 98, tilt: 10, still: true }),
@@ -641,21 +642,22 @@ export const TECHNIQUES = [
 
 // ---------- técnicas em dupla ----------
 const qOf = (t, i) => { for (let j = i; j >= 0; j--) if (t.frames[j].q) return t.frames[j].q; return t.frames.find(f => f.q)?.q || null; };
-// duplas em pé: câmera em diagonal (cam 16, tilt 20) para um braço não "atravessar" o outro lutador no desenho
+const JAB_CRUZA = { ...JAB, _d: 0.72, wL: [0.82, 1.12, -0.02], _over: 'L' };
 const DUO = {
-  bloqueio: { o: { d: 1.15, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, CROSS_LOAD, CROSS, G] },
-  aparada: { o: { d: 1.1, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, JAB, JAB, G, PHIT, G] },
-  esquiva: { o: { d: 1.1, cam: 15, tilt: 50, fit: true, zmax: 1.05, props: PRINTS(G) }, q: [G, JAB, JAB, G, CROSS, CROSS, G] },
-  pendulo: { o: { d: 0.85, cam: 20, tilt: 26, fit: true, zmax: 1.05 }, q: [G, HOOK_LOAD, PHB, PHC, G] },
-  recuo: { o: { d: 1.12, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, JAB, JAB, PHIT, G] },
-  checar: { o: { d: 1.25, cam: 16, tilt: 20, fit: true, zmax: 1.05 }, q: [G, LOWKICK, LOWKICK, Q(G, { _d: 1.08 }), Q(PHIT, { _d: 1.08 }), G] },
+  bloqueio: { o: { d: 1.15 }, q: [G, CROSS_LOAD, CROSS, G] },
+  aparada: { o: { d: 1.1 }, q: [G, JAB, JAB, G, PHIT, G] },
+  // o 1º jab atravessa pro outro lado, desenhado por cima do vermelho, e volta (desenho do Rick com o lápis)
+  esquiva: { o: { d: 1.1, cam: 15, tilt: 50, fit: true, zmax: 1.05, props: PRINTS(G) }, q: [G, JAB_CRUZA, JAB_CRUZA, G, CROSS, CROSS, G] },
+  // o gancho dele passa por cima da cabeça, com o braço desenhado na frente (o boneco vermelho não muda)
+  pendulo: { o: { d: 0.85, cam: 20, tilt: 26, fit: true, zmax: 1.05 }, q: [G, HOOK_LOAD, { ...PHB, wL: [0.86, 1.56, -0.3], _over: 'L' }, { ...PHC, wL: [0.42, 1.52, 0.42], _over: 'L' }, G] },
+  recuo: { o: { d: 1.12 }, q: [G, JAB, JAB, PHIT, G] },
+  checar: { o: { d: 1.25 }, q: [G, LOWKICK, LOWKICK, Q(G, { _d: 1.08 }), Q(PHIT, { _d: 1.08 }), G] },
   clinch: { o: { d: 0.8 }, q: [Q(G, { _d: 1.0 }), G, PDOWN, PKNEED, PDOWN, Q(G, { _d: 1.0 })] },
-  ageuke: { o: { d: 1.3, gloves: false, cam: 40, tilt: 10, fit: true, zmax: 1.05 }, q: [KA, KIZ_SL, PKZ, PKZ, KA] },
+  ageuke: { o: { d: 1.3, gloves: false, cam: 15, tilt: 10, fit: true, zmax: 1.05 }, q: [KA, KIZ_SL, PKZ, PKZ, KA] },
   sprawl: { o: { d: 1.15, cam: 16, tilt: 22, fit: true, zmax: 1.05 }, q: [G, PSH, PSFL, PSFL, PSKN, PDOWN, G] },
   double: { o: { d: 1.12, cam: 16, tilt: 14, fit: true, zmax: 1.0 }, q: [G, G, PDL1, PDL1, PDL2, PDLF, PDL3, PDL3, G] },
   fuga: { o: { d: 0, gloves: false, cam: 0, tilt: 62, fit: true }, q: [PSC, PSC, PSC, PSC2, PSC2, PSC] },
   passoL: { o: { d: 1.35, cam: 0, tilt: 68, fit: true, zmax: 1.0, props: PRINTS(G, LS3) }, q: [G, PLJ, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, PLJ2, G] },
-  ganchocorpo: { o: { d: 1.12, cam: 0, tilt: 14, fit: true, zmax: 1.05 }, q: [G, G, PLIV, PFOLD, PFOLD2, PFOLD2] },
   singleleg: { o: { d: 1.05, gloves: false, cam: 20, fit: true, zmax: 1.05 }, q: [G, G, G, PSL0, PSL1, PSL2, PFALL, PDOWNB, G] }
 };
 DUO.agarrachute = { o: { d: 1.28 }, q: [G, KICK_CH, PBKICK, PCAUGHT, Q(PCAUGHT, { lean: -30 }), G] };
@@ -694,10 +696,243 @@ for (const t of TECHNIQUES) { const x = DUO[t.id]; if (!x) continue; t.partner =
 // revisão v3.34: enquadramento automático também nas técnicas solo refeitas
 // chutes circulares: câmera um pouco de cima pra ver o giro do pé de apoio e do quadril
 for (const t of TECHNIQUES) if (['chute', 'chutealto', 'mawashigeri'].includes(t.id)) { t.cam = 24; t.tilt = 22; }
-for (const t of TECHNIQUES) if (['chute', 'chutealto', 'mawashigeri', 'ponte', 'levantada', 'overhand', 'pivo', 'chuteesq', 'cotoveladasobe', 'kizami', 'passos', 'gazela', 'g_padrao', 'g_alta', 'g_peek', 'g_philly', 'g_longa', 'g_cruzada', 'g_baixa', 'gmt_alta', 'gmt_longa', 'gmt_fechada'].includes(t.id)) fitView(t);
+for (const t of TECHNIQUES) if (['chute', 'chutealto', 'mawashigeri', 'ponte', 'levantada', 'overhand', 'ganchocorpo', 'pivo', 'chuteesq', 'cotoveladasobe', 'kizami', 'passos', 'gazela', 'g_padrao', 'g_alta', 'g_peek', 'g_philly', 'g_longa', 'g_cruzada', 'g_baixa', 'gmt_alta', 'gmt_longa', 'gmt_fechada'].includes(t.id)) fitView(t);
 for (const t of TECHNIQUES) if (['pivo', 'kizami', 'passos', 'passoL', 'esquiva'].includes(t.id)) t.noshadow = true;
 
-export const CATS = ['Socos', 'Chutes', 'Joelhos e cotovelos', 'Defesa', 'Guardas', 'Movimentação', 'Quedas', 'Chão', 'Guarda e passagem'];
+// escondidas por enquanto (2026-12-11): nestas os dois bonecos ficam embolados. Pra voltar uma, tire o id da lista.
+const EMBOLADAS = ['fuga', 'upa', 'toreando', 'tesoura', 'triangulo', 'armlock', 'mataleao', 'kimura', 'guilhotina', 'quebrapostura'];
+for (let i = TECHNIQUES.length - 1; i >= 0; i--) if (EMBOLADAS.includes(TECHNIQUES[i].id)) TECHNIQUES.splice(i, 1);
+
+// ============================================================
+// Técnicas novas (v3.60, 2026-12-11): karatê, boxe e muay thai. Só um boneco (nada de embolar).
+// ============================================================
+// ---------- Karatê ----------
+const OI_MID = KP({ p: [0.46, 0.8, 0], py: -10, cy: -20, fL: [0.5, 0, -0.1], fR: [0.42, 0.07, 0.14], tR: [1, -0.2, 0] });
+const OI = KP({ p: [0.82, 0.78, 0], py: 40, cy: 20, lean: 8, fL: [0.5, 0, -0.1], tL: [1, 0, -0.2], fR: [1.28, 0, 0.14], tR: [1, 0, 0.1], hR: [0.9, 0.08, 0.04], eR: [0, -1, -0.3], hL: [0.0, -0.22, 0.18], eL: [-1, -0.2, 0.3] });
+const URA_L = KP({ p: [0.1, 0.81, 0], cy: -50, hL: [0.16, 0.2, -0.2], eL: [1, -0.1, 0.2] });
+const URA = KP({ p: [0.18, 0.81, 0], cy: -66, hL: [0.74, 0.3, 0.1], eL: [0.1, -0.5, 1] });
+const SOTO_L = KP({ cy: -68, hL: [0.04, 0.38, 0.42], eL: [-0.1, -0.1, 1], hR: [0.36, 0.0, -0.05] });
+const SOTO = KP({ cy: -42, lean: 6, hL: [0.38, 0.2, -0.14], eL: [0.1, -1, 0.3], hR: [0.02, -0.24, -0.2], eR: [-1, -0.4, -0.2] });
+const UCHI_L = KP({ cy: -42, hL: [0.2, -0.1, -0.34], eL: [0, -0.4, 1], hR: [0.36, 0.0, -0.05] });
+const UCHI = KP({ cy: -66, hL: [0.34, 0.24, 0.32], eL: [0.1, -1, -0.1], hR: [0.02, -0.24, -0.2], eR: [-1, -0.4, -0.2] });
+const KOKUTSU = KP({ p: [-0.17, 0.76, 0], py: -70, cy: -72, lean: 0, fL: [0.34, 0, -0.04], tL: [1, 0, -0.1], fR: [-0.46, 0, 0.12], tR: [0.1, 0, 1], kR: [-0.2, 0, 1], hL: [0.5, 0.16, 0.08], eL: [-0.2, -1, 0.4], hR: [0.2, -0.08, -0.02], eR: [-0.4, -0.6, -1] });
+const SHUTO_L = { ...KOKUTSU, hL: [0.18, 0.34, -0.04], eL: [0.3, -0.8, 0.6], hR: [0.36, -0.06, -0.06], eR: [-0.2, -1, -0.4], _act: '-armR' };
+const USH_PE = KP({ p: [0.08, 0.82, 0], py: -105, cy: -74, fL: [0.38, 0, -0.08], tL: [-0.6, 0, 0.75] });
+const USH_T = KP({ p: [0.1, 0.83, 0], py: -140, cy: -140, ay: -130, lean: 12, fL: [0.36, 0, -0.08], tL: [-0.7, 0, 0.5], fR: [-0.2, 0.04, 0.16], tR: [-0.6, -0.1, 0.7], hL: [0.18, 0.1, 0.07], hR: [0.18, 0.08, -0.07], eL: [0.1, -1, 0.15], eR: [0.1, -1, -0.15] });
+const USH_CH = KP({ p: [0.12, 0.88, 0], py: -175, cy: -170, ay: -170, lean: 28, fL: [0.28, 0, -0.08], tL: [-1, 0, 0.2], fR: [0.3, 0.52, 0.08], kR: [-0.5, -0.4, 0.2], tR: [-0.8, -0.5, 0], hL: [0.18, 0.1, 0.07], hR: [0.18, 0.08, -0.07], eL: [0.1, -1, 0.15], eR: [0.1, -1, -0.15] });
+const USH = KP({ p: [0.16, 0.9, 0], py: -178, cy: -174, ay: -174, lean: 55, fL: [0.24, 0, -0.08], tL: [-1, 0, 0.2], fR: [1.04, 0.96, 0.06], kR: [0, -1, 0], tR: [0.1, -1, 0], hL: [0.18, 0.1, 0.07], hR: [0.18, 0.08, -0.07], eL: [0.1, -1, 0.15], eR: [0.1, -1, -0.15] });
+// chute gancho: a perna passa quase esticada do lado do alvo e volta varrendo, com o joelho só um pouco dobrado
+const URM_MAO = { py: -75, cy: -60, ay: -50, hL: [0.2, 0.04, 0.16], eL: [0.1, -1, 0.3], hR: [0.22, 0.08, -0.08], eR: [0.1, -1, -0.2] };
+const URM_CH = { ...YOK_CH, ...URM_MAO, lean: -6, tL: [-0.2, -0.95, 0.2] };
+const URM_EXT = { ...YOK, ...URM_MAO, p: [-0.06, 0.86, 0.04], lean: -12, fL: [0.9, 1.2, -0.34], kL: [0, 1, 0], tL: [0.92, 0.08, -0.38] };
+const URM = { ...YOK, ...URM_MAO, p: [-0.06, 0.86, 0.04], lean: -15, fL: [0.72, 1.4, 0.3], kL: [0, 1, -0.3], tL: [0.74, 0.56, 0.37] };
+const ASHI_CH = KP({ p: [0.16, 0.82, 0], py: -25, cy: -35, fR: [0.14, 0.08, 0.34], tR: [0.9, -0.1, 0.3], hL: [0.46, 0.16, 0.06] });
+const ASHI = KP({ p: [0.26, 0.82, 0], py: 20, cy: -5, lean: -6, fR: [0.92, 0.08, -0.12], kR: [0.4, 0.3, -0.9], tR: [0.2, 0, -1], hL: [0.34, 0.08, 0.2], hR: [0.3, 0.12, -0.12] });
+// bases (paradas)
+const ZENKUTSU = { p: [0.1, 0.74, 0], py: 0, cy: 0, ay: 0, lean: 2, fL: [0.56, 0, -0.18], fR: [-0.46, 0, 0.18], tL: [1, 0, 0], tR: [0.85, 0, 0.5], kL: [1, 0.2, -0.1], kR: [1, 0, 0.1], hL: [0.56, 0.02, 0.06], eL: [-0.2, -1, 0.3], hR: [0.06, -0.28, -0.22], eR: [-1, -0.2, -0.2] };
+const KIBA = { p: [0, 0.68, 0], py: -90, cy: -90, ay: -90, lean: 3, fL: [0.46, 0, 0], fR: [-0.46, 0, 0], tL: [0.15, 0, 1], tR: [-0.15, 0, 1], kL: [0.8, 0, 0.7], kR: [-0.8, 0, 0.7], hL: [0.16, -0.26, 0.22], hR: [0.16, -0.26, -0.22], eL: [-1, -0.2, 0.3], eR: [-1, -0.2, -0.3] };
+const NEKO = KP({ p: [-0.26, 0.76, 0], py: -45, cy: -50, fR: [-0.4, 0, 0.14], tR: [0.6, 0, 0.8], fL: [-0.02, 0.08, -0.06], tL: [0.75, -0.65, 0], kL: [1, 0.3, -0.1], hL: [0.42, 0.16, 0.08], hR: [0.2, 0.02, -0.04] });
+
+// ---------- Boxe ----------
+const UPR_DIP = P({ p: [0.02, 0.74, 0], lean: 20, cy: -52, hR: [0.16, -0.26, -0.12], eR: [-0.6, -1, -0.3] });
+const UPR = P({ p: [0.08, 0.9, 0], cy: 8, py: -8, lean: 6, hR: [0.46, 0.2, 0.0], eR: [0.1, -1, -0.15], hL: [0.18, 0.24, 0.1], fR: [-0.27, 0.05, 0.1], tR: [0.8, -0.35, 0.5] });
+const BCROSS = P({ p: [0.1, 0.7, 0], py: -4, cy: 10, lean: 28, hR: [0.86, 0.02, 0.0], hL: [0.18, 0.24, 0.08], fR: [-0.27, 0.05, 0.1], tR: [0.75, -0.35, 0.55] });
+const ROLL = P({ p: [-0.17, 0.81, 0.02], lean: -17, cy: -74, py: -52, shrug: 1, hL: [0.1, -0.14, -0.12], eL: [0.1, -0.3, 1], hR: [0.14, 0.24, -0.02] });
+const ELBBLK = P({ p: [0.02, 0.78, 0], lean: 20, cy: -15, py: -25, hR: [0.06, 0, -0.08], eR: [0.6, -1, 0], hL: [0.18, 0.24, 0.08] });
+const ELBBLK_L = P({ p: [0.02, 0.76, 0], lean: 22, cy: -62, py: -50, hL: [0.24, 0.06, 0.08], eL: [0.6, -1, 0], hR: [0.14, 0.24, -0.1] });
+const FEINT = P({ p: [0.06, 0.82, 0], cy: -52, lean: 15, hL: [0.46, 0.19, 0.0] });
+
+// ---------- Muay thai ----------
+const ELBD_UP = P({ p: [0.04, 0.9, 0], cy: -30, lean: 4, hR: [-0.04, 0.46, -0.26], eR: [0.4, 1, -0.4] });
+const ELBD = P({ p: [0.12, 0.8, 0], cy: 18, py: 0, lean: 24, hR: [0.12, 0.14, -0.1], eR: [1, 0.15, -0.2], hL: [0.18, 0.24, 0.1], fR: [-0.27, 0.05, 0.1], tR: [0.8, -0.35, 0.5] });
+const FLY_LOAD = P({ p: [0.1, 0.7, 0], lean: 18, cy: -35, hL: [0.3, 0.14, 0.08], hR: [0.18, 0.2, -0.1] });
+const FLY_UP = P({ p: [0.32, 1.04, 0], py: -15, cy: -20, lean: 4, fL: [0.34, 0.56, -0.12], kL: [1, 0.5, 0], tL: [0.4, -1, 0], fR: [-0.02, 0.4, 0.14], kR: [0.6, -0.6, 0], tR: [0.2, -1, 0] });
+const FLY = P({ p: [0.58, 1.12, 0], py: 8, cy: -8, lean: -12, fL: [0.2, 0.5, -0.14], kL: [0.4, -1, 0], tL: [-0.2, -1, 0], fR: [0.58, 0.66, 0.06], kR: [1, 0.7, 0], tR: [0.1, -1, 0], hL: [0.36, 0.1, 0.1], hR: [0.1, 0.0, -0.22] });
+const FLY_LAND = P({ p: [0.62, 0.82, 0], lean: 12, fL: [0.98, 0, -0.12], fR: [0.32, 0, 0.12] });
+const TEEPR_CH = P({ p: [0.1, 0.9, 0], py: -10, cy: -25, lean: 0, fR: [0.26, 0.56, 0.08], kR: [1, 1, 0], tR: [1, 0.2, 0] });
+const TEEPR = P({ p: [0.1, 0.92, 0], py: -2, cy: -20, lean: -20, fR: [0.96, 0.8, 0.06], kR: [0, 1, 0], tR: [0.25, 1, 0], hL: [0.2, 0.24, 0.08] });
+
+const TS = (id, sport, cat, n, sub, frames, steps, furos, o = {}) => T(id, sport, cat, n, sub, frames, steps, furos, o);
+const KT = { gloves: false, cam: 22 };
+const STILL = p => [F(p, 1400, 0), F(p, 1400, 0)];
+const NOVAS = [
+  // ===== KARATÊ =====
+  TS('zenkutsu', ['karate'], 'Guardas', 'Zenkutsu-dachi (base frontal)', 'Base longa com o peso na perna da frente.', STILL(ZENKUTSU),
+    ['Um pé bem à frente, joelho dobrado; a perna de trás fica esticada.', 'Pés na largura dos ombros e quadril de frente.', 'Cerca de 60% do peso na perna da frente.'],
+    ['Pés em linha, sem largura (perde o equilíbrio).', 'Levantar o calcanhar de trás.', 'Joelho da frente caindo pra dentro.'], { ...KT, cam: 18, still: true }),
+  TS('kiba', ['karate'], 'Guardas', 'Kiba-dachi (base do cavaleiro)', 'Pés afastados e joelhos pra fora, como montado a cavalo.', STILL(KIBA),
+    ['Pés bem afastados e paralelos.', 'Dobre os joelhos empurrando eles pra fora.', 'Tronco reto, punhos na cintura.'],
+    ['Inclinar o tronco pra frente.', 'Joelhos caindo pra dentro.', 'Pés abertos pra fora.'], { ...KT, cam: 6, still: true }),
+  TS('kokutsu', ['karate'], 'Guardas', 'Kokutsu-dachi (base recuada)', 'O peso fica atrás: base de defesa.', STILL(KOKUTSU),
+    ['Cerca de 70% do peso na perna de trás, com o joelho dobrado.', 'O pé de trás aponta pro lado e o da frente pro adversário.', 'Calcanhares na mesma linha.'],
+    ['Peso na perna da frente.', 'Joelho de trás caindo pra dentro.', 'Bumbum pra fora.'], { ...KT, cam: 18, still: true }),
+  TS('nekoashi', ['karate'], 'Guardas', 'Neko-ashi-dachi (base do gato)', 'Quase todo o peso atrás: o pé da frente fica livre pra chutar.', STILL(NEKO),
+    ['Peso quase todo na perna de trás, joelho dobrado.', 'O pé da frente toca o chão só com a ponta.', 'Quadril baixo e tronco reto.'],
+    ['Apoiar peso no pé da frente.', 'Ficar com as pernas esticadas.', 'Inclinar o tronco.'], { ...KT, cam: 18, still: true }),
+  TS('oizuki', ['karate'], 'Socos', 'Oi-zuki (soco avançando)', 'Um passo inteiro à frente com o soco do mesmo lado da perna.',
+    [F(KA, 520, 0), F(OI_MID, 260, 0, { e: 'load', hi: ['anR'] }), F(OI, 200, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(OI, 260, 2), F(OI_MID, 260, 3), F(KA, 380, 3)],
+    ['Da guarda, traga a perna de trás pra frente sem subir a cabeça.', 'O soco chega junto com o pé no chão.', 'A outra mão volta pra cintura (hikite).', 'Recue em guarda.'],
+    ['Subir e descer no meio do passo.', 'Socar antes do pé chegar.', 'Esquecer a mão que volta.'], KT),
+  TS('uraken', ['karate'], 'Socos', 'Uraken (soco com o dorso)', 'Chicote rápido com o dorso do punho, no lado do rosto.',
+    [F(KA, 480, 0), F(URA_L, 200, 0, { e: 'load', hi: ['elL'] }), F(URA, 110, 1, { e: 'snap', fx: 'haL', hit: true }), F(URA_L, 150, 2), F(KA, 320, 3)],
+    ['Traga o punho da frente perto do ombro oposto, cotovelo apontando o alvo.', 'Estenda o antebraço como um chicote.', 'Volte na mesma velocidade.', 'Termine em guarda.'],
+    ['Usar o braço todo duro.', 'Deixar o braço esticado depois.', 'Abrir a outra mão da guarda.'], { ...KT, cam: 45 }),
+  TS('sotouke', ['karate'], 'Defesa', 'Soto-uke (defesa de fora pra dentro)', 'O antebraço vem de fora e tira o soco da linha do peito.',
+    [F(KA, 480, 0), F(SOTO_L, 240, 0, { e: 'load', hi: ['elL'] }), F(SOTO, 160, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(SOTO, 300, 2), F(KA, 380, 3)],
+    ['Leve o punho ao lado da orelha.', 'Traga o antebraço pra frente do corpo girando o quadril.', 'Termine com o cotovelo a um palmo das costelas.', 'Contra-ataque ou volte em guarda.'],
+    ['Defender só com o braço.', 'Passar muito da linha do corpo.', 'Cotovelo colado demais.'], { ...KT, cam: 26 }),
+  TS('uchiuke', ['karate'], 'Defesa', 'Uchi-uke (defesa de dentro pra fora)', 'O antebraço sai de baixo do outro braço e abre pra fora.',
+    [F(KA, 480, 0), F(UCHI_L, 240, 0, { e: 'load' }), F(UCHI, 160, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(UCHI, 300, 2), F(KA, 380, 3)],
+    ['Cruze o punho por baixo do outro braço, na altura das costelas.', 'Abra o antebraço pra fora girando o quadril.', 'Punho na altura do ombro, cotovelo perto do corpo.', 'Volte em guarda.'],
+    ['Abrir demais o braço.', 'Cotovelo subindo.', 'Não girar o quadril.'], { ...KT, cam: 26 }),
+  TS('shutouke', ['karate'], 'Defesa', 'Shuto-uke (defesa com a mão aberta)', 'Corta o golpe com a borda da mão, em base recuada.',
+    [F(KA, 480, 0), F(SHUTO_L, 260, 0, { e: 'load' }), F(KOKUTSU, 180, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['anR'] }), F(KOKUTSU, 320, 2), F(KA, 380, 3)],
+    ['Leve a mão aberta perto da orelha oposta.', 'Corte pra frente enquanto o peso vai pra perna de trás.', 'A outra mão fica aberta na frente do peito.', 'Volte em guarda.'],
+    ['Peso na perna da frente.', 'Mão mole.', 'Braço esticado demais.'], { ...KT, cam: 30 }),
+  TS('ushirogeri', ['karate'], 'Chutes', 'Ushiro-geri (chute de costas)', 'Gira de costas e empurra o calcanhar em linha reta.',
+    [F(KA, 520, 0), F(USH_PE, 300, 0, { fx: 'anL', hi: ['anL'] }), F(USH_T, 260, 0, { hi: ['anL'] }), F(USH_CH, 220, 1, { e: 'lin', fx: 'anR' }), F(USH, 170, 2, { e: 'snap', fx: 'anR', hit: true, hi: ['pel'] }), F(USH, 220, 2), F(USH_CH, 240, 3), F(USH_T, 220, 3), F(KA, 360, 3)],
+    ['Gire sobre o pé da frente, olhando por cima do ombro.', 'Recolha o joelho junto do corpo.', 'Empurre o calcanhar reto até o alvo, tronco inclinado.', 'Recolha antes de pisar.'],
+    ['Chutar sem olhar o alvo.', 'Abrir a perna em arco.', 'Cair pra frente depois.'], { ...KT, cam: 8 }),
+  TS('uramawashi', ['karate'], 'Chutes', 'Ura-mawashi-geri (chute gancho)', 'A perna passa do alvo e volta puxando o calcanhar.',
+    [F(KA, 520, 0), F(URM_CH, 260, 0, { hi: ['knL'] }), F(URM_EXT, 200, 1, { e: 'lin', fx: 'anL' }), F(URM, 150, 2, { e: 'snap', fx: 'anL', hit: true, hi: ['pel'] }), F(URM_CH, 260, 3), F(KA, 360, 3)],
+    ['Levante o joelho de lado, como no yoko-geri.', 'Estique a perna um pouco ao lado do alvo.', 'Dobre o joelho com força: o calcanhar acerta voltando.', 'Recolha e pise em guarda.'],
+    ['Fazer sem alongamento (comece baixo).', 'Não girar o pé de apoio.', 'Baixar as mãos.'], { ...KT, cam: 24, tilt: 18 }),
+  TS('ashibarai', ['karate'], 'Movimentação', 'Ashi-barai (rasteira)', 'Varre o pé do adversário no momento em que ele apoia.',
+    [F(KA, 520, 0), F(ASHI_CH, 240, 0, { e: 'load', hi: ['anR'] }), F(ASHI, 170, 1, { e: 'snap', fx: 'anR', hit: true, hi: ['pel'] }), F(ASHI, 220, 2), F(ASHI_CH, 200, 3), F(KA, 340, 3)],
+    ['Aproxime a perna de trás sem avisar com o tronco.', 'Varra rente ao chão com a sola do pé.', 'Acerte na altura do tornozelo.', 'Volte em guarda já pronto pra pontuar.'],
+    ['Chutar a canela com força.', 'Olhar pro chão.', 'Fazer fora do tempo.'], { ...KT, tilt: 20 }),
+  // ===== BOXE =====
+  TS('uppercuttras', ['boxe', 'muaythai'], 'Socos', 'Uppercut de trás', 'O uppercut de força, com a mão de trás.',
+    [F(G, 450, 0), F(UPR_DIP, 250, 0, { e: 'load', hi: ['knR'] }), F(UPR, 170, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['anR', 'pel'] }), F(UPR, 190, 2), F(G, 320, 3)],
+    ['Desça o peso sobre a perna de trás.', 'Empurre com a perna e gire o quadril: o punho sobe.', 'A palma fica virada pra você.', 'Volte pra guarda.'],
+    ['Baixar a mão antes de socar.', 'Abrir o cotovelo.', 'Largar a mão da frente.'], { cam: 30 }),
+  TS('diretocorpo', ['boxe', 'muaythai'], 'Socos', 'Direto no corpo', 'Desce com as pernas e manda o direto na boca do estômago.',
+    [F(G, 480, 0), F(P({ p: [0.02, 0.74, 0], lean: 24, cy: -50 }), 200, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BCROSS, 170, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(BCROSS, 120, 2), F(G, 340, 3)],
+    ['Dobre os joelhos pra mudar de nível.', 'Gire o pé de trás e mande o braço reto.', 'A mão da frente protege o rosto.', 'Suba em guarda.'],
+    ['Curvar só as costas.', 'Olhar pro chão.', 'Ficar embaixo depois.']),
+  TS('um_dois', ['boxe', 'muaythai'], 'Combinações', 'Jab e direto (1-2)', 'A combinação mais importante: um abre, o outro entra.',
+    [F(G, 480, 0), F(JAB, 150, 0, { e: 'snap', fx: 'haL', hit: true }), F(CROSS_LOAD, 120, 1), F(CROSS, 160, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(G, 320, 2)],
+    ['Jab pra medir a distância.', 'Quando o jab volta, o direto já sai girando o quadril.', 'Termine em guarda.'],
+    ['Pausa entre os dois.', 'Baixar a mão que não bate.', 'Inclinar demais no direto.'], { cam: 35 }),
+  TS('um_dois_tres', ['boxe', 'muaythai'], 'Combinações', 'Jab, direto e cruzado (1-2-3)', 'O terceiro golpe aproveita o giro que sobrou do direto.',
+    [F(G, 480, 0), F(JAB, 150, 0, { e: 'snap', fx: 'haL', hit: true }), F(CROSS_LOAD, 110, 1), F(CROSS, 160, 1, { e: 'snap', fx: 'haR', hit: true }), F(HOOK_MID, 130, 2, { e: 'lin', fx: 'haL' }), F(HOOK, 110, 2, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(G, 340, 3)],
+    ['Jab.', 'Direto girando o quadril.', 'O quadril volta e leva o cruzado.', 'Guarda.'],
+    ['Abrir o braço no cruzado.', 'Perder a base.', 'Parar entre os golpes.'], { cam: 35, tilt: 14 }),
+  TS('um_um_dois', ['boxe'], 'Combinações', 'Jab duplo e direto (1-1-2)', 'O segundo jab pega quem recuou do primeiro.',
+    [F(G, 450, 0), F(JAB, 140, 0, { e: 'snap', fx: 'haL', hit: true }), F(FEINT, 110, 0), F(JAB, 130, 1, { e: 'snap', fx: 'haL', hit: true }), F(CROSS_LOAD, 110, 1), F(CROSS, 160, 2, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(G, 320, 3)],
+    ['Primeiro jab.', 'Recolha só um pouco e mande o segundo.', 'Direto logo em seguida.', 'Guarda.'],
+    ['Recolher o jab até o peito.', 'Ficar parado depois.', 'Baixar a mão de trás.'], { cam: 35 }),
+  TS('finta', ['boxe', 'muaythai'], 'Movimentação', 'Finta de jab e direto', 'Mostra o jab, o adversário reage, e entra o direto.',
+    [F(G, 520, 0), F(FEINT, 120, 0, { e: 'snap', fx: 'haL' }), F(G, 190, 1), F(CROSS_LOAD, 100, 1), F(CROSS, 160, 2, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(G, 340, 3)],
+    ['Comece o jab com o ombro e o passo, sem esticar.', 'Veja a reação dele.', 'Mande o direto no espaço que abriu.', 'Volte pra guarda.'],
+    ['Finta fraca demais (ninguém acredita).', 'Fintar sempre igual.', 'Ficar com a guarda aberta.'], { cam: 35 }),
+  TS('rolamento', ['boxe'], 'Defesa', 'Rolamento de ombro (shoulder roll)', 'O soco bate no ombro da frente e você devolve o direto.',
+    [F(G, 520, 0), F(ROLL, 190, 0, { e: 'snap', hi: ['shL'] }), F(ROLL, 260, 1, { hi: ['anR'] }), F(CROSS, 180, 2, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(G, 340, 3)],
+    ['Gire o corpo pra trás e suba o ombro da frente até o queixo.', 'O peso vai pra perna de trás.', 'Volte o giro com o direto.', 'Guarda.'],
+    ['Queixo pra cima.', 'Inclinar sem girar.', 'Tentar contra o cruzado do outro lado.'], { cam: 45 }),
+  TS('cotovelocorpo', ['boxe', 'muaythai'], 'Defesa', 'Defesa do corpo com o cotovelo', 'O cotovelo desce e o golpe no corpo bate no braço.',
+    [F(G, 500, 0), F(ELBBLK, 180, 0, { e: 'snap', hi: ['elR'] }), F(ELBBLK, 280, 1), F(G, 260, 2), F(ELBBLK_L, 180, 0, { e: 'snap', hi: ['elL'] }), F(ELBBLK_L, 280, 1), F(G, 320, 2)],
+    ['Gire o tronco e leve o cotovelo até a costela.', 'A mão continua perto do rosto.', 'Volte pra guarda e responda.'],
+    ['Baixar a mão junto (abre o rosto).', 'Abaixar a cabeça demais.', 'Afastar o cotovelo do corpo.'], { cam: 55 }),
+  // ===== MUAY THAI =====
+  TS('cotoveladadesce', ['muaythai'], 'Joelhos e cotovelos', 'Cotovelada descendente', 'Sobe o cotovelo e desce cortando por cima da guarda.',
+    [F(G, 480, 0), F(ELBD_UP, 240, 0, { e: 'load', fx: 'elR' }), F(ELBD, 150, 1, { e: 'snap', fx: 'elR', hit: true, hi: ['pel'] }), F(ELBD, 150, 2), F(G, 340, 3)],
+    ['Levante o cotovelo acima da cabeça.', 'Desça em diagonal usando o peso do corpo.', 'Acerte com a ponta do cotovelo.', 'Volte pra guarda.'],
+    ['Usar de longe.', 'Largar a outra mão.', 'Cair pra frente.'], { cam: 30 }),
+  TS('joelhadavoadora', ['muaythai'], 'Joelhos e cotovelos', 'Joelhada voadora', 'Salta de uma perna e acerta com o outro joelho.',
+    [F(G, 500, 0), F(FLY_LOAD, 240, 0, { e: 'load', hi: ['knL', 'knR'] }), F(FLY_UP, 190, 1, { e: 'lin', fx: 'knL' }), F(FLY, 170, 2, { e: 'snap', fx: 'knR', hit: true, hi: ['pel'] }), F(FLY_LAND, 260, 3), F(G, 460, 3)],
+    ['Flexione as pernas pra pegar impulso.', 'Suba o joelho da frente pra ganhar altura.', 'Troque no ar: o joelho de trás acerta.', 'Caia equilibrado e volte à guarda.'],
+    ['Fazer de muito longe.', 'Cair de perna esticada.', 'Abrir a guarda no salto.'], { cam: 10 }),
+  TS('teeptras', ['muaythai'], 'Chutes', 'Teep de trás', 'O chute frontal com a perna de trás: mais lento e mais forte.',
+    [F(G, 450, 0), F(TEEPR_CH, 220, 0, { hi: ['knR'] }), F(TEEPR, 160, 1, { e: 'snap', fx: 'anR', hit: true, hi: ['pel'] }), F(TEEPR, 150, 2), F(TEEPR_CH, 200, 3), F(G, 320, 3)],
+    ['Levante o joelho de trás bem alto.', 'Empurre com a sola, jogando o quadril.', 'Incline um pouco o tronco pra equilibrar.', 'Recolha e volte à base.'],
+    ['Chutar com a perna esticada desde o começo.', 'Baixar as mãos.', 'Cair pra frente.'], { cam: 5 }),
+  TS('dois_chute', ['muaythai'], 'Combinações', 'Jab, direto e chute baixo', 'As mãos levantam a guarda dele e a perna fica livre.',
+    [F(G, 480, 0), F(JAB, 150, 0, { e: 'snap', fx: 'haL', hit: true }), F(CROSS, 180, 1, { e: 'snap', fx: 'haR', hit: true }), F(KICK_STEP, 180, 2), F(LOWKICK, 180, 2, { e: 'snap', fx: 'anR', hit: true, hi: ['pel'] }), F(KICK_STEP, 220, 3), F(G, 340, 3)],
+    ['Jab.', 'Direto.', 'Passo pro lado e chute na coxa.', 'Guarda.'],
+    ['Chutar sem dar o passo.', 'Baixar as duas mãos no chute.', 'Pausa longa entre os golpes.'], { cam: 20, tilt: 14 })
+];
+TECHNIQUES.push(...NOVAS);
+for (const t of NOVAS) fitView(t);
+
+// revisão do Rick (v3.60): guardas num ângulo em que dá pra ver os dois braços e passos vistos menos de cima
+for (const [id, v] of Object.entries({ g_padrao: { cam: 76, tilt: 8 }, g_alta: { cam: 118, tilt: 8 }, g_peek: { cam: 80, tilt: 8 }, gmt_alta: { cam: 118, tilt: 8 }, gmt_fechada: { cam: 118, tilt: 8 }, passos: { cam: 28, tilt: 30 }, passoL: { cam: 12, tilt: 46 } })) {
+  const t = TECHNIQUES.find(x => x.id === id); Object.assign(t, v); fitView(t);
+}
+
+// revisão do Rick (v3.60): ângulos em que se entende o movimento e sequências mais devagar
+for (const [id, v] of Object.entries({ cotoveladadesce: { cam: 42, tilt: 10 }, uramawashi: { cam: 0, tilt: 14 }, ganchocorpo: { cam: 92, tilt: 16 } })) {
+  const t = TECHNIQUES.find(x => x.id === id); Object.assign(t, v); fitView(t);
+}
+for (const [id, o, q] of [
+  ['cotovelocorpo', { d: 1.24 }, [G, { ...BHOOK, _over: 'L' }, { ...BHOOK, _over: 'L' }, G, { ...BCROSS, _over: 'R' }, { ...BCROSS, _over: 'R' }, G]]
+]) { const t = TECHNIQUES.find(x => x.id === id); t.partner = { ...o, zmax: 1.05 }; t.cam = 14; t.tilt = 10; t.frames.forEach((f, i) => { f.q = q[i]; }); fitView(t); }
+// a luva do azul para no cotovelo, com a marca do impacto ali (é isso que mostra a defesa)
+{ const t = TECHNIQUES.find(x => x.id === 'cotovelocorpo');
+  for (const [i, el, w] of [[1, 'elR', 'wL'], [4, 'elL', 'wR']]) {
+    const e = solve(t.frames[i].p)[el], q = { ...t.frames[i].q, [w]: [t.partner.d - e[0] - 0.07, e[1], -e[2]] };
+    Object.assign(t.frames[i], { q, fx: el, hit: true, hi: [el] }); Object.assign(t.frames[i + 1], { q, hi: [el] });
+  }
+  t.frames = [t.frames[0], t.frames[4], t.frames[5], t.frames[6]]; // só o lado que aparece pra câmera
+}
+// guarda do gyaku e do contra no tempo: a mão de trás fica recolhida embaixo, pra um braço não cruzar o outro
+for (const id of ['gyaku', 'deai', 'oizuki']) { const t = TECHNIQUES.find(x => x.id === id); const abre = o => o === KA ? { ...KA, hR: [0.04, -0.2, -0.14], eR: [-1, -0.4, -0.3] } : o; for (const f of t.frames) { f.p = { ...abre(f.p), _act: '-armR' }; if (f.q) f.q = { ...abre(f.q), _act: '-armR' }; } // o braço de trás passa sempre por trás do tronco
+  if (id === 'deai') fitView(t); }
+// agarrar o chute: o azul só abaixa a mão do lado do chute, ao lado do corpo; a outra fica no queixo
+{ const t = TECHNIQUES.find(x => x.id === 'agarrachute');
+  const queixo = { hL: [0.24, 0.24, 0.08], eL: [0.2, -1, 0.2] };
+  const meia = { ...queixo, hR: [0.18, -0.04, -0.18], eR: [-0.2, -1, -0.4] };   // descendo
+  const baixa = { ...queixo, hR: [0.08, -0.34, -0.22], eR: [-0.3, -0.6, -0.8] }; // embaixo
+  t.frames.forEach((fr, i) => {
+    const q = { ...qOf(t, i) }; delete q.wL; delete q.wR; delete q._act;
+    const lado = i === 0 || i === t.frames.length - 1 ? { ...queixo, hR: G.hR, eR: [-0.2, -1, -0.3] } : i === 1 ? meia : baixa;
+    fr.q = { ...q, ...lado };
+  }); }
+// pêndulo sem o adversário (o gancho dele só confundia): os movimentos do vermelho são os mesmos
+{ const t = TECHNIQUES.find(x => x.id === 'pendulo'); delete t.partner; t.pdepth = false; for (const f of t.frames) { delete f.q; delete f.pfx; f.fx = null; } t.ox = 0; t.oy = 0; fitView(t); t.zoom *= 0.88; t.oy += 14;
+  // uma corda parada no alto: enquanto ele está abaixado, a cabeça passa por baixo dela de um lado pro outro (treino da corda)
+  t.props = J => {
+    if (J.head[1] > 1.38) return [];
+    const a = [-0.45, 1.6, 0.14], b = [1.0, 1.6, 0.14];
+    return [{ k: 'line', a, b, w: 11, c: 'varao', layer: 'front' }, { k: 'line', a, b, w: 7, c: 'vara', layer: 'front' }];
+  }; }
+// soto-uke e uchi-uke vistos de frente, com a seta do caminho do braço: um fecha, o outro abre
+for (const id of ['sotouke', 'uchiuke']) { const t = TECHNIQUES.find(x => x.id === id); t.cam = 125; t.tilt = 8; t.depth = false; fitView(t);
+  t.rota = [0, .2, .4, .6, .8, 1].map(k => solve(mix(t.frames[1].p, t.frames[2].p, k)).haL); }
+// esquiva: o azul entra como na versão antiga (pés parados no chão, o corpo se joga junto com o soco),
+// com o jab novo atravessando por cima do vermelho. Os braços dele ficam sempre na mesma camada, pra não piscar.
+{ const t = TECHNIQUES.find(x => x.id === 'esquiva');
+  // o braço do direto fica dobrado, com a luva ao lado do rosto, até a hora de soltar o direto
+  const queixo = q => { const H = solve(q).head; return { ...q, wR: [H[0] + 0.06, H[1] - 0.02, H[2] + 0.17], eR: [-0.3, -1, 0.2] }; };
+  const fixo = q => ({ ...q, _over: 'L' }); // igual em TODOS os quadros: se mudar no meio, um braço pula por cima do outro
+  const guarda = fixo(queixo({ ...G, wL: solve(G).haL }));
+  const jab = fixo(queixo({ ...JAB, p: [0.22, 0.83, 0], lean: 22, wL: [1.15, 1.12, -0.02] }));
+  const direto = fixo({ ...CROSS, eR: [-0.2, -1, -0.4], wL: solve(CROSS).haL, wR: solve(CROSS).haR });
+  [guarda, jab, jab, guarda, direto, direto, guarda].forEach((q, i) => { t.frames[i].q = q; });
+}
+// overhand: o braço de trás fica sempre atrás da cabeça (antes trocava de camada no meio e piscava)
+for (const f of TECHNIQUES.find(x => x.id === 'overhand').frames) f.p = { ...f.p, _act: '-armR' };
+// shoulder roll: sozinho, na mesma guarda philly shell. Os braços ficam presos no corpo; só o tronco vira e vai pra trás.
+{ const t = TECHNIQUES.find(x => x.id === 'rolamento');
+  const rola = { ...GU_PHILLY, p: [-0.18, 0.81, 0.02], lean: -16, cy: -86, py: -56 };
+  const [a, b, c, , e] = t.frames; // sem o direto no desenho: de frente ele se embolava com a defesa (o texto continua explicando)
+  t.frames = [{ ...a, p: GU_PHILLY, d: 600 }, { ...b, p: rola, d: 320 }, { ...c, p: rola, d: 520 }, { ...e, p: GU_PHILLY, d: 420, step: 2 }];
+  delete t.partner; for (const f of t.frames) { delete f.q; f.fx = null; f.hit = false; }
+  t.cam = 98; t.tilt = 10; t.ox = 0; t.oy = 0; fitView(t);
+}
+for (const [id, k] of Object.entries({ rolamento: 1.5, cotovelocorpo: 1.3, um_dois: 2, um_dois_tres: 2.1, um_um_dois: 2.1, dois_chute: 2, finta: 1.6, ushirogeri: 1.4, uramawashi: 1.7 })) for (const f of TECHNIQUES.find(x => x.id === id).frames) f.d = Math.round(f.d * k);
+
+// braço de trás apagado (ver depth no rig.js). Ficam de fora as guardas que o Rick aprovou como estão e as de chão em camadas.
+const SEM_DEPTH = ['g_peek', 'rolamento', 'g_philly', 'g_longa', 'g_cruzada', 'g_baixa', 'gmt_longa', 'pendulo'];
+// qual braço fica atrás é decidido uma vez, pela pose inicial de cada boneco
+const bracoDeTras = (pose, cam) => { const J = solve(pose), a = cam * D, z = p => -p[0] * Math.sin(a) + p[2] * Math.cos(a), d = z(J.shR) - z(J.shL); return Math.abs(d) > 0.07 ? (d > 0 ? 'R' : 'L') : false; };
+for (const t of TECHNIQUES) if (!SEM_DEPTH.includes(t.id) && !t.partner?.ord) {
+  t.depth = bracoDeTras(t.frames[0].p, t.cam);
+  const q = t.partner && qOf(t, 0);
+  if (q) t.pdepth = bracoDeTras({ ...q, py: (q.py ?? -40) + 180, cy: (q.cy ?? -45) + 180, ay: (q.ay ?? 0) + 180 }, t.cam);
+}
+
+export const CATS = ['Socos', 'Combinações', 'Chutes', 'Joelhos e cotovelos', 'Defesa', 'Guardas', 'Movimentação', 'Quedas', 'Chão', 'Guarda e passagem'];
 
 export const TIRED = {
   title: 'Por que eu canso?',
@@ -738,11 +973,11 @@ export function targetOf(t) {
 const UN = p => p && p._un ? p._un.split(' ') : [];
 const AC = (p, t) => [...(t.act || []), ...(p && p._act ? p._act.split(' ') : [])];
 const WK = p => p && p._wk ? p._wk.split(' ') : [];
-function partnerOf(t, q) { if (!t.partner || !q) return null; return { J: placePartner(solve(q), q._d ?? t.partner.d ?? 1.1, q._dz ?? 0), gloves: t.partner.gloves ?? t.gloves, front: !!(q._front ?? t.partner.front), ord: q._ord ?? t.partner.ord ?? null, act: q._act ? q._act.split(' ') : null, under: q._un ? q._un.split(' ') : [], wk: q._wk ? q._wk.split(' ') : [] }; }
-export function techFrameSVG(t, i) { const k = Math.max(0, Math.min(i, t.frames.length - 1)), f = t.frames[k], J = solve(f.p); return draw(J, { under: UN(f.p), wk: WK(f.p), gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, act: AC(f.p, t), tilt: t.tilt, zoom: t.zoom, target: targetOf(t), props: t.props?.(J), partner: partnerOf(t, qOf(t, k)), ...(t.body || {}) }); }
+function partnerOf(t, q) { if (!t.partner || !q) return null; return { J: placePartner(solve(q), q._d ?? t.partner.d ?? 1.1, q._dz ?? 0), gloves: t.partner.gloves ?? t.gloves, front: !!(q._front ?? t.partner.front), ord: q._ord ?? t.partner.ord ?? null, over: q._over || null, depth: t.pdepth || false, act: q._act ? q._act.split(' ') : null, under: q._un ? q._un.split(' ') : [], wk: q._wk ? q._wk.split(' ') : [] }; }
+export function techFrameSVG(t, i) { const k = Math.max(0, Math.min(i, t.frames.length - 1)), f = t.frames[k], J = solve(f.p); return draw(J, { path: t.rota && k > 0 && k < 4 ? t.rota : null, under: UN(f.p), wk: WK(f.p), depth: t.depth, gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, act: AC(f.p, t), tilt: t.tilt, zoom: t.zoom, target: f.hit ? targetOf(t) : null, props: t.props?.(J), partner: partnerOf(t, qOf(t, k)), ...(t.body || {}) }); }
 // meio do caminho entre o quadro i e o próximo (folha de revisão: confere a transição)
-export function midFrameSVG(t, i, k = 0.5) { const a = t.frames[i], b = t.frames[(i + 1) % t.frames.length], M = mix(a.p, b.p, k), J = solve(M), qa = qOf(t, i), qb = qOf(t, (i + 1) % t.frames.length); return draw(J, { under: UN(M), wk: WK(M), act: AC(M, t), gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, tilt: t.tilt, zoom: t.zoom, partner: partnerOf(t, qa && qb ? mix(qa, qb, k) : qa || qb) }); }
-export function thumbSVG(t) { const k = Math.max(0, t.frames.findIndex(f => f.hit)); return draw(solve(peak(t)), { under: UN(peak(t)), wk: WK(peak(t)), gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, act: AC(peak(t), t), tilt: t.tilt, zoom: t.zoom, target: targetOf(t), partner: partnerOf(t, qOf(t, k || Math.floor(t.frames.length / 2))) }); }
+export function midFrameSVG(t, i, k = 0.5) { const a = t.frames[i], b = t.frames[(i + 1) % t.frames.length], M = mix(a.p, b.p, k), J = solve(M), qa = qOf(t, i), qb = qOf(t, (i + 1) % t.frames.length); return draw(J, { under: UN(M), wk: WK(M), act: AC(M, t), depth: t.depth, gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, tilt: t.tilt, zoom: t.zoom, partner: partnerOf(t, qa && qb ? mix(qa, qb, k) : qa || qb) }); }
+export function thumbSVG(t) { const k = Math.max(0, t.frames.findIndex(f => f.hit)); return draw(solve(peak(t)), { under: UN(peak(t)), wk: WK(peak(t)), depth: t.depth, gloves: t.gloves, cam: t.cam, ox: t.ox, oy: t.oy, noshadow: t.noshadow, act: AC(peak(t), t), tilt: t.tilt, zoom: t.zoom, target: targetOf(t), partner: partnerOf(t, qOf(t, k || Math.floor(t.frames.length / 2))) }); }
 
 // ---------- animação ----------
 export function animate(el, tech, onStep) {
@@ -771,7 +1006,7 @@ export function animate(el, tech, onStep) {
     const show = k > 0.5 ? b : a;
     const po = partnerOf(tech, pq);
     if (b.pfx && po && t > 0) { trail2.push(po.J[b.pfx]); if (trail2.length > 10) trail2.shift(); } else if (trail2.length) trail2.shift();
-    const o = { under: UN(M), wk: WK(M), gloves: tech.gloves, partner: po, hi: show.hi, trail: trail.length > 1 ? trail : null, trail2: trail2.length > 1 ? trail2 : null, burst, cam: tech.cam, ox: tech.ox, oy: tech.oy, noshadow: tech.noshadow, act: AC(M, tech), tilt: tech.tilt, zoom: tech.zoom, target, path: path.length > 2 ? path : null, props: tech.props ? tech.props(J) : null, ...(tech.body || {}) };
+    const o = { depth: tech.depth, under: UN(M), wk: WK(M), gloves: tech.gloves, partner: po, hi: show.hi, trail: trail.length > 1 ? trail : null, trail2: trail2.length > 1 ? trail2 : null, burst, cam: tech.cam, ox: tech.ox, oy: tech.oy, noshadow: tech.noshadow, act: AC(M, tech), tilt: tech.tilt, zoom: tech.zoom, target: burstT && now - burstT < 550 * speed ? target : null, path: tech.rota ? (i < 3 ? tech.rota : null) : path.length > 2 ? path : null, props: tech.props ? tech.props(J) : null, ...(tech.body || {}) };
     el.innerHTML = tech.view2 ? dual(draw(J, o), draw(J, { ...o, ...tech.view2 })) : draw(J, o);
     if (show.step !== lastStep) { lastStep = show.step; onStep && onStep(show.step); }
     raf = requestAnimationFrame(frame);

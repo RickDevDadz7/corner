@@ -10,8 +10,8 @@
 import { EXERCISES } from './data.js';
 
 const JUMPS = ['jump', 'broad', 'skater', 'pogo', 'plyopush', 'medslam'];
-const SUPINE = ['bp', 'incbp', 'dbfp', 'fly', 'skull', 'dbpullover', 'legraiseb', 'hollow', 'sgb', 'slide', 'ht'];
-const FLEX_LOADED = ['crunchcable', 'russian', 'legraiseb', 'hlr', 'abwheel'];
+const SUPINE = ['bp', 'incbp', 'dbfp', 'fly', 'skull', 'dbpullover', 'legraiseb', 'hollow', 'sgb', 'slide', 'ht', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'flutter', 'heeltouch', 'crunch90', 'declbp'];
+const FLEX_LOADED = ['crunchcable', 'russian', 'legraiseb', 'hlr', 'abwheel', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'heeltouch', 'crunch90', 'machcrunch'];
 
 export const COND_GROUPS = { meta: 'Metabolismo', cardio: 'Coração e pressão', osso: 'Ossos e articulações', dig: 'Digestão', outro: 'Outras' };
 export const CONDITIONS = {
@@ -66,7 +66,7 @@ export const CONDITIONS = {
   renal: { n: 'Doença renal crônica', g: 'outro', clearance: true, conservative: true, proteinCap: 0.8,
     diet: ['Proteína limitada (cerca de 0,8 g por kg, o Tairen já ajustou) e sódio, potássio e fósforo conforme exame, com nutricionista.'],
     train: ['Precisa de liberação do nefrologista. Força leve a moderada ajuda a manter músculo.'] },
-  gestacao: { n: 'Gestação', g: 'outro', clearance: true, conservative: true, noPower: true, noCut: true, restr: ['alcool'], avoid: [...SUPINE, ...FLEX_LOADED, 'plankrot', 'birddog', 'sideplank', 'copen', 'kbswing', 'dl', 'lmr', 'woodchop'], rir: '3–4',
+  gestacao: { n: 'Gestação', g: 'outro', clearance: true, conservative: true, noPower: true, noCut: true, restr: ['alcool'], avoid: [...SUPINE, ...FLEX_LOADED, 'plankrot', 'birddog', 'sideplank', 'copen', 'plank', 'shouldertap', 'mtclimber', 'machcrunch', 'kbswing', 'dl', 'lmr', 'woodchop'], rir: '3–4',
     diet: ['Sem dieta de emagrecimento: o Tairen trocou a meta pra manter. Ácido fólico, ferro, cálcio e iodo com o obstetra.', 'Nada de álcool, carne ou peixe cru, queijo não pasteurizado e peixes grandes (atum, cação).'],
     train: ['Precisa de liberação do obstetra. Com ela, 150 min por semana de exercício moderado é recomendado.', 'Depois do 1º trimestre, evite ficar deitada de barriga pra cima: exercícios de banco e chão saíram da rotina.', 'Nada de impacto, salto, risco de queda ou contato. Sangramento, dor ou tontura: pare e procure atendimento.'] }
 };
@@ -108,7 +108,11 @@ export const NEEDS = {
   wcdip: N(2, 0), sbpress: N(1, 0), sitstand: N(0, 2), wallpush: N(2, 0, 1), suitcase: N(1, 2, 1),
   fsq: N(2, 2, 1), gm: N(2, 2, 1), sled: N(2, 2, 1), rope: N(1, 0), mbo: N(2, 0), bandohp: N(1, 0), seatcrunch: N(1, 0),
   deadbug: N(0, 0, 0, 1), curlup: N(0, 0, 0, 1), thrrot: N(1, 2, 0, 1), catcamel: N(2, 2, 0, 1), wallangel: N(1, 0), thext: N(0, 0, 0, 1),
-  doorpec: N(1, 0), hipflex: N(0, 2, 0, 1), tke: N(0, 1, 1), wallsit: N(0, 2, 1), latwalk: N(0, 2, 1), balance: N(0, 1, 1), wristfe: N(1, 0), chintuck: N(0, 0)
+  doorpec: N(1, 0), hipflex: N(0, 2, 0, 1), tke: N(0, 1, 1), wallsit: N(0, 2, 1), latwalk: N(0, 2, 1), balance: N(0, 1, 1), wristfe: N(1, 0), chintuck: N(0, 0),
+  plank: N(2, 2, 0, 1), crunch: N(0, 0, 0, 1), situp: N(0, 1, 0, 1), revcrunch: N(0, 1, 0, 1), bicycle: N(0, 2, 0, 1), oblcrunch: N(0, 0, 0, 1),
+  vup: N(0, 2, 0, 1), flutter: N(0, 2, 0, 1), heeltouch: N(1, 0, 0, 1), crunch90: N(0, 0, 0, 1), mtclimber: N(2, 2, 0, 1), shouldertap: N(2, 2, 0, 1),
+  machcrunch: N(1, 0), chestpress: N(1, 0), declbp: N(2, 1, 0, 1), machrow: N(1, 0), machohp: N(1, 0), smithsq: N(2, 2, 1), closepd: N(2, 0),
+  cablecurl: N(2, 0), frontraise: N(1, 0), lpcalf: N(0, 1)
 };
 // dá pra fazer com o corpo que a pessoa tem?
 export function bodyOk(ex, p, c = caps(p)) {

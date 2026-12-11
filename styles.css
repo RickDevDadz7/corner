@@ -252,6 +252,9 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;padding:0;margin:0
 .fig .hd{fill:var(--ink)}
 .fig .gf{fill:var(--acc);stroke:var(--ink);stroke-width:2.5}
 .fig .gb{fill:#7d0f13;stroke:var(--ink);stroke-width:1.5}
+.fig .gf.gd,.fig .hf.gd{filter:brightness(.82)}
+.fig .varao{stroke:var(--ink)}
+.fig .vara{stroke:#2f6fd6}
 .fig .hf{fill:var(--ink)}.fig .hb{fill:#a39b8e}
 .fig .gr{stroke:var(--ink);stroke-width:2.5}
 .fig .sh{fill:rgba(var(--ink-rgb),.16)}

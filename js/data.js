@@ -595,6 +595,30 @@ export const EXERCISES = {
   balance:  { n: 'Equilíbrio em uma perna', m: {}, t: 'prehab', req: [], u: 's', r: [30, 45], vars: ['Equilíbrio com olhos abertos', 'Equilíbrio de olhos fechados', 'Equilíbrio em almofada'], cue: 'Em uma perna, joelho levemente dobrado. Perto de um apoio. Cada perna.' },
   chintuck: { n: 'Retração do queixo', m: {}, t: 'prehab', req: [], r: [8, 12], cue: 'Sentado ou em pé, olhando pra frente: leva o queixo pra trás em linha reta (faz "papada"), segura 3–5 s. Sem olhar pra baixo.' },
   wristfe:  { n: 'Flexão e extensão de punho com halter', m: {}, t: 'prehab', req: ['halteres'], r: [12, 15], cue: 'Antebraço apoiado na coxa, halter leve: sobe o punho e desce devagar em 3 s. Palma pra cima e depois pra baixo.' },
+  // Abdominais (v3.60)
+  plank:     { n: 'Prancha', m: { core: 1 }, t: 'core', req: [], u: 's', r: [20, 60], cue: 'Antebraços no chão, cotovelos embaixo dos ombros. Corpo reto, barriga e glúteo apertados.' },
+  crunch:    { n: 'Abdominal tradicional', m: { core: 1 }, t: 'core', req: [], r: [10, 25], cue: 'Joelhos dobrados, tira só os ombros do chão. Não puxe o pescoço com as mãos.' },
+  situp:     { n: 'Abdominal completo', m: { core: 1 }, t: 'core', req: [], r: [8, 20], cue: 'Sobe o tronco inteiro até sentar e desce controlando.' },
+  revcrunch: { n: 'Abdominal infra (reverso)', m: { core: 1 }, t: 'core', req: [], r: [10, 20], cue: 'Traz os joelhos pro peito tirando o quadril do chão, sem embalo.' },
+  bicycle:   { n: 'Abdominal bicicleta', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Cotovelo vai na direção do joelho contrário enquanto a outra perna estica.' },
+  oblcrunch: { n: 'Abdominal oblíquo (cruzado)', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Sobe girando o tronco: um ombro vai na direção do joelho do outro lado.' },
+  vup:       { n: 'Abdominal canivete', m: { core: 1 }, t: 'core', req: [], r: [6, 15], cue: 'Sobe braços e pernas ao mesmo tempo, mãos na direção dos pés.' },
+  flutter:   { n: 'Abdominal tesoura (pernas)', m: { core: 1 }, t: 'core', req: [], u: 's', r: [20, 40], cue: 'Lombar colada no chão, pernas esticadas alternando pra cima e pra baixo.' },
+  heeltouch: { n: 'Toque no calcanhar', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Ombros fora do chão, alcança um calcanhar de cada vez.' },
+  crunch90:  { n: 'Abdominal com as pernas no alto', m: { core: 1 }, t: 'core', req: [], r: [10, 20], cue: 'Quadril e joelhos a 90°, sobe os ombros em direção aos joelhos.' },
+  mtclimber: { n: 'Escalador (mountain climber)', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 30], cue: 'Em posição de flexão, traz um joelho de cada vez na direção do peito.' },
+  shouldertap:{ n: 'Prancha com toque no ombro', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [8, 20], cue: 'Em posição de flexão, toca o ombro contrário sem o quadril balançar.' },
+  machcrunch:{ n: 'Abdominal na máquina', m: { core: 1 }, t: 'core', req: ['gym'], inc: 5, r: [10, 15], cue: 'Enrola o tronco pra frente com o abdômen, sem puxar com os braços.' },
+  // Academia (v3.60)
+  chestpress:{ n: 'Supino na máquina', m: { peito: 1, triceps: 0.5, ombros: 0.5 }, t: 'comp', req: ['gym'], inc: 5, cue: 'Costas no encosto, empurra até quase esticar e volta devagar.' },
+  declbp:    { n: 'Supino declinado', m: { peito: 1, triceps: 0.5 }, t: 'comp', req: ['gym'], inc: 2.5, cue: 'Banco inclinado pra baixo, barra desce na parte de baixo do peito. Pés presos.' },
+  machrow:   { n: 'Remada na máquina', m: { costas: 1, biceps: 0.5 }, t: 'comp', req: ['gym'], inc: 5, cue: 'Peito no apoio, puxa com os cotovelos e junta as escápulas.' },
+  machohp:   { n: 'Desenvolvimento na máquina', m: { ombros: 1, triceps: 0.5 }, t: 'comp', req: ['gym'], inc: 5, cue: 'Costas no encosto, empurra pra cima sem tirar a lombar.' },
+  smithsq:   { n: 'Agachamento no Smith', m: { quad: 1, glut: 0.5 }, t: 'comp', req: ['gym'], inc: 5, cue: 'Barra guiada nas costas, pés um pouco à frente, desce controlando.' },
+  closepd:   { n: 'Puxada com pegada fechada (triângulo)', m: { costas: 1, biceps: 0.5 }, t: 'comp', req: ['gym'], inc: 5, cue: 'Peito aberto, puxa o triângulo até o alto do peito.' },
+  cablecurl: { n: 'Rosca na polia', m: { biceps: 1 }, t: 'iso', req: ['gym'], inc: 2.5, r: [10, 15], cue: 'Cotovelo parado do lado do corpo, sobe a barra contra o cabo.' },
+  frontraise:{ n: 'Elevação frontal com halteres', m: { ombros: 1 }, t: 'iso', req: ['halteres'], inc: 1, r: [10, 15], cue: 'Sobe os braços pela frente até a altura dos ombros, sem balançar.' },
+  lpcalf:    { n: 'Panturrilha no leg press', m: { pant: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [12, 20], cue: 'Só a ponta dos pés na plataforma: empurra com o tornozelo, joelho quase reto.' },
 };
 
 // Cada "slot" é um padrão de movimento; o app escolhe o 1º exercício que você consegue fazer com seu equipamento

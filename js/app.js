@@ -2719,7 +2719,7 @@ views.tecnica = (tid) => {
   return `<section class="head"><a href="#tecnicas" class="back" data-back>←</a><div><small class="cat">${esc(t.cat)}</small><br><h1>${esc(t.n)}</h1></div></section>
   <div class="card panel techcard">
     <div id="techFig" class="techfig"></div>
-    <div class="segs speed"><button data-act="techPause">❚❚ Pausar</button><button class="on" data-act="techSpeed" data-s="1">Normal</button><button data-act="techSpeed" data-s="3">Lento</button><button data-act="techSpeed" data-s="6">Bem lento</button></div>
+    ${t.still ? '' : '<div class="segs speed"><button data-act="techPause">❚❚ Pausar</button><button class="on" data-act="techSpeed" data-s="1">Normal</button><button data-act="techSpeed" data-s="3">Lento</button><button data-act="techSpeed" data-s="6">Bem lento</button></div>'}
     <p class="small muted">${esc(t.sub)}${t.still ? '' : ' <span class="hi-dot"></span> = onde nasce a força.'}</p>
   </div>
   <div class="card"><h3>${t.still ? 'Como é' : 'Passo a passo'}</h3><ol class="steps" id="techSteps">${t.steps.map((s, i) => `<li data-i="${i}">${esc(s)}</li>`).join('')}</ol></div>

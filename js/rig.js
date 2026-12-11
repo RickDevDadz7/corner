@@ -18,9 +18,7 @@ function rot(v, k, a) { // Rodrigues
 const fwdY = t => [Math.cos(t), 0, -Math.sin(t)];
 const leftY = t => [-Math.sin(t), 0, -Math.cos(t)];
 
-// Proporções humanas (Drillis & Contini, fração da altura H; pernas 0,9 m -> H ≈ 1,83 m): tronco 0,288H (spine − 0,03),
-// braço 0,186H, antebraço 0,146H, ombros 0,259H (sh = meia largura). Cabeça e pé ficam estilizados (traço do TAIREN).
-export const BONES = { spine: 0.53, neck: 0.08, head: 0.12, sh: 0.23, hip: 0.12, ua: 0.34, fa: 0.27, th: 0.45, sn: 0.45, foot: 0.13 };
+export const BONES = { spine: 0.48, neck: 0.08, head: 0.12, sh: 0.2, hip: 0.12, ua: 0.29, fa: 0.27, th: 0.45, sn: 0.45, foot: 0.13 };
 
 // Dois ossos (IK): raiz, alvo, comprimentos, direção do "polo" (pra onde o cotovelo/joelho aponta)
 function ik2(root, target, a, b, poleDir) {
@@ -39,14 +37,6 @@ function ik2(root, target, a, b, poleDir) {
    p: [x,y,z] pélvis · py: giro do quadril (°) · cy: giro do tronco (°) · lean: inclinação pra frente (°) · tw: rolar no eixo da coluna (°, deitado)
    hL/hR: mão em coords do tronco [frente, cima, lado(+ = esquerda)] · eL/eR: direção do cotovelo nas mesmas coords
    chin: cabeça desliza pra trás (+) ou pra frente (−), sem inclinar · fL/fR: pé no mundo [x,y,z] · kL/kR: direção do joelho no mundo · tL/tR: direção da ponta do pé no mundo */
-// chão: se a ponta do pé entraria no chão, ela assenta no chão mantendo a direção horizontal (igual ao Animation Studio).
-// (joelho/cotovelo NÃO são virados para cima: isso dobrava o joelho ao contrário na flexão — a pose é que tem de estar certa)
-function pisa(an, td, foot, Fp) {
-  if (an[1] + td[1] * foot >= 0) return td;
-  const ty = Math.min(1, -an[1] / foot), hh = Math.sqrt(Math.max(0, 1 - ty * ty)), hz = Math.hypot(td[0], td[2]);
-  const h = hz > 1e-6 ? [td[0] / hz, 0, td[2] / hz] : [Fp[0], 0, Fp[2]];
-  return [h[0] * hh, ty, h[2] * hh];
-}
 export function solve(P) {
   const py = (P.py ?? -40) * D, cy = (P.cy ?? -45) * D, lean = (P.lean ?? 8) * D, tw = (P.tw ?? 0) * D;
   const pel = P.p || [0, 0.92, 0];
@@ -79,7 +69,7 @@ export function solve(P) {
     const hip = J['hip' + s], f = P['f' + s];
     const kp = P['k' + s] || add(Fp, mul(Lp, s === 'L' ? 0.25 : -0.25));
     [J['kn' + s], J['an' + s]] = ik2(hip, f, B.th, B.sn, kp);
-    const td = pisa(J['an' + s], norm(P['t' + s] || (s === 'L' ? Fp : rot(Fp, [0, 1, 0], -35 * D))), B.foot, Fp);
+    const td = norm(P['t' + s] || (s === 'L' ? Fp : rot(Fp, [0, 1, 0], -35 * D)));
     J['to' + s] = add(J['an' + s], mul(td, B.foot));
   }
   return J;
@@ -88,44 +78,18 @@ export function solve(P) {
 // ---------- interpolação ----------
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-// valor que o solve usa quando a pose não define um canal (giros, inclinação, pélvis, cotovelo, joelho, ponta do pé): o mix preenche o lado
-// que falta com ele, e a transição fica contínua em vez de saltar no meio (igual ao Animation Studio, regra `estalo`)
-const DEF_CANAL = {
-  py: () => -40, cy: () => -45, lean: () => 8, tw: () => 0, ext: () => 0, shrug: () => 0, chin: () => 0,
-  ay: P => (P.tw ? P.cy ?? 0 : 0), p: () => [0, 0.92, 0],
-  eL: () => [-0.25, -1, 0.55], eR: () => [-0.25, -1, -0.55],
-  kL: P => { const py = (P.py ?? -40) * D; return add(fwdY(py), mul(leftY(py), 0.25)); },
-  kR: P => { const py = (P.py ?? -40) * D; return add(fwdY(py), mul(leftY(py), -0.25)); },
-  tL: P => fwdY((P.py ?? -40) * D),
-  tR: P => rot(fwdY((P.py ?? -40) * D), [0, 1, 0], -35 * D)
-};
 export function mix(A, B, t) {
   const o = {};
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
-    let a = A[k], b = B[k];
-    if ((a === undefined) !== (b === undefined) && DEF_CANAL[k]) { a = a ?? DEF_CANAL[k](A); b = b ?? DEF_CANAL[k](B); }
+    const a = A[k], b = B[k];
     if (a === undefined || b === undefined) { o[k] = t < 0.5 ? (a ?? b) : (b ?? a); continue; }
     if (a === null || b === null) { o[k] = t < 0.5 ? a : b; continue; }
     o[k] = Array.isArray(a) ? lerp3(a, b, t) : typeof a === 'number' ? lerp(a, b, t) : (t < 0.5 ? a : b);
-    // passo: pé que sai do chão e volta ao chão andando mais de 10 cm sobe num arco (nada de "deslizar" no chão)
-    if ((k === 'fL' || k === 'fR') && Array.isArray(a) && Array.isArray(b) && a[1] <= 0.01 && b[1] <= 0.01) {
-      const dh = Math.hypot(b[0] - a[0], b[2] - a[2]);
-      if (dh > PASSO_MIN) o[k][1] += 4 * Math.min(PASSO_ALT, dh * 0.2) * t * (1 - t);
-    }
   }
   return o;
 }
-const PASSO_MIN = 0.1, PASSO_ALT = 0.06;
-// cubic-bezier do CSS (x1,y1,x2,y2): resolve x(u) = t por bisseção (igual ao Animation Studio)
-function bezier(x1, y1, x2, y2) {
-  return t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let lo = 0, hi = 1, u = 0.5;
-    for (let i = 0; i < 40; i++) { u = (lo + hi) / 2; const x = 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3; if (x < t) lo = u; else hi = u; }
-    u = (lo + hi) / 2; return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3; };
-}
 export const EASE = {
   inout: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-  atk: bezier(0.16, 1, 0.3, 1),               // ataque: explode e assenta (padrão das animações novas)
-  ret: bezier(0.45, 0, 0.55, 1),              // retorno à guarda / transição suave (padrão das animações novas)
   snap: t => 1 - Math.pow(1 - t, 4),          // sai rápido (golpe)
   load: t => t * t,                            // carrega devagar
   lin: t => t
@@ -151,12 +115,12 @@ export function dual(a, b) {
   return `<svg viewBox="0 0 460 200" class="fig dual" role="img" aria-hidden="true">${inner(a, 0)}${inner(b, 230)}<line x1="230" y1="14" x2="230" y2="186" class="sep"/></svg>`;
 }
 export function placePartner(J2, d = 1.1, dz = 0) { const o = {}; for (const k in J2) { const v = J2[k]; o[k] = [d - v[0], v[1], dz - v[2]]; } return o; }
-export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null, under = [], wk = [] } = {}) {
+export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null, under = [], wk = [], depth = false } = {}) {
   CAM = cam * D; TILT = tilt * D; ZOOM = zoom; NOSH = noshadow;
-  const F1 = figParts(J, { gloves, act, missing, prosthesis, under, wk });
+  const F1 = figParts(J, { gloves, act, missing, prosthesis, under, wk, depth });
   let p2 = '';
   let F2 = null;
-  if (partner?.J) { F2 = figParts(partner.J, { gloves: partner.gloves ?? gloves, act: partner.act || [], under: partner.under || [], wk: partner.wk || [], wkc: 'lt' }); p2 = `<g class="p2">${F2.shadow}${F2.under}${F2.back}${F2.gBack}${F2.torso}${F2.frontLegs}${F2.trunks}${F2.head}${F2.front}${F2.gFront}</g>`; }
+  if (partner?.J) { F2 = figParts(partner.J, { depth: partner.depth, gloves: partner.gloves ?? gloves, act: partner.act || [], under: partner.under || [], wk: partner.wk || [], wkc: 'lt' }); p2 = `<g class="p2">${F2.shadow}${F2.under}${F2.back}${F2.gBack}${F2.torso}${F2.frontLegs}${F2.trunks}${F2.head}${F2.front}${F2.gFront}</g>`; }
   const { P, zMid } = F1;
   // (corpo montado em figParts)
   let pBack = '', pFront = '';
@@ -191,6 +155,9 @@ export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, b
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; fx += `<line x1="${(c[0] + Math.cos(a) * r2 * 1.1).toFixed(1)}" y1="${(c[1] + Math.sin(a) * r2 * 1.1).toFixed(1)}" x2="${(c[0] + Math.cos(a) * r2 * 1.7).toFixed(1)}" y2="${(c[1] + Math.sin(a) * r2 * 1.7).toFixed(1)}" class="bsl"/>`; }
   }
   const pf = partner?.front, me = `${F1.under}${back}${gBack}${torso}${frontLegs}${trunks}${head}${front}${gFront}`;
+  // over: um braço do parceiro desenhado por cima de tudo (o golpe passando pela frente da cabeça)
+  // o braço passa por cima do outro boneco, mas a cabeça de quem bate continua na frente do próprio braço
+  const acima = F2 && partner.over ? `<g class="p2">${[...partner.over].map(s => F2.arm(s)).join('')}${F2.head}</g>` : '';
   // luta agarrada: ordem por camada entre os dois (m = principal, p = parceiro; b = membros de trás, t = tronco,
   // l = pernas da frente + short (n = só as pernas, s = só o short), h = cabeça, f = braços da frente). Ex.: 'mb pb pt pl ph mt ml mh pf mf'
   if (F2 && partner.ord) {
@@ -202,13 +169,13 @@ export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, b
   }
   return `<svg viewBox="${-ox} ${-oy - BH} 230 ${200 + BH}" class="fig" role="img" aria-hidden="true">
     ${TILT ? '' : `<line x1="${6 - ox - 120}" y1="${GY}" x2="${224 - ox + 120}" y2="${GY}" class="gr"/>`}${shadow}${hl}
-    ${pBack}${pf ? '' : p2}${me}${pf ? p2 : ''}${pFront}${tg}${fx}${badge}</svg>`;
+    ${pBack}${pf ? '' : p2}${me}${pf ? p2 : ''}${acima}${pFront}${tg}${fx}${badge}</svg>`;
   }
 }
 // monta um boneco (sombra, membros, tronco, short, cabeça, luvas) já projetado
 let NOSH = false; // sem sombra (técnicas com pegadas no chão)
 // under: segmentos que passam por trás do outro boneco (ex.: canelas cruzadas nas costas dele na guarda fechada): 'snL' = canela esquerda, 'faR' = antebraço direito
-function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false, under = [], wk = [], wkc = 'lw' } = {}) {
+function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false, under = [], wk = [], wkc = 'lw', depth = false } = {}) {
   const miss = new Set(missing || []);
   const P = {}; for (const k in J) P[k] = proj(J[k]);
   const segs = [];
@@ -233,8 +200,9 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
     return `<path d="M${q.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')}Z" class="${cls}"/><circle cx="${s.a[0].toFixed(1)}" cy="${s.a[1].toFixed(1)}" r="${w1.toFixed(1)}" class="${cls}"/><circle cx="${s.b[0].toFixed(1)}" cy="${s.b[1].toFixed(1)}" r="${w2.toFixed(1)}" class="${cls}"/>`;
   };
   const pt = k => `${P[k][0].toFixed(1)},${P[k][1].toFixed(1)}`;
+  const top = [P.chest[0] + (P.pel[0] - P.chest[0]) * 0.17, P.chest[1] + (P.pel[1] - P.chest[1]) * 0.17]; // começo do tronco, arredondado (sem calombo nas costas)
   const torso = (P.mid ? `<polyline points="${P.neck[0].toFixed(1)},${(P.neck[1] + 6).toFixed(1)} ${pt('mid')} ${P.pel[0].toFixed(1)},${(P.pel[1] - 4).toFixed(1)}" stroke-width="25" class="lf" fill="none" stroke-linejoin="round"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('midR')} ${pt('hipR')} ${pt('hipL')} ${pt('midL')}" class="tor"/>`
-    : `<line x1="${P.neck[0].toFixed(1)}" y1="${(P.neck[1] + 6).toFixed(1)}" x2="${P.pel[0].toFixed(1)}" y2="${(P.pel[1] - 4).toFixed(1)}" stroke-width="25" class="lf"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('hipR')} ${pt('hipL')}" class="tor"/>`) + `<line x1="${P.neck[0].toFixed(1)}" y1="${P.neck[1].toFixed(1)}" x2="${P.chest[0].toFixed(1)}" y2="${P.chest[1].toFixed(1)}" stroke-width="9" class="lf"/>`;
+    : `<line x1="${top[0].toFixed(1)}" y1="${top[1].toFixed(1)}" x2="${P.pel[0].toFixed(1)}" y2="${(P.pel[1] - 4).toFixed(1)}" stroke-width="23" stroke-linecap="round" class="lf"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('hipR')} ${pt('hipL')}" class="tor"/>`) + `<line x1="${P.neck[0].toFixed(1)}" y1="${P.neck[1].toFixed(1)}" x2="${P.chest[0].toFixed(1)}" y2="${P.chest[1].toFixed(1)}" stroke-width="9" class="lf"/>`;
   const mid = (a, b, t) => [P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t];
   const tL = mid('hipL', 'knL', 0.42), tR = mid('hipR', 'knR', 0.42);
   const waistL = mid('hipL', 'shL', 0.12), waistR = mid('hipR', 'shR', 0.12);
@@ -244,7 +212,11 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
   const trunks = L2(hl_, tL, 24, 'tko') + L2(hr_, tR, 24, 'tko') + L2(hl_, hr_, 24, 'tko') + L2(hl_, tL, 19, 'tkf') + L2(hr_, tR, 19, 'tkf') + L2(hl_, hr_, 19, 'tkf') + L2(waistL, waistR, 4, 'blt');
   const head = `<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="14" class="hd"/>`;
   const glove = (s, isFar) => gloves ? `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="10.5" class="${isFar ? 'gb' : 'gf'}"/>` : `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="4.5" class="${isFar ? 'hb' : 'hf'}"/>`;
-  let back = '', frontLegs = '', front = '', underS = '';
+  let back = '', frontLegs = '', front = '', underS = '', farFore = '';
+  // depth ('L' ou 'R'): esse braço é sempre o apagado, o outro sempre o claro (a cor não troca no meio do golpe).
+  // Quando o ombro dele está atrás, o braço passa por trás do tronco.
+  const farArm = depth && !(under || []).length ? depth : null;
+  const atras = !!farArm && (P.shR[2] - P.shL[2]) * (farArm === 'R' ? 1 : -1) > 0.07;
   const und = new Set(under || []);
   // membro inteiro (coxa+canela+pé ou braço+antebraço) ganha um contorno único da cor do papel por baixo:
   // separa do tronco e do outro membro sem marcar as juntas por dentro
@@ -258,15 +230,26 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
     const w = (wk || []).includes(g.k);
     const lt = w && wkc === 'lt'; // membro preso do parceiro: contorno vermelho, corpo na cor dele
     const halo = vis.map(s => line(s, lt ? 'olt' : 'ol')).join(''), body = vis.map(s => line(s, s.kind === 'pros' ? 'lp' : w && !lt ? wkc : f ? 'lb' : 'lf')).join('');
-    if (f) back += halo + body; else if (g.arm) front += halo + body; else frontLegs += halo + body;
+    if (g.arm && farArm) {
+      const longe = g.k.slice(-1) === farArm;
+      const parte = L => L.map(s => line(s, 'ol')).join('') + L.map(s => line(s, w && !lt ? wkc : longe ? 'lb' : 'lf')).join('');
+      const ua = vis.filter(s => s.nm.startsWith('ua')), fa = vis.filter(s => !s.nm.startsWith('ua'));
+      if (longe && atras) { back += parte(ua); if (f) back += parte(fa); else farFore = parte(fa); }
+      else if (f) back += parte(vis); else front += parte(vis);
+    } else if (f) back += halo + body; else if (g.arm) front += halo + body; else frontLegs += halo + body;
   }
   const farH = s => act.includes('-arm' + s) || (P['ha' + s][2] > zMid + 0.02 && !act.includes('arm' + s));
-  const gL = miss.has('armL') || miss.has('handL') ? '' : glove('L', farH('L')), gR = miss.has('armR') || miss.has('handR') ? '' : glove('R', farH('R'));
+  const luva = s => { if (!farArm) return glove(s, farH(s)); const g = glove(s, false); return s !== farArm ? g : g.replace(/class="(gf|hf)"/, (m, c) => `class="${c} gd"`); };
+  const gL = miss.has('armL') || miss.has('handL') ? '' : luva('L'), gR = miss.has('armR') || miss.has('handR') ? '' : luva('R');
+  const preso = s => atras && s === farArm && !farH(s); // luva do braço de trás, desenhada por baixo do braço da frente
   const gBack = (farH('L') ? gL : '') + (farH('R') ? gR : '');
-  const gFront = (!farH('L') ? gL : '') + (!farH('R') ? gR : '');
+  const gFront = (!farH('L') && !preso('L') ? gL : '') + (!farH('R') && !preso('R') ? gR : '');
+  if (farArm && preso(farArm)) farFore += farArm === 'L' ? gL : gR;
+  front = farFore + front;
   const sp = proj([J.pel[0], 0, J.pel[2]]);
   const shadow = NOSH ? '' : `<ellipse cx="${sp[0].toFixed(1)}" cy="${(sp[1] + 1).toFixed(1)}" rx="52" ry="${(6 + 30 * Math.sin(TILT)).toFixed(1)}" class="sh"/>`;
-  return { P, zMid, back: back, under: underS, gBack, torso, frontLegs, trunks, head, front, gFront, shadow };
+  const arm = s => { const L = segs.filter(x => x.kind === 'arm' && x.side === s); return L.map(x => line(x, 'ol')).join('') + L.map(x => line(x, 'lf')).join('') + glove(s, false); };
+  return { P, zMid, arm, back: back, under: underS, gBack, torso, frontLegs, trunks, head, front, gFront, shadow };
 }
 
 // ---------- equipamentos ----------
@@ -285,7 +268,7 @@ function propSVG(list) {
       ln(A, B, 4.5, 'prb', it.layer || 'front');
       if (it.plates !== false) for (const E of [A, B]) { const p = E.map((v, i) => v - u[i] * 0.06); circ(p, (it.r || 0.17) * S, 'plt'); circ(p, 3, 'pltc'); }
     } else if (it.k === 'db') { // halter
-      const d = it.d || [0, 0, 1], h = 0.09, A = it.p.map((v, i) => v - d[i] * h), B = it.p.map((v, i) => v + d[i] * h);
+      const d = it.d || [0, 0, 1], h = it.h || 0.09, A = it.p.map((v, i) => v - d[i] * h), B = it.p.map((v, i) => v + d[i] * h);
       ln(A, B, 4, 'prb', it.layer || 'front'); circ(A, 0.06 * S, 'dbb', it.layer || 'front'); circ(B, 0.06 * S, 'dbb', it.layer || 'front');
     } else if (it.k === 'badge') { /* desenhado à parte */ }
     else if (it.k === 'ball') circ(it.p, (it.r || 0.12) * S, it.cls || 'mbl', it.layer || 'front');
