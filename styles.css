@@ -1034,6 +1034,14 @@ body.coachv #app>#chat{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-beh
 .evcats{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 6px}.evcats .chipbtn{flex:none}.evcats.off{display:none}
 #evList.grouped .ev summary .cat{display:none}
 #evList .ev{padding-top:12px;padding-bottom:12px}
+.evgroup{border:2px solid var(--ink);background:var(--sheet);margin:0 0 8px}
+.evgroup>summary{display:flex;align-items:center;gap:10px;padding:14px 12px;cursor:pointer;list-style:none}
+.evgroup>summary::-webkit-details-marker{display:none}
+.evgroup>summary b{flex:1;font-size:16px}
+.evgroup>summary::after{content:'+';font-weight:900;font-size:20px;line-height:1;color:var(--acc)}
+.evgroup[open]>summary::after{content:'–'}
+.evgroup>.card{margin:0 8px 8px}
+.evnew{display:inline-block;background:var(--acc);color:var(--sheet);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;margin-left:6px;vertical-align:middle}
 /* Seu dia, hora a hora: próximos itens sempre à mostra, o dia todo recolhido */
 .agall>summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--acc);list-style:none;margin-top:4px}
 .agall>summary::-webkit-details-marker{display:none}

@@ -530,7 +530,7 @@ function waterWarn(wl, w, goal) {
 // Ciência personalizada: carta de esporte só pra quem pratica aquele esporte (quem não luta não vê nada de luta)
 const EV_SPORT_CAT = { 'Boxe': ['boxe'], 'Muay thai': ['muaythai'], 'Karatê': ['karate'], 'Jiu-jitsu': ['jiu'], 'MMA': ['mma'], 'Corrida': ['corrida'] };
 const COMBAT_IDS = ['boxe', 'muaythai', 'karate', 'jiu', 'mma'];
-const EV_SPORT_ID = { 'carb-combate': COMBAT_IDS, met: COMBAT_IDS, 'core-luta': COMBAT_IDS, 'core-soco': COMBAT_IDS, 'core-corrida': ['corrida'] };
+const EV_SPORT_ID = { 'protetor-bucal': COMBAT_IDS, 'carb-combate': COMBAT_IDS, met: COMBAT_IDS, 'core-luta': COMBAT_IDS, 'core-soco': COMBAT_IDS, 'core-corrida': ['corrida'] };
 function evMine(e, sp = mySports()) { const need = EV_SPORT_ID[e.id] || EV_SPORT_CAT[e.cat]; return !need || need.some(x => sp.includes(x)); }
 const myEvidence = () => { const sp = mySports(); return EVIDENCE.filter(e => evMine(e, sp)); };
 // ciência do dia: alterna assuntos (só os esportes que a pessoa pratica)
@@ -543,7 +543,7 @@ function scienceOfDay() {
 const readMin = e => Math.max(1, Math.round((e.do + ' ' + e.why).split(/\s+/).length / 180));
 function scienceCard(e) {
   if (!e) return '';
-  return `<details class="card ev sci" id="h-sci" ${S.ui.sci === today() ? '' : ''}><summary><div><small class="cat">${esc(e.cat)}</small><h3>${esc(e.title)}</h3>
+  return `<details class="card ev sci" id="h-sci" ${S.ui.sci === today() ? '' : ''}><summary><div><small class="cat">${esc(e.cat)}</small>${newTag(e)}<h3>${esc(e.title)}</h3>
     <p class="small sum">${esc(e.do)}</p><span class="small muted rt">Leitura de ${readMin(e)} min</span><span class="go">Ler →</span></div>${levelBadge(e.level)}</summary>
     <p class="why">${esc(e.why)}</p><ul class="refs">${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     <a class="small" href="#ciencia">Mais ciência →</a></details>`;
@@ -554,6 +554,8 @@ const ICO = {
   agua: '<svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
   ciencia: '<svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>'
 };
+const isNew = e => !!e.novo && (new Date(today() + 'T12:00') - new Date(e.novo + 'T12:00')) / 864e5 <= 30;
+const newTag = e => isNew(e) ? ' <span class="evnew">Novo</span>' : '';
 const levelBadge = l => `<span class="lvl lvl-${l}" title="Nível de evidência">${l}</span>`;
 // 1–2 cards de ciência pra página do esporte: os dos objetivos marcados primeiro, depois os do esporte; corte de peso só pra quem está cortando
 // card de ciência de outra arte marcial não aparece como base de uma diferente
@@ -565,7 +567,7 @@ function evFor(id, weak, p) {
 }
 function evCard(e, open = false) {
   if (!e) return '';
-  return `<details class="card ev" ${open ? 'open' : ''}><summary><div><small class="cat">${esc(e.cat)}</small><h3>${esc(e.title)}</h3></div>${levelBadge(e.level)}</summary>
+  return `<details class="card ev" ${open ? 'open' : ''}><summary><div><small class="cat">${esc(e.cat)}</small>${newTag(e)}<h3>${esc(e.title)}</h3></div>${levelBadge(e.level)}</summary>
     <p class="do">${esc(e.do)}</p><p class="why">${esc(e.why)}</p>
     <ul class="refs">${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul></details>`;
 }
@@ -2746,19 +2748,30 @@ views.tecnica = (tid) => {
 // ---------------- Ciência ----------------
 views.planos = planosView;
 let evCat = '';
+const EV_ORDER = ['Musculação', 'Nutrição', 'Suplementos', 'Recuperação', 'Saúde', 'Prevenção de lesões', 'Boxe', 'Muay thai', 'Karatê', 'Jiu-jitsu', 'MMA', 'Corrida', 'Core', 'Mobilidade', 'Técnica e mente', 'Composição corporal', 'Gasto calórico'];
 views.ciencia = () => {
-  const EV = myEvidence(), cats = [...new Set(EV.map(e => e.cat))];
-  if (!cats.includes(evCat)) evCat = '';
+  const EV = myEvidence(), novas = EV.filter(isNew), rank = c => (EV_ORDER.indexOf(c) + 1) || 99;
+  const cats = [...new Set(EV.map(e => e.cat))].sort((x, y) => rank(x) - rank(y));
+  if (!novas.length) evCat = '';
+  const chip = (c, label) => `<button class="chipbtn ${c === evCat ? 'on' : ''}" data-act="evCat" data-c="${c}">${label}</button>`;
+  const grupo = c => { const l = EV.filter(e => e.cat === c), n = l.filter(isNew).length;
+    return `<details class="evgroup"><summary><b>${esc(c)}</b><span class="small muted">${l.length} ${l.length === 1 ? 'carta' : 'cartas'}</span>${n ? `<span class="evnew">${n} ${n === 1 ? 'nova' : 'novas'}</span>` : ''}</summary>${l.map(e => evCard(e)).join('')}</details>`; };
   return `<section class="head"><h1>Ciência</h1><div class="chip">${EV.length} cartas</div></section>
   <p class="small pad seal-line"><span class="seal-ic" aria-hidden="true">✓</span> Treinos revisados por profissional de Educação Física (CREF 175844-G/SP).</p>
   <p class="small muted pad">Nível <b>A</b>: meta-análises e posições oficiais · <b>B</b>: revisões e ensaios · <b>C</b>: dados observacionais ou de outro público.</p>
   <input id="evSearch" placeholder="Buscar (proteína, sono, chute, corrida…)" autocomplete="off">
-  <div class="chips evcats"><button class="chipbtn ${!evCat ? 'on' : ''}" data-act="evCat" data-c="">Todas</button>${cats.map(c => `<button class="chipbtn ${c === evCat ? 'on' : ''}" data-act="evCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div id="evList" class="grouped">${(evCat ? [evCat] : cats).map(c => `<small class="cat pad">${esc(c)}</small>${EV.filter(e => e.cat === c).map(e => evCard(e)).join('')}`).join('')}</div>`;
+  ${novas.length ? `<div class="chips evcats">${chip('', 'Por tema')}${chip('novas', `Novas (${novas.length})`)}</div>` : ''}
+  <div id="evList" class="${evCat ? '' : 'grouped'}">${evCat ? novas.map(e => evCard(e)).join('') : cats.map(grupo).join('')}</div>`;
 };
 
 // ---------------- Coach ----------------
-function coachContext() {
+// com muitas cartas, vão pro Coach as que têm a ver com a pergunta e as dos esportes da pessoa
+function coachCards(q) {
+  const words = norm(q).split(/\W+/).filter(w => w.length > 2 && !STOP.has(w)), sp = mySports();
+  return myEvidence().map(e => { const hay = norm(e.tags.join(' ') + ' ' + e.title + ' ' + e.do); return [e, words.reduce((s, w) => s + (hay.includes(w) ? 10 : 0), 0) + ((EV_SPORT_CAT[e.cat] || []).some(x => sp.includes(x)) ? 2 : 0) + (e.novo ? 0 : 1)]; })
+    .sort((a, b) => b[1] - a[1]).slice(0, 24).map(([e]) => e);
+}
+function coachContext(q = '') {
   const p = S.profile, t = T(), plan = activePlan(), sp = sportsOf(p);
   const weakAll = allWeak();
   return `${LANG === 'pt' ? '' : `IDIOMA: a pessoa usa o app em ${LANG === 'en' ? 'inglês' : 'espanhol'}. Responda SEMPRE em ${LANG === 'en' ? 'inglês' : 'espanhol'}.\n`}PERFIL: ${p.sex === 'f' ? 'mulher' : 'homem'}, ${p.age} anos, ${p.height} cm, ${latestWeight()} kg${p.bf ? `, ${p.bf}% gordura` : ''}. Objetivo: ${GOALS[p.goal]}. Experiência: ${p.experience}.${activeRestr().length ? ` RESTRIÇÕES (não sugerir nada com isso): ${(() => { const r = restrOfProfile(); return [r.perm.length ? 'para sempre: ' + r.perm.map(k => RESTR[k].n).join(', ') : '', tempOn(r) ? 'temporárias' + (r.until ? ` até ${r.until}` : '') + ': ' + r.temp.map(k => RESTR[k].n).join(', ') : ''].filter(Boolean).join('; '); })()}.` : ''}
@@ -2773,7 +2786,7 @@ PLANO DE FORÇA: ${plan.split}: ${plan.days.map(d => d.name + ' [' + d.items.map
 RECUPERAÇÃO (o Tairen soma as séries dos últimos treinos registrados, inclusive as indiretas pela fração do músculo, ex.: supino conta parte pro ombro e tríceps; 3+ séries efetivas = músculo ainda descansando até 48 h; Schoenfeld 2016 sugere 48–72 h): ${(() => { const r = recentMuscles(); const l = Object.entries(r).map(([m, h]) => `${MUSCLES[m]} treinado há ${Math.round(h)} h`); return l.join(', ') || 'nenhum músculo treinado pesado nas últimas 48 h'; })()}.
 PONTOS FRACOS: ${S.weak.map(id => { const w = weakAll.find(x => x.id === id); return w ? `${SPORTS[w.sport].n}: ${w.n}` : ''; }).filter(Boolean).join(', ') || 'não informados'}.
 CARTAS DE EVIDÊNCIA:
-${myEvidence().map(e => `- [${e.level}] ${e.title}: ${e.do} (${e.refs.join('; ')})`).join('\n')}`;
+${coachCards(q).map(e => `- [${e.level}] ${e.title}: ${e.do} (${e.refs.join('; ')})`).join('\n')}`;
 }
 const STOP = new Set(['como', 'que', 'uma', 'para', 'pra', 'com', 'sem', 'mais', 'tem', 'dos', 'das', 'nos', 'nas', 'por', 'qual', 'quanto', 'aumentar', 'posso', 'devo', 'melhor']);
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -2843,7 +2856,7 @@ async function askCoach(q) {
   const pending = { role: 'bot', text: '', pending: true }; S.chat.push(pending); render(); scrollChat();
   const done = () => { pending.pending = false; save(); render(); scrollChat(); };
   try {
-    const res = await fnCall({ op: 'chat', q, history, ctx: coachContext() });
+    const res = await fnCall({ op: 'chat', q, history, ctx: coachContext(q) });
     if (res.status === 429) {
       const j = await res.json().catch(() => ({}));
       if (TIER) { TIER.left = 0; setTier(TIER); }

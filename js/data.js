@@ -91,7 +91,7 @@ export const EVIDENCE = [
     do: 'Comece com uns 10 séries semanais por músculo. A maior parte do ganho vem até ~10–15; daí pra cima cada série a mais rende menos, e só vale se você recupera bem. Séries indiretas (ex.: tríceps no supino) contam como meia série.',
     why: 'Meta-análise mostrou relação dose-resposta: ≥10 séries/semana gera mais hipertrofia que menos. Meta-regressões mais recentes mostram retorno decrescente: o ganho continua subindo com mais séries, mas cada vez menos (curva que achata), com muita diferença entre pessoas. Não existe um número exato que sirva pra todo mundo.',
     level: 'A',
-    refs: ['Schoenfeld BJ, Ogborn D, Krieger JW (2017) J Sports Sci 35(11):1073–1082', 'Pelland JC et al. (2024) SportRxiv — pré-print, ainda sem revisão por pares']
+    refs: ['Schoenfeld BJ, Ogborn D, Krieger JW (2017) J Sports Sci 35(11):1073–1082', 'Pelland JC et al. (2026) Sports Med 56(2):481–505']
   },
   {
     id: 'freq', cat: 'Musculação', tags: ['frequencia', 'frequência', 'vezes', 'semana', 'full body', 'divisao'],
@@ -115,7 +115,7 @@ export const EVIDENCE = [
     do: 'Não. Termine as séries com 0–3 repetições na reserva (RIR). Ir à falha toda série aumenta a fadiga sem ganho extra claro, e atrapalha o resto da semana (outros treinos, esporte, trabalho).',
     why: 'Treinar até a falha não foi superior a parar perto dela para hipertrofia. Meta-regressões mostram que a hipertrofia melhora conforme se aproxima da falha, mas a força quase não depende disso.',
     level: 'A',
-    refs: ['Refalo MC et al. (2023) Sports Med 53(3):649–665', 'Robinson ZP et al. (2024) Sports Med — meta-regressões de RIR']
+    refs: ['Refalo MC et al. (2023) Sports Med 53(3):649–665', 'Robinson ZP et al. (2024) Sports Med 54(9):2209–2231']
   },
   {
     id: 'descanso', cat: 'Musculação', tags: ['descanso', 'intervalo', 'pausa'],
@@ -257,7 +257,7 @@ export const EVIDENCE = [
     id: 'refeicoes', cat: 'Nutrição', tags: ['refeicao', 'refeição', 'ceia', '3 em 3', 'frequencia', 'frequência', 'dormir', 'caseina', 'caseína'],
     title: 'Quantas refeições por dia?',
     do: 'Comer de 3 em 3 horas não é obrigatório: o total do dia é o que manda. Pra músculo, divida a proteína em 4 ou mais refeições de ~0,4 g/kg. Ceia com 30–40 g de proteína (iogurte, leite, cottage) ajuda quem precisa comer muito.',
-    why: 'Meta-análise não achou diferença de composição corporal entre comer poucas ou muitas vezes por dia. Já a síntese muscular responde melhor à proteína distribuída, e proteína antes de dormir aumentou ganhos de massa e força em treino de 12 semanas.',
+    why: 'Uma meta-análise não achou vantagem consistente em comer muitas vezes por dia: o pequeno benefício que apareceu vinha de um único estudo. Já o músculo responde melhor à proteína distribuída, e proteína antes de dormir aumentou ganhos de massa e força num treino de 12 semanas.',
     level: 'B',
     refs: ['Schoenfeld BJ, Aragon AA, Krieger JW (2015) Nutr Rev 73(2):69–82', 'Schoenfeld BJ, Aragon AA (2018) J Int Soc Sports Nutr 15:10', 'Snijders T et al. (2015) J Nutr 145(6):1178–1184']
   },
@@ -281,7 +281,7 @@ export const EVIDENCE = [
     id: 'sono', cat: 'Recuperação', tags: ['sono', 'dormir', 'recuperacao', 'recuperação', 'cansaco'],
     title: 'Sono é treino',
     do: 'Mire em 7–9 h. Horário regular, quarto escuro e sem tela na última hora ajudam.',
-    why: 'Revisão: privação de sono piora desempenho, tempo de reação e recuperação, além de mexer com fome e humor.',
+    why: 'Revisão em atletas: dormir pouco tende a piorar o raciocínio, o tempo de reação, o humor e a percepção de esforço, e pode atrapalhar o desempenho e a recuperação. O tamanho do efeito varia bastante entre os estudos.',
     level: 'B',
     refs: ['Fullagar HH et al. (2015) Sports Med 45(2):161–186']
   },
@@ -304,9 +304,9 @@ export const EVIDENCE = [
   {
     id: 'corrida-volume', cat: 'Corrida', tags: ['corrida', 'correr', 'volume', 'km', 'quilometragem', 'lesao', 'lesão', 'semana', 'aumentar', 'iniciante'],
     title: 'Quanto aumentar os km por semana',
-    do: 'Suba o volume de corrida aos poucos. Evite passar de ~30% acima do que vinha correndo nas últimas semanas, principalmente se você está começando.',
-    why: 'Num estudo com 873 corredores iniciantes, quem aumentou a distância semanal em mais de 30% teve mais lesões ligadas a volume (joelho, banda iliotibial, quadril) do que quem aumentou menos de 10%. A famosa "regra dos 10%" é mais conservadora do que a evidência exige, mas saltos grandes pesam.',
-    level: 'B',
+    do: 'Suba o volume de corrida aos poucos. Se você está começando, evite aumentar mais de ~30% em duas semanas.',
+    why: 'Num estudo que acompanhou 874 corredores iniciantes por 1 ano, quem aumentou a distância semanal em mais de 30% pareceu ter mais lesões ligadas a volume (joelho, canela, quadril) do que quem aumentou menos de 10%. A diferença ficou no limite da estatística, então trate como alerta, não como regra exata.',
+    level: 'C',
     refs: ['Nielsen RO et al. (2014) J Orthop Sports Phys Ther 44(10):739–747']
   },
   {
@@ -323,7 +323,7 @@ export const EVIDENCE = [
     do: 'Sim, mas o trabalho dele é mais segurar o tronco firme enquanto braços e pernas se mexem do que dobrar a coluna. Por isso o Tairen prioriza prancha, anti-rotação (Pallof) e rotação controlada. Crunch não é proibido, só não é essencial.',
     why: 'O core é o conjunto de músculos que estabiliza o tronco e passa força entre pernas e braços. Treinar isso melhora qualidades básicas como estabilidade e equilíbrio; o efeito no desempenho do esporte é variável.',
     level: 'B',
-    refs: ['The impact of core training on overall athletic performance in different sports: a comprehensive meta-analysis (2025) BMC Sports Sci Med Rehabil 17:112']
+    refs: ['Yu et al. (2025) BMC Sports Sci Med Rehabil 17:112']
   },
   {
     id: 'core-luta', cat: 'Core', tags: ['core', 'luta', 'soco', 'chute', 'potencia', 'potência', 'rotacao', 'rotação', 'boxe', 'muay', 'karate', 'karatê', 'abdominal'],
@@ -347,7 +347,7 @@ export const EVIDENCE = [
     do: 'Core não é prioridade pra correr melhor. O que mais melhora a economia de corrida é força com carga alta e saltos (pliometria). Faça core se gosta ou se tem dor lombar, sem esperar ganho de pace.',
     why: 'Numa meta-análise de métodos de força em corredores, carga alta, pliometria e combinados podem melhorar a economia; isometria e carga baixa não melhoraram. Estudos só de core dão resultado misto: um de 8 semanas em atletas universitários melhorou a economia, e um piloto sugeriu piora em ritmo forte.',
     level: 'B',
-    refs: ['Llanos-Lagos C et al. Sports Med, revisão sistemática com meta-análise sobre métodos de força e economia de corrida, doi:10.1007/s40279-023-01978-y', 'Hung KC et al. (2019) PLoS ONE 14(3):e0213158']
+    refs: ['Llanos-Lagos C et al. (2024) Sports Med 54(4):895–932', 'Hung KC et al. (2019) PLoS ONE 14(3):e0213158']
   },
   {
     id: 'core-lombar', cat: 'Core', tags: ['core', 'lombar', 'coluna', 'costas', 'dor', 'abdominal', 'prancha', 'saude', 'saúde'],
@@ -409,7 +409,7 @@ export const EVIDENCE = [
     id: 'aquecimento', cat: 'Mobilidade', tags: ['aquecimento', 'aquecer', 'antes do treino', 'serie leve', 'série leve'],
     title: 'Aquecer vale a pena',
     do: '10–12 min leves pra subir a temperatura, mobilidade das articulações do dia e 1–2 séries leves do primeiro exercício.',
-    why: 'Revisão sistemática: aquecimento melhorou o desempenho na maioria dos estudos analisados. Os casos sem melhora eram aquecimentos longos ou intensos demais, que cansam antes do treino.',
+    why: 'Meta-análise com 32 estudos: aquecer melhorou o desempenho em 79% das medidas analisadas, com pouco sinal de que atrapalhe. Os autores pedem mais estudos bem controlados.',
     level: 'B',
     refs: ['Fradkin AJ, Zazryn TR, Smoliga JM (2010) J Strength Cond Res 24(1):140–148']
   },
@@ -436,6 +436,294 @@ export const EVIDENCE = [
     why: 'Revisão grande (OMS) ligou 25–29 g de fibra por dia a menos mortalidade, doença do coração, diabetes tipo 2 e câncer de intestino, com benefício que continua acima disso. Ainda dá mais saciedade, o que ajuda quem está cortando calorias.',
     level: 'A',
     refs: ['Reynolds A et al. (2019) Lancet 393(10170):434–445']
+  },
+  {
+    id: 'amplitude-completa', cat: 'Musculação', novo: '2026-12-11', tags: ['amplitude', 'movimento', 'completo', 'agachamento', 'hipertrofia', 'força'],
+    title: 'Movimento completo ou pela metade?',
+    do: 'Faça o movimento na maior amplitude que você controla sem dor. Use meia repetição só como complemento.',
+    why: 'Meta-análise com 16 estudos: treinar com amplitude completa deu mais força e mais crescimento nos músculos das pernas do que fazer só um pedaço do movimento.',
+    level: 'A',
+    refs: ['Pallarés JG et al. (2021) Scand J Med Sci Sports 31(10):1866–1881']
+  },
+  {
+    id: 'ordem-exercicios', cat: 'Musculação', novo: '2026-12-11', tags: ['ordem', 'exercícios', 'prioridade', 'começo', 'treino', 'força'],
+    title: 'Qual exercício fazer primeiro',
+    do: 'Comece pelo exercício em que você mais quer ficar forte. Para ganhar músculo, a ordem pesa pouco.',
+    why: 'Meta-análise: a força subiu mais nos exercícios feitos no começo do treino. No crescimento muscular, começar pelos exercícios grandes ou pelos pequenos deu resultado parecido.',
+    level: 'A',
+    refs: ['Nunes JP et al. (2021) Eur J Sport Sci 21(2):149–157']
+  },
+  {
+    id: 'livre-ou-maquina', cat: 'Musculação', novo: '2026-12-11', tags: ['máquina', 'peso', 'livre', 'halter', 'barra', 'academia'],
+    title: 'Máquina ou peso livre?',
+    do: 'Use o que você gosta, tem à mão e consegue fazer bem. Se quer ficar forte num exercício específico, treine esse exercício.',
+    why: 'Meta-análise com 13 estudos e cerca de 1000 pessoas: músculo, salto e força ficaram parecidos. A diferença é que cada um fica mais forte no tipo de aparelho em que treinou.',
+    level: 'A',
+    refs: ['Haugen ME et al. (2023) BMC Sports Sci Med Rehabil 15:103']
+  },
+  {
+    id: 'velocidade-rep', cat: 'Musculação', novo: '2026-12-11', tags: ['velocidade', 'repetição', 'lento', 'rápido', 'cadência', 'hipertrofia'],
+    title: 'Repetição lenta dá mais músculo?',
+    do: 'Desça com controle e suba firme. Não precisa fazer câmera lenta.',
+    why: 'Meta-análise: repetições que duram de meio segundo até 8 segundos deram crescimento parecido. Muito lento, acima de 10 segundos, pareceu pior, mas há poucos estudos sobre isso.',
+    level: 'A',
+    refs: ['Schoenfeld BJ, Ogborn DI, Krieger JW (2015) Sports Med 45(4):577–585']
+  },
+  {
+    id: 'superserie', cat: 'Musculação', novo: '2026-12-11', tags: ['superset', 'supersérie', 'tempo', 'curto', 'treino', 'rápido', 'bi-set'],
+    title: 'Pouco tempo? Faça supersérie',
+    do: 'Alterne dois exercícios de músculos opostos (ex.: supino e remada) com pouco descanso entre eles.',
+    why: 'Meta-análise com 19 estudos: a supersérie encurta o treino sem perder volume, força ou músculo. Cansa mais, e juntar músculos opostos funciona melhor do que juntar dois exercícios do mesmo músculo.',
+    level: 'A',
+    refs: ['Zhang X et al. (2025) Sports Med 55(4):953–975']
+  },
+  {
+    id: 'mulher-musculacao', cat: 'Musculação', novo: '2026-12-11', tags: ['mulher', 'feminino', 'hipertrofia', 'força', 'diferença'],
+    title: 'Mulher ganha músculo igual?',
+    do: 'Mulher pode treinar com a mesma seriedade e o mesmo método: progressão, esforço e constância.',
+    why: 'Meta-análise: seguindo o mesmo treino, homens e mulheres tiveram crescimento muscular e ganho de força nas pernas parecidos. Nos braços e no tronco, o ganho relativo de força das mulheres foi até maior.',
+    level: 'A',
+    refs: ['Roberts BM, Nuckols G, Krieger JW (2020) J Strength Cond Res 34(5):1448–1460']
+  },
+  {
+    id: 'oms-minimo', cat: 'Saúde', novo: '2026-12-11', tags: ['oms', 'minutos', 'semana', 'atividade', 'física', 'mínimo', 'cardio', 'saúde'],
+    title: 'Quanto exercício a OMS recomenda',
+    do: 'Adultos: 150 a 300 minutos por semana de exercício moderado (ou 75 a 150 de intenso), mais fortalecimento muscular. Pouco já é melhor que nada.',
+    why: 'É a diretriz oficial da Organização Mundial da Saúde, feita a partir de revisões de muitos estudos. Ela também pede para passar menos tempo parado.',
+    level: 'A',
+    refs: ['Bull FC et al. (2020) Br J Sports Med 54(24):1451–1462']
+  },
+  {
+    id: 'passos-dia', cat: 'Saúde', novo: '2026-12-11', tags: ['passos', 'caminhada', 'andar', 'dia', 'mortalidade', '10000'],
+    title: 'Precisa mesmo de 10 mil passos?',
+    do: 'Ande mais do que anda hoje. Para quem tem menos de 60 anos, 8 a 10 mil passos é um bom alvo; acima de 60, 6 a 8 mil.',
+    why: 'Análise de 15 grupos com mais de 47 mil adultos: quem andava mais morreu menos no período, e o ganho foi parando de crescer nessas faixas. É uma associação: não prova sozinha que os passos são a causa.',
+    level: 'C',
+    refs: ['Paluch AE et al. (2022) Lancet Public Health 7(3):e219–e228']
+  },
+  {
+    id: 'sentado-demais', cat: 'Saúde', novo: '2026-12-11', tags: ['sentado', 'sedentário', 'trabalho', 'cadeira', 'parado'],
+    title: 'Passa o dia sentado?',
+    do: 'Garanta uns 30 a 40 minutos por dia de movimento que acelere a respiração, como caminhada rápida ou treino.',
+    why: 'Dados medidos por sensor mostraram que ficar muito sentado se liga a maior risco de morte em quem se mexe pouco, e que esses minutos de atividade reduzem bastante essa ligação.',
+    level: 'C',
+    refs: ['Ekelund U et al. (2020) Br J Sports Med 54(24):1499–1506']
+  },
+  {
+    id: 'minutos-intensos', cat: 'Saúde', novo: '2026-12-11', tags: ['escada', 'pressa', 'intenso', 'curto', 'minuto', 'sem', 'tempo'],
+    title: 'Um minuto puxado já conta',
+    do: 'Sem tempo? Suba escada rápido ou ande depressa por 1 ou 2 minutos, algumas vezes no dia.',
+    why: 'Num estudo com 25 mil pessoas que não faziam exercício, cerca de 3 desses esforços curtos por dia se ligaram a um risco de morte perto de 40% menor. A idade média era 62 anos e o estudo é observacional.',
+    level: 'C',
+    refs: ['Stamatakis E et al. (2022) Nat Med 28(12):2521–2529']
+  },
+  {
+    id: 'folego-saude', cat: 'Saúde', novo: '2026-12-11', tags: ['fôlego', 'condicionamento', 'vo2', 'cardio', 'coração', 'longevidade'],
+    title: 'Fôlego é saúde',
+    do: 'Treine o fôlego toda semana: corrida, bike, natação, corda ou rounds. Qualquer melhora já ajuda.',
+    why: 'Um resumo de várias meta-análises viu que pessoas com bom condicionamento têm cerca de metade do risco de morte de quem tem condicionamento baixo. A certeza dos dados vai de muito baixa a moderada.',
+    level: 'C',
+    refs: ['Lang JJ et al. (2024) Br J Sports Med 58(10):556–566']
+  },
+  {
+    id: 'forca-longevidade', cat: 'Saúde', novo: '2026-12-11', tags: ['musculação', 'saúde', 'coração', 'diabetes', 'câncer', 'longevidade'],
+    title: 'Força protege a saúde',
+    do: 'Reserve pelo menos 30 a 60 minutos por semana para fortalecer os músculos.',
+    why: 'Meta-análise com 16 estudos: fazer fortalecimento muscular se ligou a 10 a 17% menos risco de morte, doença do coração, diabetes e câncer. O maior ganho apareceu perto de 30 a 60 minutos semanais.',
+    level: 'C',
+    refs: ['Momma H et al. (2022) Br J Sports Med 56(13):755–763']
+  },
+  {
+    id: 'humor-exercicio', cat: 'Saúde', novo: '2026-12-11', tags: ['ansiedade', 'depressão', 'estresse', 'humor', 'mente'],
+    title: 'Exercício ajuda a cabeça',
+    do: 'Use o treino como aliado contra estresse, ansiedade e tristeza. Ele soma ao tratamento, não substitui médico nem psicólogo.',
+    why: 'Resumo de 97 revisões com mais de mil estudos: atividade física melhorou sintomas de depressão, ansiedade e sofrimento emocional. A qualidade de muitas dessas revisões é limitada.',
+    level: 'B',
+    refs: ['Singh B et al. (2023) Br J Sports Med 57(18):1203–1209']
+  },
+  {
+    id: 'idoso-forca', cat: 'Saúde', novo: '2026-12-11', tags: ['idoso', 'velhice', 'pais', 'avós', 'sarcopenia', 'força', 'terceira', 'idade'],
+    title: 'Nunca é tarde pra fazer força',
+    do: 'Pessoas mais velhas devem treinar força, com orientação e aumentando aos poucos.',
+    why: 'A posição oficial da associação americana de força e condicionamento (NSCA) mostra que o treino combate a perda de músculo e força da idade e ajuda na mobilidade e na independência.',
+    level: 'A',
+    refs: ['Fragala MS et al. (2019) J Strength Cond Res 33(8):2019–2052']
+  },
+  {
+    id: 'calor-treino', cat: 'Saúde', novo: '2026-12-11', tags: ['calor', 'quente', 'verão', 'sol', 'desidratação', 'aclimatar'],
+    title: 'Treino no calor',
+    do: 'No calor, vá com menos intensidade nos primeiros dias e aumente ao longo de 1 a 2 semanas. Comece o treino já hidratado. Se sentir tontura ou confusão, pare.',
+    why: 'Consenso internacional: se acostumar ao calor aos poucos é a medida que mais reduz o estresse no corpo e protege o desempenho.',
+    level: 'A',
+    refs: ['Racinais S et al. (2015) Sports Med 45(7):925–938']
+  },
+  {
+    id: 'sono-horas', cat: 'Recuperação', novo: '2026-12-11', tags: ['sono', 'dormir', 'horas', 'descanso'],
+    title: 'Quantas horas dormir',
+    do: 'Adultos de 18 a 60 anos: durma pelo menos 7 horas por noite, com regularidade.',
+    why: 'É o consenso das duas principais entidades americanas de medicina do sono. Dormir menos que isso com frequência se liga a mais problemas de saúde.',
+    level: 'A',
+    refs: ['Watson NF et al. (2015) Sleep 38(6):843–844']
+  },
+  {
+    id: 'noite-mal-dormida', cat: 'Recuperação', novo: '2026-12-11', tags: ['noite', 'mal', 'dormida', 'insônia', 'desempenho', 'manhã'],
+    title: 'Dormiu mal e tem treino?',
+    do: 'Treine mesmo assim se estiver bem, mas espere render um pouco menos. Se der, prefira de manhã.',
+    why: 'Meta-análise com 69 estudos: perder sono reduziu o desempenho em cerca de 7% em média, em todos os tipos de exercício. Tarefas feitas de manhã sofreram menos.',
+    level: 'A',
+    refs: ['Craven J et al. (2022) Sports Med 52(11):2669–2690']
+  },
+  {
+    id: 'cafe-e-sono', cat: 'Recuperação', novo: '2026-12-11', tags: ['café', 'cafeína', 'pré-treino', 'sono', 'noite'],
+    title: 'Café atrapalha o sono até quando',
+    do: 'Tome o último café umas 9 horas antes de deitar. Pré-treino forte, mais cedo ainda: cerca de 13 horas.',
+    why: 'Meta-análise com 24 estudos: cafeína tirou em média 45 minutos de sono. Os horários são para um café comum (cerca de 107 mg) e uma dose de pré-treino (cerca de 217 mg).',
+    level: 'A',
+    refs: ['Gardiner C et al. (2023) Sleep Med Rev 69:101764']
+  },
+  {
+    id: 'alcool-treino', cat: 'Recuperação', novo: '2026-12-11', tags: ['álcool', 'bebida', 'cerveja', 'festa', 'recuperação', 'músculo'],
+    title: 'Bebida depois do treino',
+    do: 'Evite beber muito depois de treinar. Comer proteína ajuda, mas não anula o efeito do álcool.',
+    why: 'Estudo pequeno (8 homens), com dose alta, cerca de 12 doses: a construção de músculo caiu 24% mesmo tomando proteína junto.',
+    level: 'B',
+    refs: ['Parr EB et al. (2014) PLoS ONE 9(2):e88384']
+  },
+  {
+    id: 'massagem-dor', cat: 'Recuperação', novo: '2026-12-11', tags: ['massagem', 'dor', 'muscular', 'tardia', 'cansaço'],
+    title: 'Massagem alivia a dor do treino',
+    do: 'Se a dor e o cansaço incomodam, massagem é uma boa opção. Não é obrigatória.',
+    why: 'Meta-análise comparando várias técnicas: a massagem foi a que mais reduziu a dor muscular tardia e a sensação de cansaço.',
+    level: 'B',
+    refs: ['Dupuy O et al. (2018) Front Physiol 9:403']
+  },
+  {
+    id: 'banho-gelo', cat: 'Recuperação', novo: '2026-12-11', tags: ['banho', 'gelo', 'água', 'fria', 'imersão', 'crioterapia'],
+    title: 'Banho de gelo depois da musculação?',
+    do: 'Se o objetivo é ficar mais forte, não faça banho de gelo como rotina logo após a musculação. Deixe para períodos de competição.',
+    why: 'Meta-análise: usar água fria com frequência depois do treino de força diminuiu os ganhos de força e potência. No treino de resistência não houve esse prejuízo.',
+    level: 'A',
+    refs: ['Malta ES et al. (2021) Sports Med 51(1):161–174']
+  },
+  {
+    id: 'rolo-liberacao', cat: 'Recuperação', novo: '2026-12-11', tags: ['rolo', 'liberação', 'miofascial', 'foam', 'roller', 'aquecimento'],
+    title: 'Rolo de liberação funciona?',
+    do: 'Pode usar no aquecimento para ganhar um pouco de amplitude, ou depois se aliviar a dor. Não espere milagre.',
+    why: 'Meta-análise: os efeitos são pequenos, às vezes quase nulos. Os mais úteis são um ganho em flexibilidade e tiro de corrida, e menos sensação de dor.',
+    level: 'B',
+    refs: ['Wiewelhove T et al. (2019) Front Physiol 10:376']
+  },
+  {
+    id: 'overtraining', cat: 'Recuperação', novo: '2026-12-11', tags: ['overtraining', 'excesso', 'treino', 'cansaço', 'queda', 'rendimento'],
+    title: 'Sinais de que passou do ponto',
+    do: 'Cansaço que não passa, rendimento caindo por semanas e humor ruim são sinal para reduzir o treino e procurar um profissional.',
+    why: 'Consenso europeu e americano: não existe um exame único que confirme o excesso de treino. É preciso descartar doença, pouca comida e falta de nutrientes.',
+    level: 'A',
+    refs: ['Meeusen R et al. (2013) Med Sci Sports Exerc 45(1):186–205']
+  },
+  {
+    id: 'nordico-posterior', cat: 'Prevenção de lesões', novo: '2026-12-11', tags: ['posterior', 'coxa', 'nórdico', 'lesão', 'estiramento', 'corrida', 'chute'],
+    title: 'Proteja o posterior da coxa',
+    do: 'Inclua a flexão nórdica no treino, começando com poucas repetições.',
+    why: 'Meta-análise: programas com a flexão nórdica cortaram mais ou menos pela metade as lesões no posterior da coxa, em vários esportes.',
+    level: 'A',
+    refs: ['van Dyk N, Behan FP, Whiteley R (2019) Br J Sports Med 53(21):1362–1370']
+  },
+  {
+    id: 'equilibrio-tornozelo', cat: 'Prevenção de lesões', novo: '2026-12-11', tags: ['tornozelo', 'torção', 'equilíbrio', 'propriocepção'],
+    title: 'Menos torção no tornozelo',
+    do: 'Treine equilíbrio algumas vezes por semana, por exemplo ficando num pé só e evoluindo para superfícies instáveis.',
+    why: 'Meta-análise com atletas: o treino de equilíbrio reduziu as torções de tornozelo em 38%.',
+    level: 'A',
+    refs: ['de Vasconcelos GS et al. (2018) Clin Rehabil 32(12):1581–1590']
+  },
+  {
+    id: 'protetor-bucal', cat: 'Prevenção de lesões', novo: '2026-12-11', tags: ['protetor', 'bucal', 'dente', 'boca', 'sparring', 'luta', 'soco'],
+    title: 'Protetor bucal sempre',
+    do: 'Em sparring e em qualquer treino com contato, use protetor bucal.',
+    why: 'Meta-análise: quem não usa teve cerca de 2 vezes mais risco de lesão na boca e no rosto. Contra concussão a proteção não ficou comprovada.',
+    level: 'A',
+    refs: ['Knapik JJ et al. (2019) Sports Med 49(8):1217–1232']
+  },
+  {
+    id: 'foco-no-alvo', cat: 'Técnica e mente', novo: '2026-12-11', tags: ['aprender', 'técnica', 'foco', 'atenção', 'alvo', 'golpe', 'movimento'],
+    title: 'Pense no alvo, não no braço',
+    do: 'Ao aprender um movimento, foque no efeito: “acerte a luva”, “empurre o chão”, em vez de “estique o cotovelo”.',
+    why: 'Meta-análises com mais de 70 estudos: prestar atenção no resultado do movimento melhora o desempenho e o aprendizado mais do que prestar atenção nas partes do corpo.',
+    level: 'A',
+    refs: ['Chua LK et al. (2021) Psychol Bull 147(6):618–645']
+  },
+  {
+    id: 'treino-mental', cat: 'Técnica e mente', novo: '2026-12-11', tags: ['imaginar', 'visualização', 'mental', 'treino', 'parado', 'lesionado'],
+    title: 'Treinar na imaginação',
+    do: 'Quando não puder treinar, imagine o movimento com detalhes por alguns minutos. É um complemento, não substitui o treino.',
+    why: 'Meta-análise: só imaginar o exercício aumentou a força em comparação a não fazer nada, mas bem menos do que treinar de verdade.',
+    level: 'B',
+    refs: ['Paravlic AH et al. (2018) Sports Med 48(5):1165–1187']
+  },
+  {
+    id: 'corrida-cadencia', cat: 'Corrida', novo: '2026-12-11', tags: ['cadência', 'passada', 'passos', 'por', 'minuto', 'joelho', 'impacto'],
+    title: 'Passadas mais curtas',
+    do: 'Se o joelho incomoda, experimente dar passos um pouco mais curtos e rápidos. Mude aos poucos. Dor que continua precisa de avaliação.',
+    why: 'Revisão com meta-análise: aumentar o número de passos por minuto tende a reduzir a carga em tornozelo, joelho e quadril. Ainda não há prova de que isso evite lesões.',
+    level: 'B',
+    refs: ['Anderson LM et al. (2022) Sports Med Open 8:112']
+  },
+  {
+    id: 'proteina-vegetal', cat: 'Nutrição', novo: '2026-12-11', tags: ['proteína', 'vegetal', 'vegano', 'vegetariano', 'soja'],
+    title: 'Proteína vegetal constrói músculo?',
+    do: 'Pode construir, sim. Se você come pouca ou nenhuma proteína animal, capriche na quantidade total e varie as fontes.',
+    why: 'Uma meta-análise viu que a proteína de soja deu ganhos parecidos com os do whey. Outra, juntando várias fontes, viu uma pequena vantagem da proteína animal em massa magra, principalmente antes dos 50 anos.',
+    level: 'A',
+    refs: ['Messina M et al. (2018) Int J Sport Nutr Exerc Metab 28(6):674–685', 'Lim MT et al. (2021) Nutrients 13(2):661']
+  },
+  {
+    id: 'creatina-rins', cat: 'Suplementos', novo: '2026-12-11', tags: ['creatina', 'rim', 'rins', 'exame', 'creatinina', 'segurança'],
+    title: 'Creatina faz mal pro rim?',
+    do: 'Em pessoas saudáveis, as doses estudadas não prejudicaram os rins. Quem tem doença renal deve falar com o médico antes. Avise que usa creatina ao fazer exame.',
+    why: 'Meta-análises: a creatinina do exame de sangue pode subir um pouco, mas a filtração dos rins não mudou.',
+    level: 'A',
+    refs: ['de Souza E Silva A et al. (2019) J Ren Nutr 29(6):480–489', 'Naeini EK et al. (2025) BMC Nephrol 26:622']
+  },
+  {
+    id: 'creatina-cabelo', cat: 'Suplementos', novo: '2026-12-11', tags: ['creatina', 'cabelo', 'queda', 'calvície', 'dht'],
+    title: 'Creatina faz cair cabelo?',
+    do: 'Pelo que se testou até agora, não.',
+    why: 'Num ensaio de 12 semanas com 38 pessoas, a creatina não mudou o hormônio ligado à calvície (DHT) nem os fios, comparada com placebo. É um estudo pequeno e curto.',
+    level: 'B',
+    refs: ['Lak M et al. (2025) J Int Soc Sports Nutr 22(sup1):2495229']
+  },
+  {
+    id: 'bicarbonato', cat: 'Suplementos', novo: '2026-12-11', tags: ['bicarbonato', 'sódio', 'resistência', 'round', 'luta', 'suplemento'],
+    title: 'Bicarbonato de sódio no esforço intenso',
+    do: 'É para quem compete. Não use por conta própria: costuma dar desconforto na barriga e tem muito sódio, o que é risco para quem tem pressão alta ou problema no rim. Fale com um nutricionista.',
+    why: 'A sociedade internacional de nutrição esportiva (ISSN) conclui que melhora esforços fortes de 30 segundos a 12 minutos, inclusive em lutas.',
+    level: 'A',
+    refs: ['Grgic J et al. (2021) J Int Soc Sports Nutr 18:61']
+  },
+  {
+    id: 'bcaa', cat: 'Suplementos', novo: '2026-12-11', tags: ['bcaa', 'aminoácidos', 'leucina', 'suplemento'],
+    title: 'Vale comprar BCAA?',
+    do: 'Se você já come proteína suficiente, economize o dinheiro.',
+    why: 'Para construir músculo o corpo precisa de todos os aminoácidos essenciais. Uma revisão concluiu que tomar só BCAA não aumenta a construção de músculo.',
+    level: 'B',
+    refs: ['Wolfe RR (2017) J Int Soc Sports Nutr 14:30']
+  },
+  {
+    id: 'vitamina-d', cat: 'Suplementos', novo: '2026-12-11', tags: ['vitamina', 'd', 'força', 'músculo', 'suplemento', 'sol'],
+    title: 'Vitamina D dá força?',
+    do: 'Não tome esperando ganhar força. Suplemente se um exame mostrar falta e o profissional indicar.',
+    why: 'Meta-análise de ensaios com placebo em pessoas que não eram atletas: a vitamina D não melhorou a saúde muscular.',
+    level: 'A',
+    refs: ['Bislev LS et al. (2021) J Bone Miner Res 36(9):1651–1660']
+  },
+  {
+    id: 'multivitaminico', cat: 'Suplementos', novo: '2026-12-11', tags: ['multivitamínico', 'polivitamínico', 'vitaminas', 'saúde'],
+    title: 'Multivitamínico faz viver mais?',
+    do: 'Priorize comida variada. Multivitamínico faz sentido quando um profissional vê alguma falta.',
+    why: 'Estudo com cerca de 390 mil adultos saudáveis nos EUA: quem tomava multivitamínico todo dia não morreu menos.',
+    level: 'C',
+    refs: ['Loftfield E et al. (2024) JAMA Netw Open 7(6):e2418729']
   }
 ];
 
