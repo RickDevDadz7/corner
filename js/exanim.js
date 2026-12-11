@@ -1083,7 +1083,7 @@ export function exThumb(ex, body) {
   const d = comCor(demoOf(ex)); if (!d) return '';
   if (d.flat) return flatSVG(d.flat[1].p, d);
   const f = d.frames[Math.min(1, d.frames.length - 1)].p, J = solve(f);
-  return draw(J, { cor: d.cor, gloves: d.gloves, cam: d.cam, ox: d.ox, act: d.act, tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) });
+  return draw(J, { cor: d.cor, gloves: d.gloves, cam: d.cam, ox: d.ox, act: [...(d.act || []), ...(f._act ? f._act.split(' ') : [])], tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) });
 }
 // calcula uma vez a cor de cada membro (e a da segunda vista, se tiver)
 function comCor(d) {

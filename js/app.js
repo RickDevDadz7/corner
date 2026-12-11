@@ -2695,7 +2695,8 @@ function figCss() {
     let rules; try { rules = sh.cssRules; } catch { continue; }
     for (const r of rules) {
       let sel = r.selectorText; if (!sel || !sel.includes('.fig')) continue;
-      if (sel.includes('data-theme')) { if (!dark) continue; sel = sel.replace(/:root\[data-theme="?dark"?\]\s*/g, ''); }
+      // no tema escuro, troca o ":root[...]" por um peso igual, senão a cor clara (que vem depois no arquivo) ganha na miniatura
+      if (sel.includes('data-theme')) { if (!dark) continue; sel = sel.replace(/:root\[data-theme="?dark"?\]\s+([^\s,>]+)/g, '$1:not(.z1):not(.z2)'); }
       out += `${sel}{${r.style.cssText}}`;
     }
   }
@@ -3007,12 +3008,18 @@ function go(force, voltando) {
   const h = location.hash;
   if (!force && rendered === h) return;
   const changed = h !== lastHash, y = window.scrollY;
-  if (changed && lastHash !== null) ROLAGEM.set(lastHash, y);
+  if (changed && lastHash !== null) ROLAGEM.set(lastHash, { y, abertos: [...document.querySelectorAll('#app details')].map(d => d.open) });
   rendered = lastHash = h; render();
   if (!changed) window.scrollTo(0, y);
-  else if (!/conta/.test(h)) window.scrollTo(0, voltando && /^#(tecnicas|exercicios|esporte|treino|mobilidade|rotina)/.test(h) ? ROLAGEM.get(h) || 0 : 0);
+  else if (!/conta/.test(h)) {
+    const antes = voltando ? ROLAGEM.get(h) : null;
+    if (antes) document.querySelectorAll('#app details').forEach((d, i) => { if (antes.abertos[i]) d.open = true; });
+    window.scrollTo(0, antes?.y || 0);
+  }
 }
-window.addEventListener('hashchange', go);
+window.addEventListener('hashchange', () => go());
+// trocou de tema (botão, Perfil ou o próprio celular): as miniaturas são imagens prontas, então desenha de novo
+new MutationObserver(() => { if (document.querySelector('#app img[src^="data:image/svg"]')) render(); }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   e.preventDefault();
@@ -3629,7 +3636,7 @@ let pendingLogin = false;
       setTimeout(() => toast(m), 300);
     }
   } catch (e) { }
-  rendered = location.hash; render();
+  rendered = lastHash = location.hash; render(); // lastHash: guarda a rolagem já na primeira vez que sair da tela
   updCheck();
   // tutorial: aparece uma vez pra quem já tem perfil e ainda não viu (pode rever no Perfil)
   if (!cloud.user()) setTimeout(maybeTour, 900);
