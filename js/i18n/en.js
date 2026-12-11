@@ -4467,5 +4467,9 @@ export default {
 "Por tema": "By topic",
 "Novas ({0})": "New ({0})",
 "{0} carta": "{0} card",
-"{0} novas": "{0} new"
+"{0} novas": "{0} new",
+"Cartas revisadas com base nos estudos citados em cada uma.": "Cards reviewed against the studies cited in each one.",
+"Já foi baixada. Entra sozinha na próxima vez que abrir.": "Already downloaded. It applies itself next time you open the app.",
+"Usar agora": "Use now",
+"O app baixa sozinho quando tiver internet.": "The app downloads it by itself when you are online."
 };

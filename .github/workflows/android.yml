@@ -37,5 +37,8 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk tairen-teste.apk
           gh release view apk-teste >/dev/null 2>&1 || gh release create apk-teste --prerelease --title "TAIREN — APK de teste" --notes "Versão de teste, atualizada sozinha a cada mudança no app."
           gh release upload apk-teste tairen-teste.apk --clobber
-          # o app lê este número pra saber que tem versão nova
-          gh release edit apk-teste --notes "Versão de teste, atualizada sozinha a cada mudança no app. build: ${{ github.run_number }}"
+          # pacote com as telas: o app baixa isto sozinho, sem precisar instalar APK de novo
+          (cd www && zip -qr ../tairen-web.zip .)
+          gh release upload apk-teste tairen-web.zip --clobber
+          # o app lê estes números: versão nova, APK mínimo exigido e a conferência do arquivo
+          gh release edit apk-teste --notes "Versão de teste, atualizada sozinha a cada mudança no app. build: ${{ github.run_number }} min: $(cat scripts/apk-min.txt) sha: $(sha256sum tairen-web.zip | cut -d' ' -f1)"

@@ -4286,5 +4286,9 @@ export default {
 "Novo": "Nuevo",
 "Novas ({0})": "Nuevas ({0})",
 "{0} carta": "{0} tarjeta",
-"{0} novas": "{0} nuevas"
+"{0} novas": "{0} nuevas",
+"Cartas revisadas com base nos estudos citados em cada uma.": "Tarjetas revisadas con base en los estudios citados en cada una.",
+"Já foi baixada. Entra sozinha na próxima vez que abrir.": "Ya se descargó. Se aplica sola la próxima vez que abras la app.",
+"Usar agora": "Usar ahora",
+"O app baixa sozinho quando tiver internet.": "La app la descarga sola cuando haya internet."
 };

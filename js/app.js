@@ -6,40 +6,81 @@ import { hasDemo, exThumb, exAnimate, demoSteps } from './exanim.js';
 import { cloud } from './cloud.js';
 // rodando dentro do app Android (Capacitor) e não no navegador
 const NATIVE = !!window.Capacitor?.isNativePlatform?.();
-// aviso de versão nova (só no app Android): compara o número do pacote instalado com o da última versão publicada
-const UPD = { apk: 'https://github.com/RickDevDadz7/corner/releases/download/apk-teste/tairen-teste.apk',
-  api: 'https://api.github.com/repos/RickDevDadz7/corner/releases/tags/apk-teste', KEY: 'tairen:upd', mine: 0, latest: 0 };
+// atualização (só no app Android). O app baixa as telas novas sozinho e troca na próxima vez que abrir;
+// só quando muda a parte nativa (scripts/apk-min.txt) é preciso baixar o APK de novo.
+const REL = 'https://github.com/RickDevDadz7/corner/releases/download/apk-teste/';
+const UPD = { apk: REL + 'tairen-teste.apk', web: REL + 'tairen-web.zip',
+  api: 'https://api.github.com/repos/RickDevDadz7/corner/releases/tags/apk-teste', KEY: 'tairen:upd', mine: 0, latest: 0, min: 0, sha: '', ready: '', busy: false, needApk: false };
+const OTA = () => window.Capacitor?.Plugins?.CapacitorUpdater;
 const updNew = () => UPD.mine > 0 && UPD.latest > UPD.mine;
-async function updCheck(force = false) {
-  if (!NATIVE) return;
-  try { if (!UPD.mine) UPD.mine = +(await (await fetch('build.json', { cache: 'no-store' })).json()).build || 0; } catch (e) { return; }
-  if (!UPD.mine) return;
-  let c = {}; try { c = JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { }
-  if (!force && c.t && Date.now() - c.t < 3 * 3600e3) { UPD.latest = +c.b || 0; if (updNew()) render(); return; }
+const updAuto = () => !!OTA() && !UPD.needApk;
+const updSaved = () => { try { return JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { return {}; } };
+async function updMine() { if (!UPD.mine) try { UPD.mine = +(await (await fetch('build.json', { cache: 'no-store' })).json()).build || 0; } catch (e) { } return UPD.mine; }
+// ao abrir: avisa o plugin que esta versão funciona (senão ele volta pra anterior) e aplica a que já foi baixada
+async function updStart() {
+  const o = OTA(); if (!o) return;
   try {
-    const j = await (await fetch(UPD.api, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })).json();
-    const b = +(/build:\s*(\d+)/.exec(j?.body || '') || [])[1] || 0;
-    UPD.latest = b; localStorage.setItem(UPD.KEY, JSON.stringify({ ...c, t: Date.now(), b }));
-    if (updNew() || force) render();
+    await o.notifyAppReady();
+    if (!await updMine()) return;
+    const { bundles = [] } = await o.list();
+    const b = bundles.filter(x => x.status === 'pending' && +x.version > UPD.mine).sort((x, y) => y.version - x.version)[0];
+    if (b) await o.set({ id: b.id }); // recarrega já na versão nova
   } catch (e) { }
 }
-function updOpen() {
+async function updCheck(force = false) {
+  if (!NATIVE || !await updMine()) return;
+  let c = updSaved();
+  if (force || !c.t || Date.now() - c.t >= 3 * 3600e3) {
+    try {
+      const j = await (await fetch(UPD.api, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })).json();
+      const pega = re => (re.exec(j?.body || '') || [])[1];
+      const b = +pega(/build:\s*(\d+)/) || 0;
+      if (b) { c = { ...c, t: Date.now(), b, m: +pega(/min:\s*(\d+)/) || 0, s: pega(/sha:\s*([0-9a-f]{64})/) || '' }; localStorage.setItem(UPD.KEY, JSON.stringify(c)); }
+    } catch (e) { }
+  }
+  UPD.latest = +c.b || 0; UPD.min = +c.m || 0; UPD.sha = c.s || '';
+  if (updNew()) await updDownload();
+  if (updNew() || force) updPaint();
+}
+// só redesenha nas telas que mostram o aviso, pra não atrapalhar quem está no meio de um treino
+const updPaint = () => { if (/^(|#|#hoje|#perfil)$/.test(location.hash)) render(); };
+async function updDownload() {
+  const o = OTA(); if (!o || UPD.ready || UPD.busy) return;
+  UPD.busy = true;
+  try {
+    const apk = +(await window.Capacitor.Plugins.App.getInfo()).build || 0;
+    if (apk < UPD.min) UPD.needApk = true;
+    else {
+      const v = String(UPD.latest), { bundles = [] } = await o.list(), ja = bundles.filter(x => x.version === v);
+      if (ja.some(x => x.status === 'error')) UPD.needApk = true; // essa versão já falhou aqui: oferece o APK
+      else {
+        const b = ja.find(x => x.status === 'pending') || await o.download({ url: `${UPD.web}?v=${v}`, version: v, ...(UPD.sha ? { checksum: UPD.sha } : {}) });
+        UPD.ready = b.id;
+      }
+    }
+  } catch (e) { } // sem internet: tenta de novo na próxima vez
+  UPD.busy = false;
+}
+async function updOpen() {
+  if (UPD.ready) { try { await OTA().set({ id: UPD.ready }); return; } catch (e) { UPD.ready = ''; UPD.needApk = true; updPaint(); } }
   try { if (window.Capacitor?.Plugins?.Browser) { window.Capacitor.Plugins.Browser.open({ url: UPD.apk }); return; } } catch (e) { }
   window.open(UPD.apk, '_blank');
 }
 function updBanner() {
-  if (!updNew()) return '';
-  let c = {}; try { c = JSON.parse(localStorage.getItem(UPD.KEY) || '{}'); } catch (e) { }
-  if (c.no === UPD.latest) return '';
-  return `<div class="card updcard row between" id="h-upd"><div><b>Nova versão do Tairen</b><br><small class="muted">Baixe e instale por cima: seus dados continuam.</small></div>
-    <div class="row gap"><button class="btn small primary" data-act="updGet">Atualizar</button><button class="linkbtn" data-act="updNo" aria-label="Agora não">×</button></div></div>`;
+  if (!updNew() || (updAuto() && !UPD.ready)) return '';
+  if (updSaved().no === UPD.latest) return '';
+  return `<div class="card updcard row between" id="h-upd"><div><b>Nova versão do Tairen</b><br><small class="muted">${UPD.ready ? 'Já foi baixada. Entra sozinha na próxima vez que abrir.' : 'Baixe e instale por cima: seus dados continuam.'}</small></div>
+    <div class="row gap"><button class="btn small primary" data-act="updGet">${UPD.ready ? 'Usar agora' : 'Atualizar'}</button><button class="linkbtn" data-act="updNo" aria-label="Agora não">×</button></div></div>`;
 }
 function updCard() {
   if (!NATIVE) return '';
+  const botao = !updNew() ? '<button class="btn small block" data-act="updCheck">Procurar atualização</button>'
+    : UPD.ready ? '<button class="btn small block primary" data-act="updGet">Usar agora</button><small class="muted">Já foi baixada. Entra sozinha na próxima vez que abrir.</small>'
+    : updAuto() ? '<button class="btn small block" data-act="updCheck">Procurar atualização</button><small class="muted">O app baixa sozinho quando tiver internet.</small>'
+    : '<button class="btn small block primary" data-act="updGet">Baixar atualização</button><small class="muted">O navegador baixa o arquivo. Abra e toque em Atualizar: seus dados continuam.</small>';
   return `<div class="card" id="p-upd"><h3>Versão do app</h3>
     <p class="small">${UPD.mine ? `Versão instalada: ${UPD.mine}.` : ''} ${updNew() ? `<b>Versão ${UPD.latest} disponível.</b>` : UPD.latest ? 'Você está na versão mais nova.' : ''}</p>
-    ${updNew() ? '<button class="btn small block primary" data-act="updGet">Baixar atualização</button><small class="muted">O navegador baixa o arquivo. Abra e toque em Atualizar: seus dados continuam.</small>'
-      : '<button class="btn small block" data-act="updCheck">Procurar atualização</button>'}</div>`;
+    ${botao}</div>`;
 }
 import { startScan, lookupBarcode } from './scan.js';
 import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library, musclesOf, fmtRest, repsOf, restOf } from './routine.js';
@@ -540,12 +581,10 @@ function scienceOfDay() {
   const list = EV.filter(e => e.cat === cat);
   return list[Math.floor(n / cats.length) % list.length];
 }
-const readMin = e => Math.max(1, Math.round((e.do + ' ' + e.why).split(/\s+/).length / 180));
 function scienceCard(e) {
   if (!e) return '';
-  return `<details class="card ev sci" id="h-sci" ${S.ui.sci === today() ? '' : ''}><summary><div><small class="cat">${esc(e.cat)}</small>${newTag(e)}<h3>${esc(e.title)}</h3>
-    <p class="small sum">${esc(e.do)}</p><span class="small muted rt">Leitura de ${readMin(e)} min</span><span class="go">Ler →</span></div>${levelBadge(e.level)}</summary>
-    <p class="why">${esc(e.why)}</p><ul class="refs">${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+  return `<details class="card ev sci" id="h-sci"><summary><div><small class="cat">${esc(e.cat)}</small>${newTag(e)}<h3>${esc(e.title)}</h3></div>${levelBadge(e.level)}</summary>
+    <p class="do">${esc(e.do)}</p><p class="why">${esc(e.why)}</p><ul class="refs">${e.refs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     <a class="small" href="#ciencia">Mais ciência →</a></details>`;
 }
 const ICO = {
@@ -2758,6 +2797,7 @@ views.ciencia = () => {
     return `<details class="evgroup"><summary><b>${esc(c)}</b><span class="small muted">${l.length} ${l.length === 1 ? 'carta' : 'cartas'}</span>${n ? `<span class="evnew">${n} ${n === 1 ? 'nova' : 'novas'}</span>` : ''}</summary>${l.map(e => evCard(e)).join('')}</details>`; };
   return `<section class="head"><h1>Ciência</h1><div class="chip">${EV.length} cartas</div></section>
   <p class="small pad seal-line"><span class="seal-ic" aria-hidden="true">✓</span> Treinos revisados por profissional de Educação Física (CREF 175844-G/SP).</p>
+  <p class="small pad seal-line"><span class="seal-ic" aria-hidden="true">✓</span> Cartas revisadas com base nos estudos citados em cada uma.</p>
   <p class="small muted pad">Nível <b>A</b>: meta-análises e posições oficiais · <b>B</b>: revisões e ensaios · <b>C</b>: dados observacionais ou de outro público.</p>
   <input id="evSearch" placeholder="Buscar (proteína, sono, chute, corrida…)" autocomplete="off">
   ${novas.length ? `<div class="chips evcats">${chip('', 'Por tema')}${chip('novas', `Novas (${novas.length})`)}</div>` : ''}
@@ -3172,7 +3212,7 @@ function bindAfter(v, arg) {
       const q = norm(e.target.value);
       $('#evList').classList.toggle('grouped', !q); $('.evcats')?.classList.toggle('off', !!q);
       if (!q) { render(); return; }
-      $('#evList').innerHTML = myEvidence().filter(x => !q || norm(x.title + x.do + x.why + x.tags.join(' ') + x.refs.join(' ') + x.cat).includes(q)).map(x => evCard(x, !!q)).join('') || '<p class="muted small pad">Nada encontrado.</p>';
+      $('#evList').innerHTML = myEvidence().filter(x => !q || norm(x.title + x.do + x.why + x.tags.join(' ') + x.refs.join(' ') + x.cat).includes(q)).map(x => evCard(x)).join('') || '<p class="muted small pad">Nada encontrado.</p>';
     });
   }
   if (v === 'esporte') {
@@ -3657,7 +3697,8 @@ let pendingLogin = false;
     }
   } catch (e) { }
   rendered = lastHash = location.hash; render(); // lastHash: guarda a rolagem já na primeira vez que sair da tela
-  updCheck();
+  updStart().then(() => updCheck());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
   // tutorial: aparece uma vez pra quem já tem perfil e ainda não viu (pode rever no Perfil)
   if (!cloud.user()) setTimeout(maybeTour, 900);
   if (cloud.user()) {

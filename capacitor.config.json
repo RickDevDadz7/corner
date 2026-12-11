@@ -2,6 +2,15 @@
   "appId": "com.tairen.app",
   "appName": "TAIREN",
   "webDir": "www",
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "updateUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 30000
+    }
+  },
   "android": {
     "backgroundColor": "#14120f"
   }
