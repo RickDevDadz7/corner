@@ -97,6 +97,11 @@ import { MOB, MOB_IDS, MCATS, REGIONS, MOMENTS, LVL, SPORT_REG, buildRoutine, ph
 import { loadLang, startI18n, LANG, LANGS, setLang, tr } from './i18n.js';
 const SPEECH_LANG = LANG === 'en' ? 'en-US' : LANG === 'es' ? 'es-ES' : 'pt-BR';
 await loadLang(); startI18n();
+// só desenha a primeira tela com as fontes carregadas (senão ela "treme" quando a fonte troca); sem internet, espera no máximo 1,2 s
+const fontesProntas = () => { try { return Promise.race([
+  Promise.all(['400 24px "Dela Gothic One"', ...[400, 500, 700, 900].map(w => `${w} 16px "Zen Kaku Gothic New"`)].map(f => document.fonts.load(f, 'TAIREN Hoje ção 鍛'))),
+  new Promise(r => setTimeout(r, 1200))]).catch(() => { }); } catch (e) { return Promise.resolve(); } };
+await fontesProntas();
 const buildPlan = p => plan_(p, S.prog);
 // trocas feitas pela pessoa (exercício estagnado) na rotina recomendada: {de: para}
 const swapsOf = () => { const sw = routinesState().swap; return sw && typeof sw === 'object' ? Object.fromEntries(Object.entries(sw).filter(([a, b]) => EXERCISES[a] && EXERCISES[b])) : {}; };

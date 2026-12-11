@@ -3,6 +3,9 @@
   "appName": "TAIREN",
   "webDir": "www",
   "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    },
     "CapacitorUpdater": {
       "autoUpdate": false,
       "statsUrl": "",
