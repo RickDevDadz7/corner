@@ -553,10 +553,11 @@ def('superman', { ...PAT.superman, cam: 22, tilt: 22 });
 { const up = P(ST, { p: [-0.02, 0.88, 0], fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [-0.07, 0.05, 0.42], hR: [-0.07, 0.05, -0.42], eL: [-0.5, -1, 0.3], eR: [-0.5, -1, -0.3] });
   const dn = P(up, { p: [-0.2, 0.85, 0], lean: 72, kL: [1, 0, -0.1], kR: [1, 0, 0.1] });
   def('gm', { cam: 34, frames: rep4(up, dn, 1300, 900), steps: ['Barra nas costas, joelho levemente dobrado: quadril vai pra trás', 'Volta empurrando o quadril pra frente, coluna sempre neutra'], props: J => [{ k: 'bar', a: J.haL, b: J.haR, layer: 'back' }] }); }
-{ const b = { py: 0, cy: 0, p: [-0.05, 0.8, 0], lean: 50, hL: [0, 0, 0], wL: [0.6, 1.0, -0.2], wR: [0.6, 1.0, 0.2], eL: [-1, -0.3, 0.3], eR: [-1, -0.3, -0.3], tL: [1, -0.3, 0], tR: [1, -0.3, 0], kL: [1, 0, 0], kR: [1, 0, 0] };
-  const a1 = P(b, { fL: [0.25, 0.02, -0.12], fR: [-0.55, 0.06, 0.12], tR: [1, -0.8, 0] }), a2 = P(b, { fR: [0.25, 0.02, 0.12], fL: [-0.55, 0.06, -0.12], tL: [1, -0.8, 0], tR: [1, -0.3, 0] });
+{ // braços retos até o trenó (se o cotovelo dobrar, é pra BAIXO)
+  const b = { py: 0, cy: 0, p: [-0.2, 0.8, 0], lean: 50, hL: [0, 0, 0], wL: [0.688, 0.97, -0.2], wR: [0.688, 0.97, 0.2], eL: [0.77, -0.64, 0.12], eR: [0.77, -0.64, -0.12], tL: [1, -0.3, 0], tR: [1, -0.3, 0], kL: [1, 0, 0], kR: [1, 0, 0] };
+  const a1 = P(b, { fL: [0.1, 0.02, -0.12], fR: [-0.7, 0.06, 0.12], tR: [1, -0.8, 0] }), a2 = P(b, { fR: [0.1, 0.02, 0.12], fL: [-0.7, 0.06, -0.12], tL: [1, -0.8, 0], tR: [1, -0.3, 0] });
   def('sled', { frames: [F(a1, 300, 0), F(a2, 300, 0), F(a1, 300, 0)], steps: ['Inclinado, braços firmes no trenó, empurra com passos curtos e fortes'],
-    props: () => [{ k: 'box', x1: 0.62, x2: 1.02, y: 0.28, z1: -0.3, z2: 0.3, layer: 'front' }, { k: 'line', a: [0.66, 0.28, -0.2], b: [0.62, 1.02, -0.2], w: 6, c: 'prb', layer: 'front' }, { k: 'line', a: [0.66, 0.28, 0.2], b: [0.62, 1.02, 0.2], w: 6, c: 'prb', layer: 'back' }, { k: 'ball', p: [0.84, 0.42, 0], r: 0.16, cls: 'plt', layer: 'front' }] }); }
+    props: () => [{ k: 'box', x1: 0.688, x2: 1.088, y: 0.28, z1: -0.3, z2: 0.3, layer: 'front' }, { k: 'line', a: [0.728, 0.28, -0.2], b: [0.688, 1.02, -0.2], w: 6, c: 'prb', layer: 'front' }, { k: 'line', a: [0.728, 0.28, 0.2], b: [0.688, 1.02, 0.2], w: 6, c: 'prb', layer: 'back' }, { k: 'ball', p: [0.908, 0.42, 0], r: 0.16, cls: 'plt', layer: 'front' }] }); }
 { const b = P(ATH, { p: [-0.05, 0.72, 0], lean: 18, fL: [0.05, 0, -0.24], fR: [0.05, 0, 0.24], kL: [1, 0, -0.4], kR: [1, 0, 0.4], eL: [-0.5, -1, 0.4], eR: [-0.5, -1, -0.4] });
   const w1 = P(b, { hL: [0.45, 0.08, 0.16], hR: [0.45, -0.22, -0.16] }), w2 = P(b, { hL: [0.45, -0.22, 0.16], hR: [0.45, 0.08, -0.16] }), anc = [1.6, 0.15, 0];
   def('rope', { cam: 30, frames: [F(w1, 220, 0, 'snap'), F(w2, 220, 0, 'snap'), F(w1, 220, 0, 'snap')], steps: ['Meio agachado, ondas rápidas alternando os braços'],
