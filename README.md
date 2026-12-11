@@ -1,6 +1,9 @@
 # RONIN 浪人
 
-Sem mestre. Só disciplina. Treino de **boxe, muay thai, jiu-jitsu, MMA e corrida**, força (academia ou calistenia em casa) e nutrição, com base científica. PWA instalável, funciona offline, com conta opcional (e-mail ou Google) pra sincronizar entre aparelhos.
+Sem mestre. Só disciplina. Treino de **boxe, muay thai, jiu-jitsu, karatê e corrida**, força (academia ou calistenia em casa) e nutrição, com base científica. PWA instalável, funciona offline, com conta opcional (e-mail ou Google) pra sincronizar entre aparelhos.
+
+## Decisões
+- **O app não tem MMA** (2026-12-11). Não adicionar de volta.
 
 ## Módulos
 - **Hoje**: calorias e macros restantes, água, treino do dia, peso com tendência, ciência do dia.
