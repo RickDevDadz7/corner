@@ -460,7 +460,8 @@ function weightHistory() {
     return wEdit === d && d !== curDay() ? `<li><span class="small grow">${esc(fmtDay(d))}</span><form class="wrow" data-d="${d}"><input name="kg" inputmode="decimal" value="${fmt(v)}" aria-label="Peso de ${esc(fmtDay(d))}"><button class="btn small" type="submit">OK</button></form><button class="linkbtn" data-act="wCancel">cancelar</button></li>`
       : `<li class="${odd ? 'odd' : ''}"><span class="small grow">${esc(fmtDay(d))}${odd ? ' <em class="rtag">confira</em>' : ''}</span><b class="mono">${fmt(v)} kg</b><small class="mono wdl ${dl < 0 ? 'down' : dl > 0 ? 'up' : ''}">${dl == null ? '' : `${dl > 0 ? '+' : ''}${fmt(dl)}`}</small>
         <button class="wbtn" data-act="wEdit" data-d="${d}" aria-label="Corrigir ${esc(fmtDay(d))}">✎</button><button class="x ${wDelArm === d ? 'armed' : ''}" data-act="wDel" data-d="${d}" aria-label="Apagar ${esc(fmtDay(d))}">${wDelArm === d ? 'apagar?' : '×'}</button></li>`;
-  }).join('')}</ul></details>`;
+  }).join('')}</ul>
+    <button type="button" class="linkbtn wclear ${wDelArm === 'tudo' ? 'armed' : ''}" data-act="wClear">${wDelArm === 'tudo' ? 'Toque de novo pra apagar tudo' : 'Apagar todos os registros de peso'}</button></details>`;
 }
 function setWeight(d, kg) {
   S.logs.weights[d] = kg; S.meta.wt[d] = Date.now(); delete S.del['w:' + d];
@@ -2630,7 +2631,8 @@ views.esporte = arg => {
 
 <!--@evo-->
   ${id === 'corrida' ? RP.evo : ''}
-  <div class="card" id="e-goals"><h3>${SP.combat ? 'Seus objetivos na luta' : 'Onde você quer evoluir?'}</h3><p class="small muted">Marque o que quer melhorar.</p>
+  ${id === 'corrida' ? '<!--@obj-->' : ''}
+  <div class="card" id="e-goals"><h3>${SP.combat ? 'Seus objetivos na luta' : 'Seus objetivos na corrida'}</h3><p class="small muted">Marque o que quer melhorar.</p>
     <div class="chips">${SP.weak.map(w => `<button class="chipbtn ${S.weak.includes(w.id) ? 'on' : ''}" data-act="weak" data-id="${w.id}">${esc(w.n)}</button>`).join('')}</div>
     ${SP.weak.filter(w => S.weak.includes(w.id)).map(w => { const lifts = (w.lift || []).map(l => XSLOTS[l[0]]?.map(x => EXERCISES[x]?.n).filter(Boolean)[0]).filter(Boolean), fl = ['luta'].includes(tgoalOf(S.profile)) || S.profile.tgoal2 === 'luta';
       return `<details class="focus"><summary><h4>${esc(w.n)}</h4></summary>
@@ -2663,9 +2665,9 @@ views.esporte = arg => {
     <p class="small muted">Treino técnico e intenso nos dias mais descansados; força depois do esporte ou em outro horário (≥ 6 h).</p></div>
 `;
   // abas da página: cada uma mostra só o seu pedaço (página bem mais curta)
-  const parts = html.split(/<!--@(treino|tec|evo|reg)-->/), sec = { top: parts[0] };
+  const parts = html.split(/<!--@(treino|tec|evo|obj|reg)-->/), sec = { top: parts[0] };
   for (let k = 1; k < parts.length; k += 2) sec[parts[k]] = (sec[parts[k]] || '') + parts[k + 1];
-  const tabs = [['treino', id === 'corrida' ? 'Correr' : 'Treinar'], ...(sec.tec && sec.tec.trim() ? [['tec', 'Técnicas']] : []), ['evo', id === 'corrida' ? 'Evolução' : 'Objetivos'], ['reg', id === 'corrida' ? 'Corridas' : 'Histórico']];
+  const tabs = [['treino', id === 'corrida' ? 'Correr' : 'Treinar'], ...(sec.tec && sec.tec.trim() ? [['tec', 'Técnicas']] : []), ['evo', id === 'corrida' ? 'Evolução' : 'Objetivos'], ...(sec.obj ? [['obj', 'Objetivos']] : []), ['reg', id === 'corrida' ? 'Corridas' : 'Histórico']];
   const tab = tabs.some(t => t[0] === S.ui.etab) ? S.ui.etab : 'treino';
   return `${sec.top}<div class="segs subtabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-act="etab" data-v="${k}">${n}</button>`).join('')}</div>${sec[tab] || ''}`;
 };
@@ -3289,6 +3291,11 @@ document.addEventListener('click', async e => {
   }
   if (a === 'wEdit') { wEdit = el.dataset.d; wDelArm = null; weighArm = null; render(); const i = wEdit === curDay() ? $('#weighForm input') : document.querySelector(`form.wrow[data-d="${wEdit}"] input`); i?.focus({ preventScroll: true }); i?.select(); }
   if (a === 'wCancel') { wEdit = null; weighArm = null; render(); }
+  if (a === 'wClear') { // dois toques, igual aos outros "apagar tudo"
+    if (wDelArm !== 'tudo') { wDelArm = 'tudo'; whOpen = true; render(); setTimeout(() => { if (wDelArm === 'tudo') { wDelArm = null; render(); } }, 3500); return; }
+    const t = Date.now(), dias = Object.keys(S.logs.weights);
+    for (const d of dias) { delete S.logs.weights[d]; S.del['w:' + d] = t; delete S.meta.wt[d]; }
+    wDelArm = null; wEdit = null; weighArm = null; save(); render(); toast(`${dias.length} ${dias.length === 1 ? 'registro apagado' : 'registros apagados'}`); return; }
   if (a === 'wDel') {
     const d = el.dataset.d; if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
     if (wDelArm !== d) { wDelArm = d; render(); setTimeout(() => { if (wDelArm === d) { wDelArm = null; render(); } }, 3500); return; }
