@@ -1111,10 +1111,20 @@ document.addEventListener('change', e => {
   if (t.id === 'rtFreq') { const n = Math.max(1, Math.min(7, +t.value || 1)); editRoutine(r => { r.freq = n; }); return; }
   if (t.id === 'rtName') { const n = t.value.trim().slice(0, 40); if (n) editRoutine(r => { r.name = n; }); }
 });
+// busca das listas de exercícios e de técnicas: filtra na hora, pelo nome (em português ou no idioma da tela)
+const BUSCA = { exSearch: '', tecSearch: '' };
+function filtraLista(id) {
+  const q = norm(BUSCA[id].trim()); let total = 0;
+  document.querySelectorAll('.exgroup').forEach(g => {
+    let any = false;
+    g.querySelectorAll('.tech').forEach(b => { b.hidden = !!q && !`${b.dataset.q || ''} ${norm(b.querySelector('b')?.textContent || '')}`.includes(q); any ||= !b.hidden; });
+    g.hidden = !any; total += any;
+  });
+  const nada = document.querySelector('.semresultado'); if (nada) nada.hidden = !q || total > 0;
+}
 document.addEventListener('input', e => {
-  if (e.target.id !== 'exSearch') return;
-  const q = norm(e.target.value);
-  document.querySelectorAll('.exgroup').forEach(g => { let any = false; g.querySelectorAll('.exitem').forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); any ||= !b.hidden; }); g.hidden = !any; });
+  if (!(e.target.id in BUSCA)) return;
+  BUSCA[e.target.id] = e.target.value.slice(0, 40); filtraLista(e.target.id);
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'rtSearch') return;
@@ -1244,7 +1254,8 @@ views.exercicios = () => {
   return `<section class="head"><div><a href="#${ses ? 'rotina' : 'treino'}" class="backlink">← ${ses ? 'Editar rotina' : 'Força'}</a><h1>Exercícios</h1></div><div class="chip">${total}</div></section>
   ${ses ? '' : forceTabs('exercicios')}
   ${ses ? `<p class="note small">Escolhendo pra <b>${esc(ses.name)}</b>: toque em <b>+ Adicionar</b>. Toque no desenho pra ver a execução. <button class="linkbtn" data-act="exPickOff">Só ver</button></p>` : '<p class="small muted pad">Toque num exercício pra ver a execução animada. Na tela dele dá pra colocar na sua rotina.</p>'}
-  <input id="exSearch" placeholder="Buscar exercício (supino, agachamento, porta…)" autocomplete="off">
+  <div class="busca"><input id="exSearch" type="search" placeholder="Buscar exercício (supino, agachamento, porta…)" aria-label="Buscar exercício" value="${esc(BUSCA.exSearch)}" autocomplete="off"></div>
+  <p class="small muted pad semresultado" hidden>Nada encontrado. Tente outro nome.</p>
   <div class="chips evcats"><button class="chipbtn ${!exCat ? 'on' : ''}" data-act="exCat" data-c="">Todos <small>${total}</small></button>${cats.map(c => `<button class="chipbtn ${c === exCat ? 'on' : ''}" data-act="exCat" data-c="${esc(c)}">${esc(c)} <small>${lib[c].length}</small></button>`).join('')}</div>
   ${(exCat ? [exCat] : cats).map(c => `<div class="exgroup"><small class="cat pad">${esc(c)}</small><div class="techgrid">${lib[c].map(card).join('')}</div></div>`).join('')}`;
 };
@@ -2706,8 +2717,10 @@ views.tecnicas = () => {
   return `<section class="head"><a href="#esporte" class="back">←</a><h1>Técnicas</h1><div class="chip">${esc(SPORTS[id].n)}</div></section>
   ${mySports().filter(s => TECHNIQUES.some(t => t.sport.includes(s))).length > 1 ? `<div class="chips tabs">${mySports().filter(s => TECHNIQUES.some(t => t.sport.includes(s))).map(s => `<button class="chipbtn ${s === id ? 'on' : ''}" data-act="sport" data-id="${s}"><b class="mk">${SPORTS[s].mark}</b> ${esc(SPORTS[s].n)}</button>`).join('')}</div>` : ''}
   <div class="segs">${['', ...cats].map(c => `<button class="${c === techCat ? 'on' : ''}" data-act="techCat" data-c="${esc(c)}">${c ? esc(c) : 'Todas'} <small>${c ? list.filter(t => t.cat === c).length : list.length}</small></button>`).join('')}</div>
-  ${(techCat ? [techCat] : cats).map(c => `<small class="cat pad">${esc(c)}</small>
-    <div class="techgrid">${shown.filter(t => t.cat === c).map(t => `<a class="tech ${isPro() || techFree(t) ? '' : 'locked'}" href="#tecnica-${t.id}"><span class="tech-thumb">${thumbImg(t)}</span><b>${esc(t.n)}</b></a>`).join('')}</div>`).join('')}
+  ${list.length ? `<div class="busca"><input id="tecSearch" type="search" placeholder="Buscar técnica (jab, cruzado, chute…)" aria-label="Buscar técnica" value="${esc(BUSCA.tecSearch)}" autocomplete="off"></div>
+  <p class="small muted pad semresultado" hidden>Nada encontrado. Tente outro nome.</p>` : ''}
+  ${(techCat ? [techCat] : cats).map(c => `<div class="exgroup"><small class="cat pad">${esc(c)}</small>
+    <div class="techgrid">${shown.filter(t => t.cat === c).map(t => `<a class="tech ${isPro() || techFree(t) ? '' : 'locked'}" data-q="${esc(norm(t.n))}" href="#tecnica-${t.id}"><span class="tech-thumb">${thumbImg(t)}</span><b>${esc(t.n)}</b></a>`).join('')}</div></div>`).join('')}
   ${!list.length ? '<div class="card"><p class="small muted">Ainda não temos técnicas animadas pra esse esporte.</p></div>' : ''}
   ${SPORTS[id].legend ? numTable(id) : ''}`;
 };
@@ -2977,6 +2990,8 @@ function render() {
   const tabs = [['hoje', 'Hoje'], ['nutri', 'Nutrição'], ['treino', 'Força'], ['esporte', spLabel], ['coach', 'Coach']];
   $('#nav').innerHTML = tabs.map(([id, label]) => `<a href="#${id}" class="${(v === id || ((v === 'sessao' || v === 'rotinas' || v === 'rotina' || v === 'ver' || v === 'resumo' || v === 'wk' || v === 'evo' || v === 'demo' || v === 'exercicios' || v === 'coluna') && id === 'treino') || (v === 'cardapio' && id === 'nutri') || ((v === 'tecnica' || v === 'tecnicas' || v === 'corrida') && id === 'esporte')) ? 'on' : ''}"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg><span>${esc(label)}</span></a>`).join('');
   bindAfter(v, arg);
+  if (v === 'exercicios') filtraLista('exSearch');
+  if (v === 'tecnicas') filtraLista('tecSearch');
   if (window.scrollY !== keepY) window.scrollTo(0, keepY);
   document.body.classList.toggle('coachv', v === 'coach');
   if (v === 'esporte') paintTimer();
@@ -2986,12 +3001,16 @@ function render() {
 let rendered = '';
 // só volta pro topo quando muda de tela; tocar em algo da mesma tela mantém a rolagem
 let lastHash = null;
-function go(force) {
+const ROLAGEM = new Map(); // onde cada tela estava quando a pessoa saiu dela
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+function go(force, voltando) {
   const h = location.hash;
   if (!force && rendered === h) return;
-  const changed = h !== lastHash; rendered = lastHash = h;
-  const y = window.scrollY; render();
-  if (changed && !/conta/.test(h)) window.scrollTo(0, 0); else window.scrollTo(0, y);
+  const changed = h !== lastHash, y = window.scrollY;
+  if (changed && lastHash !== null) ROLAGEM.set(lastHash, y);
+  rendered = lastHash = h; render();
+  if (!changed) window.scrollTo(0, y);
+  else if (!/conta/.test(h)) window.scrollTo(0, voltando && /^#(tecnicas|exercicios|esporte|treino|mobilidade|rotina)/.test(h) ? ROLAGEM.get(h) || 0 : 0);
 }
 window.addEventListener('hashchange', go);
 document.addEventListener('click', e => {
@@ -3004,9 +3023,9 @@ document.addEventListener('click', e => {
   if (isTech && !inTech) techFrom = true;
   if (!isTech && !a.hasAttribute('data-back')) techFrom = false;
   if (location.hash !== h) { try { if (isTech && inTech) history.replaceState(null, '', h); else history.pushState(null, '', h); } catch (err) { location.hash = h; } }
-  go(true);
+  go(true, a.matches('[data-back], .back, .backlink'));
 });
-window.addEventListener('popstate', () => { if (!/^#tecnica-/.test(location.hash)) techFrom = false; go(true); });
+window.addEventListener('popstate', () => { if (!/^#tecnica-/.test(location.hash)) techFrom = false; go(true, true); });
 let techFrom = false;
 
 function bindAfter(v, arg) {

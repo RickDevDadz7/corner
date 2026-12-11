@@ -619,6 +619,24 @@ export const EXERCISES = {
   cablecurl: { n: 'Rosca na polia', m: { biceps: 1 }, t: 'iso', req: ['gym'], inc: 2.5, r: [10, 15], cue: 'Cotovelo parado do lado do corpo, sobe a barra contra o cabo.' },
   frontraise:{ n: 'Elevação frontal com halteres', m: { ombros: 1 }, t: 'iso', req: ['halteres'], inc: 1, r: [10, 15], cue: 'Sobe os braços pela frente até a altura dos ombros, sem balançar.' },
   lpcalf:    { n: 'Panturrilha no leg press', m: { pant: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [12, 20], cue: 'Só a ponta dos pés na plataforma: empurra com o tornozelo, joelho quase reto.' },
+  // Cardio, casa e academia (v3.61)
+  jacks:     { n: 'Polichinelo', m: { pant: 0.5, ombros: 0.5 }, t: 'power', req: [], u: 's', r: [30, 60], cue: 'Abre pernas e braços ao mesmo tempo, aterrissando leve.' },
+  highknees: { n: 'Corrida no lugar com joelho alto', m: { quad: 0.5, core: 0.5 }, t: 'power', req: [], u: 's', r: [20, 45], cue: 'Joelho na altura do quadril, ritmo rápido.' },
+  burpee:    { n: 'Burpee', m: { quad: 0.5, peito: 0.5, core: 0.5 }, t: 'power', req: [], r: [6, 15], cue: 'Mãos no chão, pés pra trás, volta e salta. Mantenha o corpo reto na prancha.' },
+  jumprope:  { n: 'Pular corda', m: { pant: 1 }, t: 'power', req: ['corda'], u: 's', r: [60, 180], cue: 'Salto baixo, na ponta dos pés. Quem gira é o punho.' },
+  treadmill: { n: 'Esteira (corrida)', m: { quad: 0.5, pant: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Comece caminhando e aumente aos poucos. Ritmo em que dá pra falar.' },
+  bikeerg:   { n: 'Bicicleta ergométrica', m: { quad: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Banco na altura do quadril. Cardio sem impacto no joelho.' },
+  elliptical:{ n: 'Elíptico', m: { quad: 0.5, glut: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Corpo reto, sem se pendurar nos pegadores.' },
+  rowerg:    { n: 'Remo ergômetro', m: { costas: 0.5, quad: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [300, 600], cue: 'Primeiro as pernas, depois o tronco, por último os braços.' },
+  seatlc:    { n: 'Cadeira flexora (sentado)', m: { post: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Coxa presa, puxa o rolo pra baixo e volta devagar.' },
+  smithlunge:{ n: 'Afundo no Smith', m: { quad: 1, glut: 1 }, t: 'comp', req: ['gym'], inc: 5, r: [8, 12], cue: 'Pés um à frente do outro, desce reto com a barra guiada.' },
+  glutemach: { n: 'Glúteo na máquina', m: { glut: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Empurra pra trás com o glúteo, sem arquear a lombar.' },
+  cgbench:   { n: 'Supino com pegada fechada', m: { triceps: 1, peito: 0.5 }, t: 'comp', req: ['gym'], inc: 2.5, r: [8, 12], cue: 'Pegada pronada, igual ao supino, mas com as mãos na largura dos ombros e os cotovelos colados. Pega mais o tríceps que o peito.' },
+  ropepush:  { n: 'Tríceps na corda', m: { triceps: 1 }, t: 'iso', req: ['gym'], inc: 2.5, r: [10, 15], cue: 'Cotovelo parado, abre a corda no final.' },
+  machcurl:  { n: 'Rosca na máquina', m: { biceps: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Braço apoiado na almofada, sem tirar o cotovelo.' },
+  revcurl:   { n: 'Rosca inversa', m: { biceps: 1 }, t: 'iso', req: ['gym'], inc: 2.5, r: [10, 15], cue: 'Palmas pra baixo: trabalha o antebraço. Carga leve.' },
+  uprow:     { n: 'Remada alta', m: { ombros: 1, biceps: 0.5 }, t: 'comp', req: ['gym'], inc: 2.5, r: [10, 15], cue: 'Barra rente ao corpo, até o peito. Se o ombro incomodar, pare.' },
+  assistpu:  { n: 'Barra fixa assistida (graviton)', m: { costas: 1, biceps: 0.5 }, t: 'comp', req: ['gym'], inc: 5, r: [6, 12], cue: 'A máquina empurra os joelhos pra ajudar. Vá diminuindo a ajuda.' },
 };
 
 // Cada "slot" é um padrão de movimento; o app escolhe o 1º exercício que você consegue fazer com seu equipamento

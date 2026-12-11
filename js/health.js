@@ -10,7 +10,7 @@
 import { EXERCISES } from './data.js';
 
 const JUMPS = ['jump', 'broad', 'skater', 'pogo', 'plyopush', 'medslam'];
-const SUPINE = ['bp', 'incbp', 'dbfp', 'fly', 'skull', 'dbpullover', 'legraiseb', 'hollow', 'sgb', 'slide', 'ht', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'flutter', 'heeltouch', 'crunch90', 'declbp'];
+const SUPINE = ['bp', 'incbp', 'dbfp', 'fly', 'skull', 'dbpullover', 'legraiseb', 'hollow', 'sgb', 'slide', 'ht', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'flutter', 'heeltouch', 'crunch90', 'declbp', 'cgbench'];
 const FLEX_LOADED = ['crunchcable', 'russian', 'legraiseb', 'hlr', 'abwheel', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'heeltouch', 'crunch90', 'machcrunch'];
 
 export const COND_GROUPS = { meta: 'Metabolismo', cardio: 'Coração e pressão', osso: 'Ossos e articulações', dig: 'Digestão', outro: 'Outras' };
@@ -112,7 +112,9 @@ export const NEEDS = {
   plank: N(2, 2, 0, 1), crunch: N(0, 0, 0, 1), situp: N(0, 1, 0, 1), revcrunch: N(0, 1, 0, 1), bicycle: N(0, 2, 0, 1), oblcrunch: N(0, 0, 0, 1),
   vup: N(0, 2, 0, 1), flutter: N(0, 2, 0, 1), heeltouch: N(1, 0, 0, 1), crunch90: N(0, 0, 0, 1), mtclimber: N(2, 2, 0, 1), shouldertap: N(2, 2, 0, 1),
   machcrunch: N(1, 0), chestpress: N(1, 0), declbp: N(2, 1, 0, 1), machrow: N(1, 0), machohp: N(1, 0), smithsq: N(2, 2, 1), closepd: N(2, 0),
-  cablecurl: N(2, 0), frontraise: N(1, 0), lpcalf: N(0, 1)
+  cablecurl: N(2, 0), frontraise: N(1, 0), lpcalf: N(0, 1),
+  jacks: N(2, 2, 1), highknees: N(0, 2, 1), burpee: N(2, 2, 0, 1), jumprope: N(2, 2, 1), treadmill: N(0, 2, 1), bikeerg: N(0, 2), elliptical: N(1, 2, 1), rowerg: N(2, 2),
+  seatlc: N(0, 1), smithlunge: N(2, 2, 1), glutemach: N(1, 2, 1), cgbench: N(2, 0, 0, 1), ropepush: N(2, 0), machcurl: N(1, 0), revcurl: N(2, 0), uprow: N(2, 0), assistpu: N(2, 1)
 };
 // dá pra fazer com o corpo que a pessoa tem?
 export function bodyOk(ex, p, c = caps(p)) {

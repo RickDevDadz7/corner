@@ -3,7 +3,7 @@
 // Mesmo esqueleto (rig.js). Corpo de perfil olhando pra +X; lado esquerdo = Z negativo.
 // w = mão no mundo (barra, chão, banco); h = mão em coordenadas do tronco.
 // ============================================================
-import { solve, draw, dual } from './rig.js';
+import { solve, draw, dual, corFixa } from './rig.js';
 import { TECHNIQUES, animate as animTech } from './techniques.js';
 
 const P = (base, o) => ({ ...base, ...o });
@@ -25,11 +25,17 @@ const PRO = { py: 0, cy: 0, lean: 90 };
 const PAT = {};
 const def = (k, o) => { PAT[k] = { gloves: false, cam: 22, ox: 0, act: [], tilt: 0, zoom: 1, ...o }; };
 
+// braço esticado pendurado: a mão fica reta embaixo do ombro (dx = quanto à frente)
+function pendurado(pose, dx = 0) {
+  const J = solve({ ...pose, wL: [0, -2, -0.22], wR: [0, -2, 0.22] }), d = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  const w = L => { const sh = J['sh' + L], braco = d(sh, J['el' + L]) + d(J['el' + L], J['ha' + L]); return [sh[0] + dx, sh[1] - braco * 0.99, L === 'L' ? -0.22 : 0.22]; };
+  return { wL: w('L'), wR: w('R') };
+}
 // Agachamento com barra nas costas
 { const up = P(ST, { p: [-0.02, 0.89, 0], fL: [0.03, 0, -0.17], fR: [0.03, 0, 0.17], tL: [1, 0, -0.35], tR: [1, 0, 0.35], hL: [-0.07, 0.05, 0.42], hR: [-0.07, 0.05, -0.42], eL: [-0.5, -1, 0.3], eR: [-0.5, -1, -0.3], lean: 6 });
   const dn = P(up, { p: [-0.27, 0.5, 0], lean: 40, kL: [1, 0.1, -0.45], kR: [1, 0.1, 0.45] });
   def('sq', { cam: 40, frames: [F(up, 500, 0), F(dn, 1300, 0), F(dn, 250, 1), F(up, 900, 1)], steps: ['Desce controlando, quadril pra trás e joelhos seguindo a ponta do pé', 'Sobe empurrando o chão, tronco travado'],
-    props: J => [{ k: 'bar', a: J.haL, b: J.haR }] }); }
+    props: J => [{ k: 'bar', a: J.haL, b: J.haR, layer: 'back' }] }); }
 // Goblet: halter na frente do peito
 { const up = P(ST, { p: [-0.02, 0.89, 0], fL: [0.03, 0, -0.19], fR: [0.03, 0, 0.19], tL: [1, 0, -0.4], tR: [1, 0, 0.4], hL: [0.2, -0.12, 0.06], hR: [0.2, -0.12, -0.06], eL: [0.2, -1, 0.4], eR: [0.2, -1, -0.4] });
   const dn = P(up, { p: [-0.22, 0.48, 0], lean: 28, kL: [1, 0.1, -0.55], kR: [1, 0.1, 0.55] });
@@ -42,20 +48,21 @@ const def = (k, o) => { PAT[k] = { gloves: false, cam: 22, ox: 0, act: [], tilt:
 // Terra romeno: dobradiça de quadril
 { const up = P(ST, { p: [0, 0.88, 0], fL: [0.03, 0, -0.12], fR: [0.03, 0, 0.12], wL: [0.07, 0.75, -0.22], wR: [0.07, 0.75, 0.22], eL: [-1, -0.3, 0.2], eR: [-1, -0.3, -0.2] });
   const dn = P(up, { p: [-0.2, 0.84, 0], lean: 74, wL: [0.25, 0.42, -0.22], wR: [0.25, 0.42, 0.22], kL: [1, 0, -0.1], kR: [1, 0, 0.1] });
+  for (const [q, dx] of [[up, 0.08], [dn, 0]]) Object.assign(q, pendurado(q, dx));
   const st = ['Quadril vai pra trás, joelho quase reto, barra raspando na coxa', 'Volta empurrando o quadril pra frente, coluna neutra'];
   def('rdl', { frames: [F(up, 500, 0), F(dn, 1400, 0), F(dn, 200, 1), F(up, 900, 1)], steps: st, props: J => [{ k: 'bar', a: J.haL, b: J.haR }] });
   def('dbrdl', { frames: PAT.rdl.frames, steps: ['Quadril pra trás, halteres colados na coxa', 'Volta empurrando o quadril, coluna neutra'], props: J => [{ k: 'db', p: J.haL, d: [1, 0, 0] }, { k: 'db', p: J.haR, d: [1, 0, 0] }] }); }
 // Leg press 45°
 { const bent = { p: [0, 0.42, 0], py: 0, cy: 0, lean: -58, fL: [0.38, 0.72, -0.15], fR: [0.38, 0.72, 0.15], tL: [0.55, 0.85, 0], tR: [0.55, 0.85, 0], kL: [0.2, 1, -0.2], kR: [0.2, 1, 0.2], wL: [0.06, 0.4, -0.3], wR: [0.06, 0.4, 0.3], eL: [-1, 0, 0.3], eR: [-1, 0, -0.3] };
   const ext_ = P(bent, { fL: [0.6, 1.0, -0.15], fR: [0.6, 1.0, 0.15] });
-  const plat = J => { const c = mid(J.anL, J.anR), o = [c[0] + 0.06, c[1] + 0.05], q = [-0.78, 0.62]; return { k: 'line', a: [o[0] + q[0] * 0.24, o[1] + q[1] * 0.24, 0], b: [o[0] - q[0] * 0.24, o[1] - q[1] * 0.24, 0], w: 9, c: 'prb', layer: 'front' }; };
+  const plat = J => { const c = mid(J.anL, J.anR), o = [c[0] + 0.1, c[1] + 0.09], q = [-0.7, 0.71]; return { k: 'line', a: [o[0] + q[0] * 0.27, o[1] + q[1] * 0.27, 0], b: [o[0] - q[0] * 0.27, o[1] - q[1] * 0.27, 0], w: 9, c: 'prb', layer: 'back' }; };
   def('lp', { zoom: 0.92, ox: 10, frames: [F(ext_, 500, 0), F(bent, 1300, 0), F(bent, 200, 1), F(ext_, 900, 1)], steps: ['Desce até o joelho chegar perto do peito, lombar colada', 'Empurra a plataforma sem travar o joelho no fim'],
     props: J => [{ k: 'line', a: [0.08, 0.36, 0], b: [-0.48, 0.74, 0], w: 12, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.2, 0.3, 0], b: [0.2, 0.3, 0], w: 10, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.05, 0, 0], b: [0.05, 0.3, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'line', a: [0.15, 0.35, 0], b: [0.9, 1.1, 0], w: 4, c: 'pr', layer: 'back' }, plat(J)] }); }
 // Hip thrust (ombros no banco)
-{ const dn = { ...SUP, p: [-0.1, 0.26, 0], lean: -62, fL: [0.42, 0, -0.16], fR: [0.42, 0, 0.16], kL: [0.3, 1, -0.2], kR: [0.3, 1, 0.2], wL: [0, 0.4, -0.3], wR: [0, 0.4, 0.3] };
-  const up = P(dn, { p: [0, 0.55, 0], lean: -96, wL: [0.05, 0.68, -0.3], wR: [0.05, 0.68, 0.3] });
+{ const dn = { ...SUP, p: [-0.1, 0.3, 0], lean: -58, fL: [0.42, 0, -0.16], fR: [0.42, 0, 0.16], kL: [0.3, 1, -0.2], kR: [0.3, 1, 0.2], wL: [0, 0.44, -0.3], wR: [0, 0.44, 0.3] };
+  const up = P(dn, { p: [0, 0.6, 0], lean: -92, wL: [0.05, 0.73, -0.3], wR: [0.05, 0.73, 0.3] });
   def('ht', { ox: 25, frames: [F(dn, 500, 0), F(up, 900, 0), F(up, 600, 1), F(dn, 1000, 1)], steps: ['Escápulas no banco, sobe empurrando pelo calcanhar até o tronco ficar reto', 'Aperta o glúteo 1 s em cima e desce controlando'],
-    props: J => [{ k: 'box', x1: -0.85, x2: -0.42, y: 0.42 }, { k: 'bar', a: [J.pel[0] + 0.04, J.pel[1] + 0.12, -0.3], b: [J.pel[0] + 0.04, J.pel[1] + 0.12, 0.3] }] }); }
+    props: J => [{ k: 'box', x1: -0.82, x2: -0.4, y: 0.39 }, { k: 'bar', a: [J.pel[0] + 0.04, J.pel[1] + 0.12, -0.3], b: [J.pel[0] + 0.04, J.pel[1] + 0.12, 0.3] }] }); }
 // Ponte de glúteo (no chão)
 { const dn = { ...SUP, p: [-0.06, 0.2, 0], lean: -95, fL: [0.4, 0, -0.14], fR: [0.4, 0, 0.14], kL: [0.2, 1, -0.2], kR: [0.2, 1, 0.2], wL: [-0.3, 0.02, -0.28], wR: [-0.3, 0.02, 0.28] };
   const up = P(dn, { p: [-0.02, 0.4, 0], lean: -112 });
@@ -65,10 +72,10 @@ const def = (k, o) => { PAT[k] = { gloves: false, cam: 22, ox: 0, act: [], tilt:
   def('slide', { ox: 15, frames: [F(up, 500, 0), F(ex2, 1300, 0), F(ex2, 200, 1), F(up, 1000, 1)], steps: ['Em ponte, desliza os calcanhares pra longe sem deixar o quadril cair', 'Puxa de volta com o posterior da coxa'],
     props: J => [{ k: 'line', a: [J.anL[0] - 0.05, 0.01, 0], b: [J.anL[0] + 0.12, 0.01, 0], w: 5, c: 'prb', layer: 'front' }] }); }
 // Mesa flexora (deitado de bruços)
-{ const st = { ...PRO, p: [0, 0.56, 0], fL: [-0.89, 0.58, -0.1], fR: [-0.89, 0.58, 0.1], tL: [0, -1, 0], tR: [0, -1, 0], kL: [-0.2, -1, 0], kR: [-0.2, -1, 0], wL: [0.68, 0.48, -0.22], wR: [0.68, 0.48, 0.22], eL: [-1, 0, 0.5], eR: [-1, 0, -0.5] };
+{ const st = { ...PRO, p: [0, 0.56, 0], fL: [-0.89, 0.58, -0.1], fR: [-0.89, 0.58, 0.1], tL: [0, -1, 0], tR: [0, -1, 0], kL: [-0.2, -1, 0], kR: [-0.2, -1, 0], wL: [0.78, 0.17, -0.22], wR: [0.78, 0.17, 0.22], eL: [1, 0, 0.35], eR: [1, 0, -0.35] };
   const cu = P(st, { fL: [-0.32, 0.98, -0.1], fR: [-0.32, 0.98, 0.1], tL: [-1, 0.3, 0], tR: [-1, 0.3, 0] });
   def('lc', { ox: 5, zoom: 0.92, frames: [F(st, 400, 0), F(cu, 900, 0), F(cu, 300, 1), F(st, 1200, 1)], steps: ['Puxa o rolo em direção ao glúteo, quadril colado no banco', 'Desce controlando, sem soltar o peso'],
-    props: J => [{ k: 'box', x1: -0.55, x2: 0.62, y: 0.46, z1: -0.18, z2: 0.18 }, { k: 'line', a: [J.anL[0], J.anL[1] + 0.05, -0.2], b: [J.anL[0], J.anL[1] + 0.05, 0.2], w: 9, c: 'prb', layer: 'front' }] }); }
+    props: J => [{ k: 'box', x1: -0.55, x2: 0.5, y: 0.46, z1: -0.18, z2: 0.18 }, { k: 'line', a: [0.45, 0.36, 0], b: [0.8, 0.15, 0], w: 5, c: 'pr', layer: 'back' }, { k: 'line', a: [J.haL[0], J.haL[1], -0.34], b: [J.haR[0], J.haR[1], 0.34], w: 6, c: 'prb', layer: 'back' }, { k: 'ball', p: [J.haL[0], J.haL[1], -0.27], r: 0.055, cls: 'mbl' }, { k: 'line', a: [J.anL[0], J.anL[1] + 0.05, -0.2], b: [J.anL[0], J.anL[1] + 0.05, 0.2], w: 9, c: 'prb', layer: 'front' }] }); }
 // Panturrilha
 { const dn = P(ST, { fL: [0.03, 0, -0.12], fR: [0.03, 0, 0.12] });
   const up = P(dn, { p: [0, 0.98, 0], fL: [0.03, 0.1, -0.12], fR: [0.03, 0.1, 0.12], tL: [1, -0.85, 0], tR: [1, -0.85, 0] });
@@ -154,7 +161,7 @@ const def = (k, o) => { PAT[k] = { gloves: false, cam: 22, ox: 0, act: [], tilt:
 { const dn = P(ST, { fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [0.06, -0.57, 0.24], hR: [0.06, -0.57, -0.24], eL: [-1, -0.2, 0], eR: [-1, -0.2, 0] });
   const up = P(dn, { hL: [0.2, -0.14, 0.22], hR: [0.2, -0.14, -0.22] });
   def('curl', { frames: [F(dn, 400, 0), F(up, 800, 0), F(up, 200, 1), F(dn, 1100, 1)], steps: ['Cotovelo parado do lado do corpo, sobe o halter', 'Desce devagar até esticar o braço'], props: J => [{ k: 'db', p: J.haL, d: [0, 0, 1] }, { k: 'db', p: J.haR, d: [0, 0, 1] }] });
-  def('ham', { frames: PAT.curl.frames, steps: ['Pegada neutra (polegar pra cima), cotovelo parado', 'Desce controlando: trabalha antebraço e punho'], props: J => [{ k: 'db', p: J.haL, d: [1, 0.4, 0] }, { k: 'db', p: J.haR, d: [1, 0.4, 0] }] });
+  def('ham', { frames: PAT.curl.frames, steps: ['Pegada neutra (polegar pra cima), cotovelo parado', 'Desce controlando: trabalha antebraço e punho'], props: J => ['L', 'R'].map(L => { const h = J['ha' + L], e = J['el' + L], dx = h[0] - e[0], dy = h[1] - e[1], l = Math.hypot(dx, dy) || 1; return { k: 'db', p: h, d: [-dy / l, dx / l, 0], h: 0.1 }; }) });
   def('bandcurl', { frames: PAT.curl.frames, steps: ['Pisa no elástico, cotovelo parado, sobe', 'Desce devagar contra a tensão'], props: J => [{ k: 'band', a: J.haL, b: [0.08, 0.02, -0.13] }, { k: 'band', a: J.haR, b: [0.08, 0.02, 0.13] }] }); }
 // Elevação lateral (vista mais de frente)
 { const dn = P(ST, { fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [0.06, -0.54, 0.26], hR: [0.06, -0.54, -0.26], eL: [-0.3, 0.2, 1], eR: [-0.3, 0.2, -1] });
@@ -273,7 +280,7 @@ const rep4 = (a, b, d1 = 900, d2 = 1000) => [F(a, 400, 0), F(b, d1, 0), F(b, 200
 { const bent = P(SEAT, { p: [0, 0.52, 0], fL: [0.47, 0.08, -0.12], fR: [0.47, 0.08, 0.12], kL: [1, 0.6, 0], kR: [1, 0.6, 0], tL: [1, 0.2, 0], tR: [1, 0.2, 0], wL: [0.05, 0.45, -0.3], wR: [0.05, 0.45, 0.3] });
   const st = P(bent, { fL: [0.88, 0.47, -0.12], fR: [0.88, 0.47, 0.12], tL: [0.3, 1, 0], tR: [0.3, 1, 0] });
   def('ext', { frames: [F(bent, 400, 0), F(st, 800, 0), F(st, 400, 1), F(bent, 1000, 1)], steps: ['Costas no encosto, estica a perna até o fim', 'Segura 1 s em cima e desce devagar'],
-    props: J => [seatBox, backRest, { k: 'line', a: [J.anL[0] + 0.05, J.anL[1] + 0.05, -0.22], b: [J.anL[0] + 0.05, J.anL[1] + 0.05, 0.22], w: 10, c: 'prb', layer: 'front' }] }); }
+    props: J => { const dx = J.anL[0] - J.knL[0], dy = J.anL[1] - J.knL[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], x = J.anL[0] - u[0] * 0.07 - u[1] * 0.085, y = J.anL[1] - u[1] * 0.07 + u[0] * 0.085; return [seatBox, backRest, { k: 'line', a: [x, y, -0.22], b: [x, y, 0.22], w: 10, c: 'prb', layer: 'front' }]; } }); }
 { const up = P(ST, { p: [-0.05, 0.86, 0], lean: -12, fL: [0.15, 0, -0.17], fR: [0.15, 0, 0.17], tL: [1, 0, -0.35], tR: [1, 0, 0.35], hL: [-0.04, 0.08, 0.3], hR: [-0.04, 0.08, -0.3], eL: [0, -1, 0.6], eR: [0, -1, -0.6] });
   const dn = P(up, { p: [-0.2, 0.5, 0], lean: -4, kL: [1, 0.2, -0.4], kR: [1, 0.2, 0.4] });
   def('hack', { frames: rep4(up, dn, 1200, 900), steps: ['Costas coladas no apoio, desce fundo', 'Sobe empurrando a plataforma com o pé inteiro'],
@@ -281,17 +288,18 @@ const rep4 = (a, b, d1 = 900, d2 = 1000) => [F(a, 400, 0), F(b, d1, 0), F(b, 200
 { const up = P(ST, { p: [0, 0.88, 0], fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], wL: [0.07, 0.76, -0.24], wR: [0.07, 0.76, 0.24], eL: [-1, -0.3, 0.2], eR: [-1, -0.3, -0.2] });
   const dn = P(up, { p: [-0.24, 0.62, 0], lean: 62, wL: [0.15, 0.28, -0.24], wR: [0.15, 0.28, 0.24], kL: [1, 0, -0.3], kR: [1, 0, 0.3] });
   def('dl', { cam: 30, frames: [F(dn, 500, 0), F(up, 1100, 0), F(up, 300, 1), F(dn, 1100, 1)], steps: ['Barra colada na canela, peito aberto, empurra o chão com as pernas', 'Trava o quadril em cima e desce com a barra raspando na perna'], props: barP(0.22) }); }
-{ const up = P(ST, { fL: [0.03, 0, -0.36], fR: [0.03, 0, 0.36], tL: [0.6, 0, -0.8], tR: [0.6, 0, 0.8], kL: [0.6, 0, -0.8], kR: [0.6, 0, 0.8], wL: [0.08, 0.82, -0.05], wR: [0.08, 0.82, 0.05], eL: [0, -1, 0.3], eR: [0, -1, -0.3] });
-  const dn = P(up, { p: [-0.08, 0.55, 0], lean: 12, wL: [0.1, 0.46, -0.05], wR: [0.1, 0.46, 0.05] });
-  def('sumo', { cam: 50, frames: rep4(up, dn, 1100, 900), steps: ['Pés afastados e virados pra fora, desce reto com o halter entre as pernas', 'Sobe empurrando os joelhos pra fora'],
-    props: J => [{ k: 'db', p: [mid(J.haL, J.haR)[0], mid(J.haL, J.haR)[1] - 0.1, 0], d: [0, 1, 0] }] }); }
+{ const up = P(ST, { fL: [0.03, 0, -0.36], fR: [0.03, 0, 0.36], tL: [0.6, 0, -0.8], tR: [0.6, 0, 0.8], kL: [0.6, 0, -0.8], kR: [0.6, 0, 0.8], wL: [0.2, 0.82, -0.055], wR: [0.2, 0.82, 0.055], eL: [0, -0.2, -1], eR: [0, -0.2, 1] });
+  const dn = P(up, { p: [-0.08, 0.55, 0], lean: 12, wL: [0.24, 0.5, -0.055], wR: [0.24, 0.5, 0.055] });
+  def('sumo', { cam: 74, act: ['armL', 'armR'], frames: rep4(up, dn, 1100, 900), steps: ['Pés afastados e virados pra fora, desce reto com o halter entre as pernas', 'Sobe empurrando os joelhos pra fora'],
+    props: J => [{ k: 'db', p: [mid(J.haL, J.haR)[0], mid(J.haL, J.haR)[1] - 0.09, 0], d: [0, 1, 0], h: 0.11 }] }); }
 def('walklunge', { frames: PAT.afundo.frames, steps: ['Passo longo à frente, desce até o joelho de trás quase encostar', 'Sobe e já leva a outra perna pra frente'], props: dbs() });
 { const s0 = P(ST, { p: [-0.02, 0.86, 0], lean: 10, fL: [0.4, 0.42, -0.12], fR: [-0.06, 0, 0.12], kL: [1, 0.2, -0.1], hL: [0.1, -0.45, 0.25], hR: [0.1, -0.45, -0.25] });
   const s1 = P(s0, { p: [0.38, 1.3, 0], lean: 4, fR: [0.44, 0.42, 0.12] });
   def('stepup', { zoom: 0.82, frames: rep4(s0, s1, 900, 1000), steps: ['Pé inteiro em cima do banco, sobe com a força dessa perna', 'Desce controlando, sem despencar'], props: () => [{ k: 'box', x1: 0.22, x2: 0.66, y: 0.42 }] }); }
 { const up = P(ST, { fL: [0.03, 0, -0.1], fR: [-0.12, 0.05, 0.12], tR: [1, -0.4, 0], wL: [0.07, 0.76, -0.22], wR: [0.07, 0.76, 0.22], eL: [-1, -0.3, 0.2], eR: [-1, -0.3, -0.2] });
   const dn = P(up, { p: [-0.15, 0.85, 0], lean: 80, fR: [-0.95, 0.66, 0.1], kR: [0, -1, 0], tR: [0, -1, 0], wL: [0.3, 0.36, -0.22], wR: [0.3, 0.36, 0.22] });
-  def('singlerdl', { frames: rep4(up, dn, 1300, 1000), steps: ['Apoiado numa perna, tronco desce e a perna de trás sobe junto', 'Volta apertando o glúteo da perna de apoio, quadril reto'], props: J => [{ k: 'db', p: J.haL, d: [1, 0, 0] }] }); }
+  for (const [q, dx] of [[up, 0.08], [dn, 0]]) Object.assign(q, pendurado(q, dx));
+  def('singlerdl', { frames: rep4(up, dn, 1300, 1000), steps: ['Apoiado numa perna, tronco desce e a perna de trás sobe junto', 'Volta apertando o glúteo da perna de apoio, quadril reto'], props: J => [{ k: 'db', p: J.haL, d: [1, 0, 0] }, { k: 'db', p: J.haR, d: [1, 0, 0] }] }); }
 { const up = P(KNEEL, { hL: [0.25, -0.25, 0.22], hR: [0.25, -0.25, -0.22], eL: [-0.6, -1, 0.3], eR: [-0.6, -1, -0.3] });
   const dn = P(up, { p: [0.34, 0.36, 0], lean: 52, hL: [0.42, -0.12, 0.22], hR: [0.42, -0.12, -0.22] });
   def('nordic', { frames: [F(up, 400, 0), F(dn, 1800, 0, 'lin'), F(dn, 200, 1), F(up, 1200, 1)], steps: ['Pés presos, corpo reto do joelho à cabeça: desce o mais devagar que conseguir', 'Aparou nas mãos, empurra e volta'],
@@ -302,10 +310,11 @@ def('walklunge', { frames: PAT.afundo.frames, steps: ['Passo longo à frente, de
     props: J => [{ k: 'line', a: [-0.62, 0.2, 0], b: [0.06, 0.72, 0], w: 7, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.05, 0.68, 0], b: [0.14, 0.82, 0], w: 14, c: 'prb', layer: 'back' }, { k: 'line', a: [J.anL[0] + 0.06, J.anL[1] - 0.05, -0.2], b: [J.anL[0] + 0.06, J.anL[1] - 0.05, 0.2], w: 9, c: 'prb', layer: 'front' }, { k: 'line', a: [-0.62, 0.2, 0], b: [-0.62, 0, 0], w: 5, c: 'pr', layer: 'back' }] }); }
 { const s0 = { p: [0, 0.5, 0], py: 0, cy: 0, lean: -12, fL: [0.42, 0.06, -0.14], fR: [0.42, 0.06, 0.14], kL: [1, 0.4, -0.2], kR: [1, 0.4, 0.2], tL: [1, 0, 0], tR: [1, 0, 0], wL: [0.0, 0.45, -0.3], wR: [0.0, 0.45, 0.3] };
   const s1 = P(s0, { fL: [0.38, 0.06, -0.44], fR: [0.38, 0.06, 0.44], kL: [0.6, 0.4, -1], kR: [0.6, 0.4, 1], tL: [1, 0, -0.5], tR: [1, 0, 0.5] });
-  def('abd', { cam: 72, frames: rep4(s0, s1, 800, 1000), steps: ['Sentado com as costas no encosto, abre os joelhos contra a almofada', 'Volta devagar sem deixar o peso bater'],
-    props: J => [seatBox, backRest, { k: 'line', a: [J.knL[0], J.knL[1] - 0.06, J.knL[2] - 0.07], b: [J.knL[0], J.knL[1] + 0.08, J.knL[2] - 0.07], w: 9, c: 'prb', layer: 'front' }, { k: 'line', a: [J.knR[0], J.knR[1] - 0.06, J.knR[2] + 0.07], b: [J.knR[0], J.knR[1] + 0.08, J.knR[2] + 0.07], w: 9, c: 'prb', layer: 'back' }] });
-  def('addu', { cam: 72, frames: rep4(s1, s0, 800, 1000), steps: ['Sentado com as costas no encosto, joelhos abertos: fecha contra a almofada de dentro', 'Abre devagar até sentir a parte de dentro da coxa, sem deixar o peso bater'],
-    props: J => [seatBox, backRest, { k: 'line', a: [J.knL[0], J.knL[1] - 0.06, J.knL[2] + 0.07], b: [J.knL[0], J.knL[1] + 0.08, J.knL[2] + 0.07], w: 9, c: 'prb', layer: 'front' }, { k: 'line', a: [J.knR[0], J.knR[1] - 0.06, J.knR[2] - 0.07], b: [J.knR[0], J.knR[1] + 0.08, J.knR[2] - 0.07], w: 9, c: 'prb', layer: 'back' }] }); }
+  const almofadas = (f, texto) => J => [seatBox, backRest, ...['L', 'R'].map(L => { const k = J['kn' + L], z = k[2] + (L === 'L' ? -1 : 1) * f * 0.125; return { k: 'line', a: [k[0] + 0.05, k[1] - 0.1, z], b: [k[0] + 0.05, k[1] + 0.12, z], w: 11, c: 'alm', layer: 'front' }; }), { k: 'badge', text: texto }];
+  def('abd', { cam: 90, tilt: 10, frames: rep4(s0, s1, 800, 1000), steps: ['Sentado com as costas no encosto, abre os joelhos contra a almofada', 'Volta devagar sem deixar o peso bater'],
+    props: almofadas(1, 'Almofada|por FORA') });
+  def('addu', { cam: 90, tilt: 10, frames: rep4(s1, s0, 800, 1000), steps: ['Sentado com as costas no encosto, joelhos abertos: fecha contra a almofada de dentro', 'Abre devagar até sentir a parte de dentro da coxa, sem deixar o peso bater'],
+    props: almofadas(-1, 'Almofada|por DENTRO') }); }
 { const s0 = P(ST, { lean: 25, p: [-0.05, 0.86, 0], fR: [0.03, 0, 0.13], fL: [0.0, 0.03, -0.13], wL: [0.5, 1.1, -0.2], wR: [0.5, 1.1, 0.2], eL: [-1, -0.3, 0.3], eR: [-1, -0.3, -0.3] });
   const s1 = P(s0, { fL: [-0.62, 0.42, -0.13], kL: [0, -1, 0], tL: [0, -1, 0] });
   def('cablekick', { frames: rep4(s0, s1, 800, 900), steps: ['Apoiado na máquina, leva a perna pra trás com o glúteo', 'Volta controlando, sem arquear a lombar'],
@@ -353,7 +362,7 @@ def('walklunge', { frames: PAT.afundo.frames, steps: ['Passo longo à frente, de
   def('landpress', { cam: 8, frames: rep4(s0, s1, 800, 1000), steps: ['Um braço por vez: ponta da barra na altura do ombro, um pé à frente', 'Empurra pra cima e pra frente até esticar o braço. Faz as reps e troca de lado'],
     props: J => [{ k: 'badge', text: 'Um braço por vez|depois troca' }, { k: 'line', a: anc, b: ext(J.haL, anc, 0.1), w: 5, c: 'prb' }, { k: 'ball', p: ext(J.haL, anc, -0.12), r: 0.15, cls: 'plt' }] }); }
 { const dn = P(STD, { hL: [0.06, -0.54, 0.12], eL: [-0.3, 0.2, 1] }), up = P(dn, { hL: [0.1, -0.06, 0.74] });
-  def('cablelat', { cam: 72, frames: rep4(dn, up, 900, 1000), steps: ['Cabo vindo do lado oposto, cruzando na frente do corpo', 'Sobe até a linha do ombro e desce devagar'], props: J => [{ k: 'line', a: J.haL, b: [0, 0.06, 0.5], w: 2, c: 'pr' }] }); }
+  def('cablelat', { cam: 72, frames: rep4(dn, up, 900, 1000), steps: ['Cabo vindo do lado oposto, cruzando na frente do corpo', 'Sobe até a linha do ombro e desce devagar'], props: J => [{ k: 'line', a: [0.12, 0.05, 0.55], b: [0.12, 0.05, 0.4], w: 9, c: 'prb', layer: 'back' }, { k: 'line', a: J.haL, b: [0.12, 0.07, 0.47], w: 2.5, c: 'prb', layer: 'front' }] }); }
 { const dn = P(ST, { p: [-0.2, 0.84, 0], lean: 72, fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], kL: [1, 0, -0.15], kR: [1, 0, 0.15], wL: [0.25, 0.46, -0.25], wR: [0.25, 0.46, 0.25], eL: [-0.4, -0.2, 1], eR: [-0.4, -0.2, -1] });
   const up = P(dn, { wL: [0.27, 0.9, -0.74], wR: [0.27, 0.9, 0.74] });
   def('rdelt', { cam: 55, act: ['-armR'], frames: rep4(dn, up, 900, 1000), steps: ['Tronco inclinado, abre os braços pro lado com o cotovelo levemente dobrado', 'Desce devagar, sem embalar'], props: dbs() }); }
@@ -412,9 +421,10 @@ def('bbcurl', { frames: PAT.curl.frames, steps: ['Pegada na largura do ombro, co
   const A = P(ST, { p: [0, 1.0, 0], lean: 18, fL: [0, 0.22, -0.2], fR: [0, 0.22, 0.2] });
   const R = P(ST, { p: [0, 0.78, 0.32], lean: 28, fR: [0.03, 0, 0.38], fL: [-0.22, 0.16, 0.12], kR: [1, 0, 0.2], kL: [0.3, -1, 0], tL: [0, -1, 0], hR: [0.25, -0.35, 0.1], hL: [0.3, -0.25, -0.35] });
   def('skater', { cam: 82, zoom: 0.9, frames: [F(L, 500, 0), F(A, 260, 0, 'snap'), F(R, 260, 0), F(R, 500, 1), F(A, 260, 1, 'snap'), F(L, 260, 1)], steps: ['Salta de lado de uma perna pra outra', 'Aterrissa na outra perna e segura 1 s antes de voltar'] }); }
-{ const up = P(ST, { p: [0, 0.94, 0], fL: [0.03, 0.04, -0.15], fR: [0.03, 0.04, 0.15], tL: [1, -0.4, -0.1], tR: [1, -0.4, 0.1], hL: [0.06, 0.54, 0.09], hR: [0.06, 0.54, -0.09], eL: [0, -1, 1], eR: [0, -1, -1] });
-  const dn = P(ST, { p: [-0.14, 0.62, 0], lean: 55, fL: [0.03, 0, -0.18], fR: [0.03, 0, 0.18], kL: [1, 0, -0.2], kR: [1, 0, 0.2], wL: [0.38, 0.22, -0.1], wR: [0.38, 0.22, 0.1] });
-  def('medslam', { zoom: 0.86, frames: [F(up, 600, 0, 'load'), F(dn, 240, 1, 'snap'), F(dn, 400, 1), F(up, 700, 0)], steps: ['Bola acima da cabeça, sobe na ponta do pé', 'Joga a bola no chão com o corpo todo'],
+{ const up = P(ST, { p: [0, 0.94, 0], fL: [0.03, 0.04, -0.15], fR: [0.03, 0.04, 0.15], tL: [1, -0.4, -0.1], tR: [1, -0.4, 0.1], wL: [0.68, 1.68, -0.2], wR: [0.68, 1.68, 0.2], eL: [0.5, 0, -1], eR: [0.5, 0, 1] });
+  const fr = P(up, { p: [-0.05, 0.86, 0], lean: 22, fL: [0.03, 0, -0.16], fR: [0.03, 0, 0.16], tL: [1, 0, -0.1], tR: [1, 0, 0.1], kL: [1, 0, -0.2], kR: [1, 0, 0.2], wL: [0.78, 1.22, -0.14], wR: [0.78, 1.22, 0.14] });
+  const dn = P(fr, { p: [-0.14, 0.62, 0], lean: 55, fL: [0.03, 0, -0.18], fR: [0.03, 0, 0.18], wL: [0.66, 0.26, -0.13], wR: [0.66, 0.26, 0.13] });
+  def('medslam', { cam: 12, zoom: 0.84, frames: [F(up, 350, 0), F(fr, 150, 1, 'lin'), F(dn, 140, 1, 'lin'), F(dn, 450, 1), F(fr, 400, 0, 'lin'), F(up, 400, 0, 'lin')], steps: ['Bola acima da cabeça, sobe na ponta do pé', 'Joga a bola no chão com o corpo todo'],
     props: J => [{ k: 'ball', p: [mid(J.haL, J.haR)[0] + 0.04, Math.max(0.12, mid(J.haL, J.haR)[1] - 0.02), 0] }] }); }
 
 // ==================== Adaptados (v3.22) ====================
@@ -500,17 +510,17 @@ def('ytw', { ...PAT.ytw, cam: 40, tilt: 18, ox: 10, view2: { cam: 12, tilt: 62, 
   def('cablekick', { cam: 10, frames: rep4(s0, s1, 800, 900), steps: PAT.cablekick.steps,
     props: J => [{ k: 'line', a: [0.58, 0, -0.3], b: [0.58, 1.9, -0.3], w: 7, c: 'pr', layer: 'back' }, { k: 'line', a: J.anL, b: [0.58, 0.1, -0.13], w: 2, c: 'pr' }, { k: 'line', a: [0.5, 1.08, -0.3], b: [0.5, 1.08, 0.3], w: 6, c: 'prb', layer: 'back' }] }); }
 { // swing: o arco do peso (entre as pernas → cintura → peito)
-  const dn = P(ST, { p: [-0.2, 0.8, 0], lean: 68, fL: [0.05, 0, -0.2], fR: [0.05, 0, 0.2], kL: [1, 0, -0.25], kR: [1, 0, 0.25], wL: [-0.1, 0.52, -0.04], wR: [-0.1, 0.52, 0.04], eL: [-1, 0, 0.2], eR: [-1, 0, -0.2] });
+  const dn = P(ST, { p: [-0.2, 0.8, 0], lean: 68, fL: [0.05, 0, -0.23], fR: [0.05, 0, 0.23], kL: [1, 0, -0.35], kR: [1, 0, 0.35], wL: [-0.1, 0.52, -0.04], wR: [-0.1, 0.52, 0.04], eL: [-1, 0, 0.2], eR: [-1, 0, -0.2] });
   const mid_ = P(dn, { p: [-0.08, 0.86, 0], lean: 22, wL: [0.32, 0.78, -0.04], wR: [0.32, 0.78, 0.04] });
   const up = P(ST, { p: [0.02, 0.9, 0], lean: -4, fL: [0.05, 0, -0.2], fR: [0.05, 0, 0.2], wL: [0.52, 1.2, -0.04], wR: [0.52, 1.2, 0.04], eL: [0, -1, 0.3], eR: [0, -1, -0.3] });
-  def('kbswing', { cam: 8, view2: { cam: 84, tilt: 6, ox: 0 }, frames: [F(dn, 450, 0, 'load'), F(mid_, 220, 1, 'snap'), F(up, 250, 1), F(up, 120, 1), F(mid_, 300, 0), F(dn, 350, 0)], steps: PAT.kbswing.steps, props: PAT.kbswing.props }); }
+  def('kbswing', { cam: 32, tilt: 6, zoom: 1.14, act: ['-armL', '-armR'], view2: { cam: 84, tilt: 6, ox: 0, act: [], zoom: 1.14 }, frames: [F(dn, 450, 0, 'load'), F(mid_, 220, 1, 'snap'), F(up, 250, 1), F(up, 120, 1), F(mid_, 300, 0), F(dn, 350, 0)], steps: PAT.kbswing.steps, props: PAT.kbswing.props }); }
 def('pecdeck', { ...PAT.pecdeck, props: J => [seatBox, backRest, { k: 'line', a: [-0.3, 0, 0], b: [-0.3, 1.9, 0], w: 8, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.3, 1.9, 0], b: [0.05, 1.9, 0], w: 6, c: 'pr', layer: 'back' },
   { k: 'line', a: J.elL, b: J.haL, w: 13, c: 'prb', layer: 'back' }, { k: 'line', a: J.elR, b: J.haR, w: 13, c: 'prb', layer: 'back' }, { k: 'line', a: J.haL, b: [0.05, 1.9, -0.05], w: 1.5, c: 'pr', layer: 'back' }, { k: 'line', a: J.haR, b: [0.05, 1.9, 0.05], w: 1.5, c: 'pr', layer: 'back' }] });
 { const o = PAT.dbpullover; def('dbpullover', { ...o, cam: 6, tilt: 4, view2: { cam: 40, tilt: 45, ox: 35 }, props: J => [...o.props(J), { k: 'line', a: J.shL, b: J.elL, w: 9, c: 'mus' }] }); }
 { // encolhimento: o ombro sobe de verdade e o trapézio fica marcado
   const dn = P(STD, { wL: [0.03, 0.8, -0.24], wR: [0.03, 0.8, 0.24], eL: [-0.3, -1, 0.2], eR: [-0.3, -1, -0.2], shrug: 0 }), up = P(dn, { shrug: 1, wL: [0.03, 0.87, -0.24], wR: [0.03, 0.87, 0.24] });
   def('shrug', { cam: 55, frames: rep4(dn, up, 600, 900), steps: PAT.shrug.steps,
-    props: J => [...dbs()(J), { k: 'line', a: J.neck, b: J.shL, w: 9, c: 'mus' }, { k: 'line', a: J.neck, b: J.shR, w: 9, c: 'mus' }] }); }
+    props: dbs() }); }
 { // tríceps testa: braço parado apontando pro teto, só o antebraço desce
   const up = P(BENCH, { wL: [-0.45, 1.02, -0.2], wR: [-0.45, 1.02, 0.2], eL: [1, -0.4, 0.05], eR: [1, -0.4, -0.05] }), dn = P(up, { wL: [-0.72, 0.84, -0.2], wR: [-0.72, 0.84, 0.2] });
   def('skull', { ox: 30, cam: 26, frames: rep4(up, dn, 1000, 800), steps: PAT.skull.steps, props: J => [BENCHBOX, ...dbs([0, 0, 1])(J)] }); }
@@ -520,8 +530,11 @@ def('kick', { ...PAT.kick, cam: 6 });
 { // Scott: cotovelo parado em cima da almofada (E = [0.33, 0.78]); a mão anda num arco, sem atravessar nada
   const b0 = PAT.preacher.frames[0].p, at = (x, y, ex, ey) => ({ ...b0, wL: [x, y, -0.17], wR: [x, y, 0.17], eL: [ex, ey, 0.05], eR: [ex, ey, -0.05] });
   const h0 = at(0.526, 0.594, 0.3, -1), h1 = at(0.599, 0.756, -0.1, -1), h2 = at(0.551, 0.935, 0.23, -1), h3 = at(0.386, 1.044, 0.55, -0.85);
-  PAT.preacher.frames = [F(h0, 400, 0), F(h1, 350, 0), F(h2, 350, 0), F(h3, 300, 0), F(h3, 150, 1), F(h2, 380, 1), F(h1, 380, 1), F(h0, 400, 1)]; }
-def('preacher', { ...PAT.preacher, cam: 10, props: J => [{ k: 'box', x1: -0.22, x2: 0.22, y: 0.5, z1: -0.18, z2: 0.18 }, { k: 'line', a: [0.24, 0.62, 0], b: [0.24, 0, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'line', a: [0.046, 0.83, 0], b: [0.249, 0.636, 0], w: 18, c: 'prb', layer: 'front' }, { k: 'bar', a: J.haL, b: J.haR, r: 0.12 }] });
+  const pts = [h0, h1, h2, h3], spline = (k, i, u) => { const g = j => pts[Math.max(0, Math.min(3, j))][k]; return g(i).map((_, c) => { const a = g(i - 1)[c], b = g(i)[c], d = g(i + 1)[c], e = g(i + 2)[c]; return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); }); };
+  const em = v => { const x = Math.min(2.999, v * 3), i = Math.floor(x); return { ...b0, wL: spline('wL', i, x - i), wR: spline('wR', i, x - i), eL: spline('eL', i, x - i), eR: spline('eR', i, x - i) }; };
+  const N = 14, suave = t => 0.15 * t + 0.85 * (1 - Math.cos(Math.PI * t)) / 2;
+  PAT.preacher.frames = [...Array.from({ length: N }, (_, n) => F(em(suave((n + 1) / N)), 80, 0, 'lin')), ...Array.from({ length: N }, (_, n) => F(em(suave(1 - (n + 1) / N)), 95, 1, 'lin'))]; }
+def('preacher', { ...PAT.preacher, loop: true, cam: 10, props: J => [{ k: 'box', x1: -0.22, x2: 0.22, y: 0.5, z1: -0.18, z2: 0.18 }, { k: 'line', a: [0.24, 0.62, 0], b: [0.24, 0, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'line', a: [0.046, 0.83, 0], b: [0.249, 0.636, 0], w: 18, c: 'prb', layer: 'front' }, { k: 'bar', a: J.haL, b: J.haR, r: 0.12 }] });
 def('birddog', { ...PAT.birddog, cam: 22, tilt: 26 });
 def('superman', { ...PAT.superman, cam: 22, tilt: 22 });
 { // prancha lateral / Copenhague: vista de frente, braço de cima na cintura
@@ -539,7 +552,7 @@ def('superman', { ...PAT.superman, cam: 22, tilt: 22 });
   def('fsq', { cam: 40, frames: [F(up, 500, 0), F(dn, 1300, 0), F(dn, 250, 1), F(up, 900, 1)], steps: ['Barra na frente dos ombros, cotovelos altos: desce reto', 'Sobe sem deixar o tronco cair pra frente'], props: J => [{ k: 'bar', a: J.haL, b: J.haR }] }); }
 { const up = P(ST, { p: [-0.02, 0.88, 0], fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [-0.07, 0.05, 0.42], hR: [-0.07, 0.05, -0.42], eL: [-0.5, -1, 0.3], eR: [-0.5, -1, -0.3] });
   const dn = P(up, { p: [-0.2, 0.85, 0], lean: 72, kL: [1, 0, -0.1], kR: [1, 0, 0.1] });
-  def('gm', { cam: 34, frames: rep4(up, dn, 1300, 900), steps: ['Barra nas costas, joelho levemente dobrado: quadril vai pra trás', 'Volta empurrando o quadril pra frente, coluna sempre neutra'], props: J => [{ k: 'bar', a: J.haL, b: J.haR }] }); }
+  def('gm', { cam: 34, frames: rep4(up, dn, 1300, 900), steps: ['Barra nas costas, joelho levemente dobrado: quadril vai pra trás', 'Volta empurrando o quadril pra frente, coluna sempre neutra'], props: J => [{ k: 'bar', a: J.haL, b: J.haR, layer: 'back' }] }); }
 { const b = { py: 0, cy: 0, p: [-0.05, 0.8, 0], lean: 50, hL: [0, 0, 0], wL: [0.6, 1.0, -0.2], wR: [0.6, 1.0, 0.2], eL: [-1, -0.3, 0.3], eR: [-1, -0.3, -0.3], tL: [1, -0.3, 0], tR: [1, -0.3, 0], kL: [1, 0, 0], kR: [1, 0, 0] };
   const a1 = P(b, { fL: [0.25, 0.02, -0.12], fR: [-0.55, 0.06, 0.12], tR: [1, -0.8, 0] }), a2 = P(b, { fR: [0.25, 0.02, 0.12], fL: [-0.55, 0.06, -0.12], tL: [1, -0.8, 0], tR: [1, -0.3, 0] });
   def('sled', { frames: [F(a1, 300, 0), F(a2, 300, 0), F(a1, 300, 0)], steps: ['Inclinado, braços firmes no trenó, empurra com passos curtos e fortes'],
@@ -568,12 +581,14 @@ function flatSVG(p, d) {
   const limb = (pts, w, far) => { let o = '', f = ''; for (let i = 1; i < pts.length; i++) { o += seg(pts[i - 1], pts[i], w + 5, 'fo'); f += seg(pts[i - 1], pts[i], w - 2 * (i - 1), far ? 'fb' : 'fn'); } return o + f; };
   const poly = (ps, c) => `<polygon points="${ps.map(v => X(v) + ',' + Y(v)).join(' ')}" class="${c}"/>`;
   const bench = d.bench ? (() => { const [x1, x2, h] = d.bench; return seg([x1 + 0.06, 0], [x1 + 0.06, h], 5, 'prb') + seg([x2 - 0.06, 0], [x2 - 0.06, h], 5, 'prb') + `<rect x="${X([x1, 0])}" y="${Y([0, h + 0.05])}" width="${((x2 - x1) * S).toFixed(1)}" height="${(0.07 * S).toFixed(1)}" rx="2" class="bxt"/>`; })() : '';
+  const ate = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const short = p => { const l = [[p.Hb, ate(p.Hb, p.Kb, 0.42)], [p.Ht, ate(p.Ht, p.Kt, 0.42)], [p.Hb, p.Ht]]; return l.map(([a, b]) => seg(a, b, 23, 'tko')).join('') + l.map(([a, b]) => seg(a, b, 18, 'tkf')).join('') + seg(ate(p.Hb, p.Sb, 0.08), ate(p.Ht, p.St, 0.08), 3.5, 'blt'); };
   return `<svg viewBox="0 0 230 200" class="fig" role="img" aria-hidden="true">
     <line x1="0" y1="178" x2="230" y2="178" class="gr"/>${bench}
     ${limb([p.Hb, p.Kb, p.Ab], 15, true)}${limb([p.Sb, p.Eb, p.Wb], 12, true)}
     ${seg(p.N, p.Hd, 9, 'fn')}${poly([p.Sb, p.St, p.Ht, p.Hb], 'tor')}
-    <circle cx="${X(p.Hd)}" cy="${Y(p.Hd)}" r="13" class="hd"/>
-    ${limb([p.Ht, p.Kt, p.At], 16, false)}${poly([p.Hb, p.Ht, p.Pt, p.Pb], 'gf')}${limb([p.St, p.Et, p.Wt], 12, false)}</svg>`;
+    <circle cx="${X(p.Hd)}" cy="${Y(p.Hd)}" r="13" class="hd"/>${[-4, 4].map(o => `<circle cx="${(+X(p.Hd) + o).toFixed(1)}" cy="${(+Y(p.Hd) - 1).toFixed(1)}" r="2.2" class="olho"/>`).join('')}
+    ${limb([p.Ht, p.Kt, p.At], 16, false)}${short(p)}${limb([p.St, p.Et, p.Wt], 12, false)}</svg>`;
 }
 // monta a pose de frente a partir de: ombro de baixo (sobre o cotovelo), quadril de baixo e tornozelos
 function flatPose(Sb, Hb, Ab, At, kneeB) {
@@ -893,6 +908,153 @@ def('cablecurl', { ...PAT.curl, steps: ['Cotovelo parado, sobe a barra puxando o
   const a = P(st, { tL: [-0.1, 1, 0], tR: [-0.1, 1, 0] }), b = P(st, { fL: [st.fL[0] + 0.05, st.fL[1] + 0.04, st.fL[2]], fR: [st.fR[0] + 0.05, st.fR[1] + 0.04, st.fR[2]], tL: [0.95, 0.4, 0], tR: [0.95, 0.4, 0] });
   def('lpcalf', { ...PAT.lp, frames: rep4(a, b, 700, 900), steps: ['Só a ponta dos pés na plataforma, joelhos quase retos', 'Empurra com a ponta dos pés, segura e volta alongando'] }); }
 
+// ---------- cardio, casa e academia (v3.61) ----------
+def('jacks', { ...PAT.m_polichinelo, steps: ['Pés juntos, braços sobem por fora até em cima', 'Volta pelo mesmo caminho, num ritmo constante'] });
+{ const a = P(STD, { p: [0, 0.9, 0], lean: 6, fL: [0.28, 0.52, -0.13], kL: [1, 0.3, 0], tL: [1, -0.4, 0], hR: [0.3, -0.14, -0.2], hL: [-0.14, -0.38, 0.24] });
+  const b = P(STD, { p: [0, 0.9, 0], lean: 6, fR: [0.28, 0.52, 0.13], kR: [1, 0.3, 0], tR: [1, -0.4, 0], hL: [0.3, -0.14, 0.2], hR: [-0.14, -0.38, -0.24] });
+  const ar = P(STD, { p: [0, 0.96, 0], lean: 6, fL: [0.1, 0.16, -0.13], fR: [0.1, 0.16, 0.13], tL: [1, -0.6, 0], tR: [1, -0.6, 0], hL: [0.08, -0.3, 0.22], hR: [0.08, -0.3, -0.22] });
+  def('highknees', { cam: 22, frames: [F(a, 220, 0), F(ar, 140, 0), F(b, 220, 1), F(ar, 140, 1)], steps: ['Corre sem sair do lugar, joelho na altura do quadril', 'Braços acompanham, aterrissa na ponta do pé'] }); }
+{ const a = P(STD, { p: [0, 0.88, 0], hL: [0.14, -0.4, 0.32], hR: [0.14, -0.4, -0.32], eL: [-0.4, -1, 0.4], eR: [-0.4, -1, -0.4] });
+  const b = P(a, { p: [0, 0.98, 0], fL: [0.03, 0.12, -0.1], fR: [0.03, 0.12, 0.1], tL: [1, -0.7, 0], tR: [1, -0.7, 0] });
+  def('jumprope', { cam: 34, zoom: 0.88, frames: [F(a, 220, 0), F(b, 220, 0)], steps: ['Cotovelos perto do corpo, quem gira a corda é o punho. Salto baixo'],
+    props: J => { const y = J.anL[1] > 0.09 ? 0.02 : 2.14, A = J.haL, B = J.haR, k = (h, t) => h[1] + (y - h[1]) * t, s = Math.sign(A[2]) || -1;
+      const pts = [A, [0.12, k(A, 0.45), s * 0.46], [0.16, k(A, 0.78), s * 0.42], [0.19, k(A, 0.95), s * 0.25], [0.2, y, 0], [0.19, k(B, 0.95), -s * 0.25], [0.16, k(B, 0.78), -s * 0.42], [0.12, k(B, 0.45), -s * 0.46], B];
+      return pts.slice(1).map((q, i) => ({ k: 'line', a: pts[i], b: q, w: 2, c: 'prb', layer: 'front' })); } }); }
+{ const base = P(STD, { fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15] });
+  const J0 = solve(base);
+  const em = P(base, { wL: J0.haL, wR: J0.haR }); // mãos sempre em coordenada do mundo, senão elas pulam entre os quadros
+  const ag = P(em, { p: [-0.14, 0.42, 0], lean: 62, kL: [1, 0.3, -0.35], kR: [1, 0.3, 0.35], wL: [0.43, 0.02, -0.2], wR: [0.43, 0.02, 0.2], eL: [-1, 0, -0.3], eR: [-1, 0, 0.3] });
+  const pr = P(ag, { p: [-0.12, 0.4, 0], lean: 74, fL: [-0.94, 0.09, -0.14], fR: [-0.94, 0.09, 0.14], tL: [0.1, -1, 0], tR: [0.1, -1, 0], kL: [0, -1, 0], kR: [0, -1, 0] });
+  const sa = P(em, { p: [0, 1.12, 0], lean: 0, fL: [0.03, 0.24, -0.13], fR: [0.03, 0.24, 0.13], tL: [1, -0.7, 0], tR: [1, -0.7, 0], wL: [0.58, 1.92, -0.26], wR: [0.58, 1.92, 0.26], eL: [0.3, 0, -1], eR: [0.3, 0, 1] });
+  def('burpee', { zoom: 0.82, ox: 12, cam: 14, frames: [F(em, 350, 0), F(ag, 400, 0), F(pr, 400, 1), F(pr, 250, 1), F(ag, 380, 2), F(sa, 320, 3, 'snap'), F(em, 380, 3)], steps: ['Agacha e põe as mãos no chão', 'Joga os pés pra trás, corpo reto', 'Traz os pés de volta', 'Salta com os braços pra cima'] }); }
+{ const base = P(ST, { lean: 10, eL: [-1, -0.5, 0.2], eR: [-1, -0.5, -0.2] });
+  const fr = { hL: [0.3, -0.16, 0.2] }, tr = { hL: [-0.16, -0.38, 0.22] }, frR = { hR: [0.3, -0.16, -0.2] }, trR = { hR: [-0.16, -0.38, -0.22] };
+  const a = P(base, { p: [0, 0.98, 0], fL: [0.34, 0.16, -0.11], fR: [-0.4, 0.46, 0.11], kL: [1, 0, 0], kR: [1, -0.6, 0], tL: [1, 0, 0], tR: [0.2, -1, 0], ...tr, ...frR });
+  const m = P(base, { p: [0, 1.0, 0], fL: [0.0, 0.15, -0.11], fR: [0.18, 0.56, 0.11], kL: [1, 0, 0], kR: [1, 0.4, 0], tL: [1, 0, 0], tR: [1, -0.5, 0], hL: [0.06, -0.34, 0.22], hR: [0.06, -0.34, -0.22] });
+  const b = P(base, { p: [0, 0.98, 0], fR: [0.34, 0.16, 0.11], fL: [-0.4, 0.46, -0.11], kR: [1, 0, 0], kL: [1, -0.6, 0], tR: [1, 0, 0], tL: [0.2, -1, 0], ...fr, ...trR });
+  const n = P(base, { p: [0, 1.0, 0], fR: [0.0, 0.15, 0.11], fL: [0.18, 0.56, -0.11], kR: [1, 0, 0], kL: [1, 0.4, 0], tR: [1, 0, 0], tL: [1, -0.5, 0], hL: [0.06, -0.34, 0.22], hR: [0.06, -0.34, -0.22] });
+  def('treadmill', { zoom: 0.88, cam: 14, frames: [F(a, 240, 0, 'lin'), F(m, 220, 0, 'lin'), F(b, 240, 0, 'lin'), F(n, 220, 0, 'lin')], steps: ['Passada curta, tronco um pouco à frente, olhando pra frente'],
+    props: () => [{ k: 'box', x1: -0.7, x2: 0.62, y: 0.12, z1: -0.3, z2: 0.3 }, { k: 'line', a: [0.62, 0.1, -0.3], b: [0.7, 1.2, -0.3], w: 5, c: 'pr', layer: 'back' }, { k: 'line', a: [0.7, 1.2, -0.3], b: [0.44, 1.2, -0.3], w: 5, c: 'prb', layer: 'back' }] }); }
+{ const cx = 0.18, cy = 0.4, r = 0.17;
+  const at = g => { const t = g * Math.PI / 180, x = +(r * Math.cos(t)).toFixed(3), y = +(r * Math.sin(t)).toFixed(3);
+    return { p: [-0.12, 0.9, 0], py: 0, cy: 0, lean: 32, fL: [cx + x, cy + y, -0.13], fR: [cx - x, cy - y, 0.13], kL: [1, 0.5, 0], kR: [1, 0.5, 0], tL: [1, -0.15, 0], tR: [1, -0.15, 0], wL: [0.5, 1.12, -0.2], wR: [0.5, 1.12, 0.2], eL: [-0.4, -1, -0.3], eR: [-0.4, -1, 0.3] }; };
+  def('bikeerg', { cam: 14, frames: [90, 0, -90, -180, -270].slice(0, 4).map(g => F(at(g), 260, 0, 'lin')), steps: ['Banco na altura do quadril, pedala redondo sem balançar o tronco'],
+    props: J => [{ k: 'line', a: [-0.26, 0.8, 0], b: [0.02, 0.8, 0], w: 9, c: 'prb', layer: 'back' }, { k: 'line', a: [-0.12, 0.8, 0], b: [cx, cy, 0], w: 7, c: 'pr', layer: 'back' }, { k: 'line', a: [cx, cy, 0], b: [0.62, 0.1, 0], w: 7, c: 'pr', layer: 'back' }, { k: 'line', a: [-0.4, 0.04, 0], b: [0.75, 0.04, 0], w: 7, c: 'pr', layer: 'back' }, { k: 'line', a: [0.62, 0.1, 0], b: [0.52, 1.12, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'line', a: [0.52, 1.12, -0.22], b: [0.52, 1.12, 0.22], w: 5, c: 'prb' }, { k: 'line', a: [cx, cy, 0], b: J.anL, w: 3, c: 'prb', layer: 'front' }, { k: 'line', a: [cx, cy, 0], b: J.anR, w: 3, c: 'pr', layer: 'back' }] }); }
+{ const at = (xl, yl, xr, yr, hl, hr) => ({ p: [0, 0.98, 0], py: 0, cy: 0, lean: 6, fL: [xl, yl, -0.14], fR: [xr, yr, 0.14], kL: [1, 0, 0], kR: [1, 0, 0], tL: [1, 0, 0], tR: [1, 0, 0], wL: [hl, 1.26, -0.24], wR: [hr, 1.26, 0.24], eL: [-0.6, -1, -0.2], eR: [-0.6, -1, 0.2] });
+  const fr = [at(0.3, 0.18, -0.3, 0.2, 0.26, 0.54), at(0.0, 0.3, 0.0, 0.16, 0.4, 0.4), at(-0.3, 0.2, 0.3, 0.18, 0.54, 0.26), at(0.0, 0.16, 0.0, 0.3, 0.4, 0.4)];
+  def('elliptical', { zoom: 0.88, cam: 20, frames: fr.map(p => F(p, 380, 0, 'lin')), steps: ['Pés colados nas plataformas, empurra e puxa os braços junto com as pernas'],
+    props: J => [{ k: 'line', a: [-0.6, 0.05, 0], b: [0.75, 0.05, 0], w: 8, c: 'pr', layer: 'back' }, { k: 'line', a: [0.68, 0.05, 0], b: [0.62, 1.4, 0], w: 6, c: 'pr', layer: 'back' }, ...['L', 'R'].flatMap(s => { const an = J['an' + s], ha = J['ha' + s], l = s === 'L' ? 'front' : 'back', c = s === 'L' ? 'prb' : 'pr';
+      return [{ k: 'line', a: [an[0] - 0.12, an[1] - 0.07, an[2]], b: [an[0] + 0.18, an[1] - 0.07, an[2]], w: 6, c, layer: l }, { k: 'line', a: ha, b: [0.58, 0.18, ha[2]], w: 4, c, layer: l }]; })] }); }
+{ const pe = { fL: [0.52, 0.24, -0.13], fR: [0.52, 0.24, 0.13], tL: [0.4, 1, 0], tR: [0.4, 1, 0], kL: [0.2, 1, 0], kR: [0.2, 1, 0] };
+  const ini = { py: 0, cy: 0, p: [0.08, 0.34, 0], lean: 26, ...pe, wL: [0.62, 0.66, -0.12], wR: [0.62, 0.66, 0.12], eL: [-0.3, -1, -0.4], eR: [-0.3, -1, 0.4] };
+  const per = P(ini, { p: [-0.34, 0.34, 0], lean: 4, wL: [0.2, 0.7, -0.12], wR: [0.2, 0.7, 0.12] });
+  const fim = P(per, { lean: -22, wL: [-0.32, 0.66, -0.14], wR: [-0.32, 0.66, 0.14], eL: [-1, -0.3, -0.5], eR: [-1, -0.3, 0.5] });
+  def('rowerg', { ox: 10, cam: 14, frames: [F(ini, 500, 0), F(per, 500, 0), F(fim, 400, 0), F(fim, 200, 1), F(per, 500, 1), F(ini, 600, 1)], steps: ['Empurra com as pernas, depois inclina e puxa pro peito', 'Volta ao contrário: braços, tronco e por último os joelhos'],
+    props: J => [{ k: 'line', a: [-0.7, 0.2, 0], b: [0.6, 0.2, 0], w: 6, c: 'pr', layer: 'back' }, { k: 'box', x1: J.pel[0] - 0.16, x2: J.pel[0] + 0.1, y: 0.28, z1: -0.14, z2: 0.14 }, { k: 'line', a: [0.58, 0.05, 0], b: [0.62, 0.38, 0], w: 8, c: 'pr', layer: 'back' }, { k: 'ball', p: [0.82, 0.48, 0], r: 0.17, cls: 'pr', layer: 'back' }, { k: 'line', a: mid(J.haL, J.haR), b: [0.78, 0.55, 0], w: 2, c: 'prb', layer: 'back' }, { k: 'line', a: J.haL, b: J.haR, w: 5, c: 'prb' }] }); }
+{ const a = { p: [-0.06, 0.55, 0], py: 0, cy: 0, lean: -10, fL: [0.84, 0.46, -0.12], fR: [0.84, 0.46, 0.12], kL: [0.2, 1, 0], kR: [0.2, 1, 0], tL: [0.3, 1, 0], tR: [0.3, 1, 0], wL: [0.04, 0.5, -0.28], wR: [0.04, 0.5, 0.28], eL: [-1, 0, -0.4], eR: [-1, 0, 0.4] };
+  const b = P(a, { fL: [0.2, 0.14, -0.12], fR: [0.2, 0.14, 0.12], kL: [1, 0.5, 0], kR: [1, 0.5, 0], tL: [1, 0.2, 0], tR: [1, 0.2, 0] });
+  const m = P(a, { fL: [0.64, 0.17, -0.12], fR: [0.64, 0.17, 0.12], kL: [0.7, 1, 0], kR: [0.7, 1, 0], tL: [0.8, 0.7, 0], tR: [0.8, 0.7, 0] });
+  def('seatlc', { cam: 20, frames: [F(a, 400, 0), F(m, 450, 0, 'lin'), F(b, 450, 0), F(b, 250, 1), F(m, 550, 1, 'lin'), F(a, 550, 1)], steps: ['Sentado, rolo atrás do tornozelo: puxa os pés pra baixo e pra trás', 'Volta devagar até quase esticar'],
+    props: J => [{ k: 'box', x1: -0.24, x2: 0.22, y: 0.45, z1: -0.2, z2: 0.2 }, { k: 'line', a: [-0.22, 0.45, 0], b: [-0.34, 1.2, 0], w: 10, c: 'pr', layer: 'back' }, { k: 'line', a: [J.knL[0] - 0.08, J.knL[1] + 0.1, -0.22], b: [J.knL[0] - 0.08, J.knL[1] + 0.1, 0.22], w: 9, c: 'prb' }, { k: 'line', a: [J.anL[0], J.anL[1] - 0.08, -0.22], b: [J.anL[0], J.anL[1] - 0.08, 0.22], w: 10, c: 'prb' }] }); }
+{ const maos = { hL: [-0.07, 0.05, 0.42], hR: [-0.07, 0.05, -0.42], eL: [-0.5, -1, 0.3], eR: [-0.5, -1, -0.3] };
+  def('smithlunge', { cam: 30, frames: PAT.afundo.frames.map(f => ({ ...f, p: { ...f.p, ...maos } })), steps: ['Barra guiada nas costas, um pé à frente e outro atrás. Desce reto', 'Sobe empurrando pelo pé da frente'], props: PAT.smithsq.props }); }
+def('glutemach', { cam: 12, frames: PAT.cablekick.frames, steps: ['Apoiado na máquina, empurra a plataforma pra trás com o pé', 'Volta devagar, sem arquear a lombar'],
+  props: J => [{ k: 'line', a: [0.52, 0, 0], b: [0.52, 1.2, 0], w: 8, c: 'pr', layer: 'back' }, { k: 'line', a: [0.52, 0.45, 0], b: J.anL, w: 4, c: 'pr', layer: 'back' }, { k: 'line', a: [J.anL[0] - 0.1, J.anL[1] - 0.1, J.anL[2]], b: [J.anL[0] - 0.1, J.anL[1] + 0.12, J.anL[2]], w: 9, c: 'prb', layer: 'front' }] });
+{ const fr = PAT.bp.frames.map(f => ({ ...f, p: { ...f.p, wL: [f.p.wL[0], f.p.wL[1], -0.17], wR: [f.p.wR[0], f.p.wR[1], 0.17], eL: [0.7, -0.6, -0.15], eR: [0.7, -0.6, 0.15] } }));
+  def('cgbench', { ox: 25, cam: 14, tilt: 10, zoom: 1.17, frames: fr, steps: ['Mesma pegada do supino (palmas pra frente), mas com as mãos juntas, na largura dos ombros', 'Desce com os cotovelos colados no corpo e empurra: quem mais trabalha é o tríceps'], props: PAT.bp.props }); }
+{ const t = PAT.tri.frames[0].p, bt = P(PAT.tri.frames[1].p, { hL: [0.1, -0.56, 0.3], hR: [0.1, -0.56, -0.3] });
+  def('ropepush', { cam: 40, frames: [F(t, 400, 0), F(bt, 700, 0), F(bt, 250, 1), F(t, 900, 1)], steps: ['Cotovelos colados, estica e abre as pontas da corda embaixo', 'Volta até 90°'],
+    props: J => { const c = mid(J.haL, J.haR), n = [c[0] + 0.02, c[1] + 0.2, 0]; return [{ k: 'line', a: n, b: [0.34, 2.1, 0], w: 2, c: 'pr', layer: 'back' }, { k: 'line', a: n, b: J.haL, w: 4, c: 'prb', layer: 'front' }, { k: 'line', a: n, b: J.haR, w: 4, c: 'prb', layer: 'front' }]; } }); }
+def('machcurl', { ...PAT.preacher, steps: ['Braço apoiado na almofada da máquina, sobe o pegador', 'Desce devagar até quase esticar'], props: J => [...PAT.preacher.props(J), { k: 'line', a: mid(J.haL, J.haR), b: [0.5, 0.3, 0], w: 4, c: 'pr', layer: 'back' }] });
+def('revcurl', { cam: 40, frames: PAT.curl.frames, steps: ['Palmas viradas pra baixo, sobe a barra com o cotovelo parado', 'Desce devagar'], props: J => [{ k: 'bar', a: J.haL, b: J.haR, r: 0.13 }, { k: 'badge', palm: 'out', text: 'Palma pra|baixo' }] });
+{ const dn = P(ST, { fL: [0.03, 0, -0.15], fR: [0.03, 0, 0.15], hL: [0.17, -0.52, 0.12], hR: [0.17, -0.52, -0.12], eL: [-0.2, 0, 1], eR: [-0.2, 0, -1] });
+  const up = P(dn, { hL: [0.2, -0.04, 0.1], hR: [0.2, -0.04, -0.1], eL: [-0.1, 0.5, 1], eR: [-0.1, 0.5, -1] });
+  def('uprow', { cam: 50, frames: rep4(dn, up, 900, 1100), steps: ['Mãos próximas na barra, puxa rente ao corpo até a altura do peito', 'Cotovelos sobem primeiro. Desce devagar'], props: barP(0.13) }); }
+{ const joelho = p => ({ ...p, fL: [p.p[0] - 0.42, p.p[1] - 0.44, -0.12], fR: [p.p[0] - 0.42, p.p[1] - 0.44, 0.12], kL: [1, -0.8, 0], kR: [1, -0.8, 0], tL: [-1, -0.2, 0], tR: [-1, -0.2, 0] });
+  def('assistpu', { zoom: 0.7, cam: 30, frames: PAT.pullup.frames.map(f => ({ ...f, p: joelho(f.p) })), steps: ['Joelhos na plataforma, puxa o peito até a barra', 'Desce até esticar. Quanto mais peso na máquina, mais ela ajuda'],
+    props: J => [...PAT.pullup.props(J), { k: 'line', a: [J.knL[0] - 0.22, J.knL[1] - 0.1, 0], b: [J.knL[0] + 0.14, J.knL[1] - 0.1, 0], w: 10, c: 'prb' }, { k: 'line', a: [J.knL[0] - 0.04, J.knL[1] - 0.12, 0], b: [J.knL[0] - 0.04, 0, 0], w: 5, c: 'pr', layer: 'back' }] }); }
+
+// ==================== Revisão do Rick (v3.61) ====================
+// cotovelo parado num ponto: dirU = pra onde vai o braço, dirF = pra onde vai o antebraço (direções do desenho)
+function comCotovelo(pose, L, dirU, dirF) {
+  const J = solve(pose), d = v => Math.hypot(...v), menos = (a, b) => a.map((v, i) => v - b[i]), un = v => v.map(x => x / (d(v) || 1));
+  const sh = J['sh' + L], a = d(menos(J['el' + L], sh)), b = d(menos(J['ha' + L], J['el' + L]));
+  const el = sh.map((v, i) => v + un(dirU)[i] * a), w = el.map((v, i) => v + un(dirF)[i] * b), p = el.map((v, i) => v - (sh[i] + w[i]) / 2), t = (pose.lean || 0) * Math.PI / 180;
+  return { ['w' + L]: w, ['e' + L]: [p[0] * Math.cos(t) - p[1] * Math.sin(t), p[0] * Math.sin(t) + p[1] * Math.cos(t), -p[2]] };
+}
+{ // supino inclinado com halter: em cima o braço esticado; embaixo o cotovelo dobra e passa do banco
+  const base = P(BENCH, { p: [0, 0.5, 0], lean: -58, wL: [-0.2, 1.3, -0.3], wR: [-0.2, 1.3, 0.3] });
+  const q = (u, f) => ({ ...base, ...comCotovelo(base, 'L', [u[0], u[1], -u[2]], [f[0], f[1], -f[2]]), ...comCotovelo(base, 'R', u, f) });
+  const up = q([0.14, 1, 0], [0.1, 1, 0]), meio = q([0.72, 0.25, 0.55], [-0.12, 1, -0.2]), dn = q([0.7, -0.55, 0.45], [-0.12, 1, -0.1]);
+  def('dbi', { ox: 25, cam: 16, frames: [F(up, 350, 0), F(meio, 550, 0, 'lin'), F(dn, 550, 0, 'lin'), F(dn, 200, 1), F(meio, 420, 1, 'lin'), F(up, 420, 1, 'lin')], steps: PAT.dbi.steps,
+    props: J => [{ k: 'box', x1: -0.2, x2: 0.2, y: 0.42, z1: -0.16, z2: 0.16 }, { k: 'line', a: [-0.12, 0.44, 0], b: [-0.62, 0.78, 0], w: 12, c: 'pr', layer: 'back' }, ...dbs([0, 0, 1])(J)] }); }
+// halter com o cabo atravessado no antebraço (pegada neutra), visto de lado
+const dbNeutro = J => ['L', 'R'].map(L => { const h = J['ha' + L], e = J['el' + L], dx = h[0] - e[0], dy = h[1] - e[1], l = Math.hypot(dx, dy) || 1; return { k: 'db', p: h, d: [-dy / l, dx / l, 0], h: 0.1 }; });
+{ // tríceps testa: braço parado quase na vertical, só o antebraço desce pra trás da testa
+  const base = P(BENCH, { wL: [-0.45, 1, -0.2], wR: [-0.45, 1, 0.2] });
+  const q = f => ({ ...base, ...comCotovelo(base, 'L', [-0.16, 1, 0], f), ...comCotovelo(base, 'R', [-0.16, 1, 0], f) });
+  const up = q([-0.19, 1, 0]), meio = q([-0.6, 0.8, 0]), dn = q([-0.93, 0.24, 0]);
+  def('skull', { ox: 30, cam: 14, tilt: 6, zoom: 1.12, frames: [F(up, 350, 0), F(meio, 500, 0, 'lin'), F(dn, 500, 0, 'lin'), F(dn, 220, 1), F(meio, 420, 1, 'lin'), F(up, 420, 1, 'lin')], steps: PAT.skull.steps,
+    props: J => [BENCHBOX, ...dbNeutro(J)] }); }
+{ // rosca concentrada, vista de frente: cotovelo encostado por dentro da coxa
+  const b = { py: 0, cy: 0, p: [0, 0.5, 0], lean: 40, fL: [0.36, 0, -0.5], fR: [0.36, 0, 0.5], kL: [1, 0.3, -0.9], kR: [1, 0.3, 0.9], tL: [1, 0, -0.5], tR: [1, 0, 0.5], wL: [0.35, 0.4, -0.15], wR: [0.38, 0.55, 0.4], eR: [0, -0.4, -1] };
+  const sh = solve(b).shL, dirU = [0.26 - sh[0], 0.55 - sh[1], -0.12 - sh[2]];
+  const q = f => ({ ...b, ...comCotovelo(b, 'L', dirU, f) });
+  const dn = q([0.2, -0.95, 0.25]), meio = q([0.8, 0.05, 0.3]), up = q([0.2, 0.95, 0.12]);
+  def('conc', { cam: 90, tilt: 14, zoom: 1.2, ox: 0, act: ['armL'], frames: [F(dn, 350, 0), F(meio, 400, 0, 'lin'), F(up, 400, 0, 'lin'), F(up, 220, 1), F(meio, 500, 1, 'lin'), F(dn, 500, 1, 'lin')], steps: PAT.conc.steps,
+    props: J => [{ k: 'box', x1: -0.25, x2: 0.22, y: 0.43, z1: -0.2, z2: 0.2 }, { k: 'db', p: J.haL, d: [0, 0, 1] }] }); }
+{ // roda abdominal: braço sempre esticado (nunca dobra ao contrário) e o boneco inteiro dentro do quadro
+  const b = { py: 0, cy: 0, fL: [-0.75, 0.07, -0.12], fR: [-0.75, 0.07, 0.12], kL: [0, -1, 0], kR: [0, -1, 0], tL: [-1, 0, 0], tR: [-1, 0, 0], eL: [1, 0, 0.2], eR: [1, 0, -0.2], cab: [-0.03, 0.13, 0] };
+  const q = (p, lean) => { const base = { ...b, p, lean, wL: [0, -2, -0.16], wR: [0, -2, 0.16] }, J = solve(base), d = (a, c) => Math.hypot(...a.map((v, i) => v - c[i]));
+    const sh = J.shL, L = (d(sh, J.elL) + d(J.elL, J.haL)) * 0.999, dy = Math.min(sh[1] - 0.12, L - 0.01), x = sh[0] + Math.sqrt(L * L - dy * dy);
+    return { ...base, wL: [x, sh[1] - dy, -0.16], wR: [x, sh[1] - dy, 0.16] }; };
+  const s0 = q([-0.31, 0.47, 0], 70), meio = q([-0.15, 0.37, 0], 74), s1 = q([0.03, 0.24, 0], 79);
+  def('abwheel', { ox: 6, zoom: 0.9, act: ['armL', '-armR', 'legL', '-legR'], frames: [F(s0, 350, 0), F(meio, 600, 0, 'lin'), F(s1, 600, 0, 'lin'), F(s1, 250, 1), F(meio, 500, 1, 'lin'), F(s0, 500, 1, 'lin')], steps: PAT.abwheel.steps,
+    props: J => [{ k: 'ball', p: [mid(J.haL, J.haR)[0], 0.1, 0], r: 0.1, cls: 'dbb' }] }); }
+{ // crossover: um pé bem à frente e o outro atrás
+  const base = { p: [0, 0.84, 0], lean: 18, fL: [0.44, 0, -0.17], fR: [-0.46, 0.04, 0.17], tL: [1, 0, -0.1], tR: [1, -0.35, 0.1], kL: [1, 0.1, -0.1], kR: [1, -0.1, 0.1] };
+  const op = P(ST, { ...base, wL: [0.12, 1.42, -0.72], wR: [0.12, 1.42, 0.72], eL: [-0.3, 0.2, 1], eR: [-0.3, 0.2, -1] }), cl = P(op, { wL: [0.5, 1.04, -0.06], wR: [0.5, 1.04, 0.06] });
+  def('cross', { cam: 30, tilt: 10, frames: rep4(op, cl, 900, 1000), steps: PAT.cross.steps, props: PAT.cross.props }); }
+{ // flexão na parede: as mãos nunca saem da parede; o corpo vai e volta devagar
+  const mao = [0.62, 1.15, 0.27];
+  const q = (graus, xf) => { const t = graus * Math.PI / 180; return P(ST, { p: [xf + 0.9 * Math.sin(t), 0.9 * Math.cos(t), 0], lean: graus, fL: [xf, 0, -0.15], fR: [xf, 0, 0.15], tL: [1, 0, 0], tR: [1, 0, 0], wL: [mao[0], mao[1], -mao[2]], wR: mao, eL: [-0.2, -1, 0.7], eR: [-0.2, -1, -0.7], cab: [-0.08, 0.01, 0] }); };
+  // posiciona os pés pra que, no começo, o braço esticado alcance exatamente a parede
+  const J = solve(q(11, 0)), d = (a, c) => Math.hypot(...a.map((v, i) => v - c[i])), braco = (d(J.shR, J.elR) + d(J.elR, J.haR)) * 0.985;
+  const dy = J.shR[1] - mao[1], dz = J.shR[2] - mao[2], xf = mao[0] - Math.sqrt(braco * braco - dy * dy - dz * dz) - J.shR[0];
+  // desce até a cabeça chegar perto da parede, sem encostar
+  let fim = 27; while (fim > 17 && solve(q(fim, xf)).head[0] > 0.42) fim -= 0.5;
+  const s0 = q(11, xf), s1 = q(fim, xf);
+  def('wallpush', { cam: 14, frames: [F(s0, 600, 0), F(s1, 1700, 0), F(s1, 300, 1), F(s0, 1700, 1)], steps: PAT.wallpush.steps, props: () => [{ k: 'wall', x: 0.66, z1: -0.4, z2: 0.4 }] }); }
+{ // gato-camelo: mãos e joelhos parados, quem se mexe é a coluna (arredonda e afunda)
+  const q4 = { ...QUAD, wL: [0.36, 0, -0.18], wR: [0.36, 0, 0.18] }, n = { ...q4, ext: 0.01 }, cat = P(q4, { p: [-0.02, 0.5, 0], lean: 74, ext: -32 }), cow = P(q4, { p: [-0.02, 0.52, 0], lean: 101, ext: 22 });
+  def('catcamel', { ox: 12, zoom: 1.06, cam: 4, frames: [F(n, 400, 0), F(cat, 1100, 0), F(cat, 600, 0), F(cow, 1500, 1), F(cow, 600, 1), F(n, 900, 1)], steps: PAT.catcamel.steps, props: PAT.catcamel.props }); }
+{ // crucifixo visto de cima: de barriga pra cima (olhos aparecendo), os braços abraçam e abrem pros lados
+  const up = P(BENCH, { wL: [-0.3, 1.02, -0.06], wR: [-0.3, 1.02, 0.06], eL: [-0.1, 0, 1.4], eR: [-0.1, 0, -1.4] });
+  const meio = P(up, { wL: [-0.3, 0.95, -0.46], wR: [-0.3, 0.95, 0.46], eL: [-0.8, 0, 0.7], eR: [-0.8, 0, -0.7] });
+  const dn = P(up, { wL: [-0.32, 0.62, -0.68], wR: [-0.32, 0.62, 0.68], eL: [-1, 0, 0.2], eR: [-1, 0, -0.2] });
+  def('fly', { cam: 0, tilt: 80, zoom: 1.12, ox: 18, act: ['armL', 'armR'], cor: { armL: false, armR: false, legL: false, legR: false }, frames: [F(up, 350, 0), F(meio, 550, 0, 'lin'), F(dn, 550, 0, 'lin'), F(dn, 220, 1), F(meio, 480, 1, 'lin'), F(up, 480, 1, 'lin')], steps: PAT.fly.steps,
+    props: J => [BENCHBOX, ...dbs([1, 0, 0])(J), { k: 'badge', text: 'Visto de cima|deitado no banco' }] }); }
+{ // Y-T-W visto de cima: o braço nunca passa por cima da cabeça
+  const base = { ...PRO, p: [-0.05, 0.1, 0], fL: [-0.98, 0.06, -0.12], fR: [-0.98, 0.06, 0.12], tL: [-1, -0.1, 0], tR: [-1, -0.1, 0], kL: [0, -1, 0], kR: [0, -1, 0] };
+  const q = (x, y, z, ex, ez) => P(base, { wL: [x, y, -z], wR: [x, y, z], eL: [0.6, ex, ez], eR: [0.6, ex, -ez] });
+  const y0 = q(0.8, 0.07, 0.52, 0, 1), y1 = q(0.82, 0.24, 0.55, 0, 1), t1 = q(0.38, 0.24, 0.8, 0, 1), w1 = q(0.55, 0.22, 0.52, 0, 1);
+  Object.assign(w1, { eL: [-1, 0, 0.7], eR: [-1, 0, -0.7] });
+  def('ytw', { cam: 0, tilt: 74, zoom: 0.92, ox: 14, frames: [F(y0, 400, 0), F(y1, 700, 0), F(y1, 500, 0), F(t1, 800, 1), F(t1, 500, 1), F(w1, 800, 2), F(w1, 500, 2), F(y0, 700, 0)], steps: PAT.ytw.steps }); }
+
+
+// movimentos contínuos (v3.61, pedido do Rick): rodam sem parar entre uma volta e outra, em velocidade constante
+for (const id of ['treadmill', 'bikeerg', 'elliptical', 'jumprope', 'jacks', 'm_polichinelo', 'highknees', 'm_marcha', 'm_pulinhos', 'm_caminhada', 'flutter', 'mtclimber', 'rope', 'rowerg']) {
+  const d = PAT[id]; if (!d) continue;
+  d.loop = true;
+  if (id === 'rowerg') { d.frames = d.frames.filter((f, i, a) => f.p !== a[(i || a.length) - 1].p); continue; } // remo: tira a parada no peito
+  // quadro final igual ao primeiro vira uma parada no loop: sai fora
+  const fr = d.frames, igual = fr.length > 2 && JSON.stringify(fr[0].p) === JSON.stringify(fr[fr.length - 1].p);
+  d.frames = (igual ? fr.slice(0, -1) : fr).map(f => ({ ...f, e: 'lin' }));
+}
+// bicicleta: mais pontos na volta, pro pé girar redondo
+{ const fr = PAT.bikeerg.frames, meio = (a, b) => { const r = (u, v) => { const c = [0.18, 0.4], m = [(u[0] + v[0]) / 2 - c[0], (u[1] + v[1]) / 2 - c[1]], k = 0.17 / Math.hypot(...m); return [c[0] + m[0] * k, c[1] + m[1] * k, u[2]]; }; return { ...a, fL: r(a.fL, b.fL), fR: r(a.fR, b.fR) }; };
+  PAT.bikeerg.frames = fr.flatMap((f, i) => [{ ...f, d: 130 }, { ...f, p: meio(f.p, fr[(i + 1) % fr.length].p), d: 130 }]); }
+
 // exercício → demonstração (sombra explosiva usa o cruzado da aba de luta)
 const ALIAS = { plyopush: 'plyopush' };
 export function hasDemo(ex) { return ex === 'shadowx' || ex === 'm_sombraleve' || !!PAT[ALIAS[ex] || ex]; }
@@ -911,11 +1073,16 @@ function propsFor(d, J, body) {
   return list.filter(it => !(it.k === 'db' && gone.includes(it.p)) && !(it.k === 'band' && gone.includes(it.a)));
 }
 export function exThumb(ex, body) {
-  const d = demoOf(ex); if (!d) return '';
+  const d = comCor(demoOf(ex)); if (!d) return '';
   if (d.flat) return flatSVG(d.flat[1].p, d);
   const f = d.frames[Math.min(1, d.frames.length - 1)].p, J = solve(f);
-  return draw(J, { gloves: d.gloves, cam: d.cam, ox: d.ox, act: d.act, tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) });
+  return draw(J, { cor: d.cor, gloves: d.gloves, cam: d.cam, ox: d.ox, act: d.act, tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) });
 }
-export function exFrameSVG(ex, i, body) { const d0 = demoOf(ex); if (d0?.flat) return flatSVG(d0.flat[Math.min(i, d0.flat.length - 1)].p, d0); const d = d0, J = solve(d.frames[i].p), o = { gloves: d.gloves, cam: d.cam, ox: d.ox, act: [...(d.act || []), ...(d.frames[i].p._act ? d.frames[i].p._act.split(' ') : [])], tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) }; return d.view2 ? dual(draw(J, o), draw(J, { ...o, ...d.view2 })) : draw(J, o); }
-export function exAnimate(el, ex, onStep, body) { const d = demoOf(ex); if (!d) return null; if (d.flat) return flatAnimate(el, d, onStep); const bo = bodyOpt(body); return animTech(el, bo ? { ...d, props: J => propsFor(d, J, body), body: bo } : d, onStep); }
+// calcula uma vez a cor de cada membro (e a da segunda vista, se tiver)
+function comCor(d) {
+  if (d && !d.flat && !d.cor && d.frames?.length) { const Js = d.frames.map(f => solve(f.p)); d.cor = corFixa(Js, d.cam); if (d.view2) d.view2 = { ...d.view2, cor: corFixa(Js, d.view2.cam ?? d.cam) }; }
+  return d;
+}
+export function exFrameSVG(ex, i, body) { const d0 = comCor(demoOf(ex)); if (d0?.flat) return flatSVG(d0.flat[Math.min(i, d0.flat.length - 1)].p, d0); const d = d0, J = solve(d.frames[i].p), o = { cor: d.cor, gloves: d.gloves, cam: d.cam, ox: d.ox, act: [...(d.act || []), ...(d.frames[i].p._act ? d.frames[i].p._act.split(' ') : [])], tilt: d.tilt, zoom: d.zoom, props: propsFor(d, J, body), ...(bodyOpt(body) || {}) }; return d.view2 ? dual(draw(J, o), draw(J, { ...o, ...d.view2 })) : draw(J, o); }
+export function exAnimate(el, ex, onStep, body) { const d = comCor(demoOf(ex)); if (!d) return null; if (d.flat) return flatAnimate(el, d, onStep); const bo = bodyOpt(body); return animTech(el, bo ? { ...d, props: J => propsFor(d, J, body), body: bo } : d, onStep); }
 export const DEMO_IDS = Object.keys(PAT);

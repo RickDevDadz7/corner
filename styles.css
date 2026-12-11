@@ -1053,7 +1053,7 @@ body.coachv #app>#chat{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-beh
 .chatbar .micbtn.on{background:var(--acc);color:#fff;border-color:var(--acc);animation:micp 1s ease-in-out infinite}
 @keyframes micp{50%{box-shadow:0 0 0 6px rgba(195,19,27,.25)}}
 /* planos e cadeados */
-.tech.locked .tech-thumb{opacity:.4}.tech.locked b::after,.chipbtn.locked::after{content:" 🔒";font-size:.85em}
+.tech.locked b::after,.chipbtn.locked::after{content:" 🔒";font-size:.85em}
 .lockmsg{display:flex;flex-direction:column;gap:2px;border-color:var(--acc)}
 .plany{margin:4px 0}.plany small{font-size:11px;opacity:.8}
 .plans{display:flex;flex-direction:column;gap:14px}
@@ -1110,8 +1110,11 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 /* biblioteca de exercícios (Força › Exercícios): mesma grade das técnicas + botão de adicionar */
 .exitem{gap:4px;padding-bottom:6px}
 .exitem .exopen{display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit;text-decoration:none;width:100%}
-.exitem.exbad .tech-thumb{opacity:.55}
 .exitem .exadd{width:100%;padding:4px 6px;font-size:12px}
 .exnothumb{display:grid;place-items:center;height:100%;font-size:11px;color:var(--muted);border:1px dashed rgba(var(--ink-rgb),.3)}
 .exaddcard .chips{margin:8px 0 4px}
-#exSearch{margin:4px 0 8px}
+.busca{position:relative;margin:8px 0 10px}.busca::before{content:"🔍";z-index:1;position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:15px}
+.busca input{padding-left:40px;box-shadow:3px 3px 0 var(--ink)}
+.exgroup[hidden],.tech[hidden]{display:none!important}
+.fig .alm{stroke:#f2a900}
+.fig .olho{fill:var(--sheet)}

@@ -922,6 +922,174 @@ for (const f of TECHNIQUES.find(x => x.id === 'overhand').frames) f.p = { ...f.p
 }
 for (const [id, k] of Object.entries({ rolamento: 1.5, cotovelocorpo: 1.3, um_dois: 2, um_dois_tres: 2.1, um_um_dois: 2.1, dois_chute: 2, finta: 1.6, ushirogeri: 1.4, uramawashi: 1.7 })) for (const f of TECHNIQUES.find(x => x.id === id).frames) f.d = Math.round(f.d * k);
 
+// ============================================================
+// Golpes novos (v3.61, 2026-12-11). Regras das revisões do Rick: um boneco só (não embola), o braço de trás
+// não passa por cima do corpo, o braço nunca cobre a própria cabeça, o pé acompanha a perna e a câmera
+// mostra o movimento.
+// ============================================================
+// ---------- Boxe ----------
+const RH_LOAD = P({ p: [-0.02, 0.83, 0.02], cy: -58, py: -48, lean: 14, hR: [0.2, 0.18, -0.14] });
+const RH_MID = P({ p: [0.03, 0.84, 0.01], cy: -16, py: -20, lean: 13, hR: [0.3, 0.2, -0.5], eR: [-0.3, 0.3, -1], fR: [-0.28, 0.03, 0.11], tR: [0.7, -0.2, 0.55] });
+const RH = P({ p: [0.08, 0.84, 0.02], cy: 20, py: 2, lean: 14, hR: [0.46, 0.2, 0.04], eR: [-0.1, 0.35, -1], hL: [0.16, 0.22, 0.1], fR: [-0.27, 0.05, 0.1], tR: [0.8, -0.35, 0.55] });
+const BUP_DIP = P({ p: [0.04, 0.66, 0], lean: 28, cy: -58, py: -48, hL: [0.2, -0.3, 0.14], eL: [-0.6, -1, 0.3] });
+const BUP = P({ p: [0.12, 0.76, 0], lean: 22, cy: -22, py: -22, hL: [0.5, -0.08, 0.02], eL: [0.1, -1, 0.2], hR: [0.16, 0.24, -0.1] });
+const CHK_OUT = { ...HOOK, p: [-0.06, 0.84, 0.14], py: 14, cy: 26, fR: [-0.34, 0.02, 0.42], tR: [0.9, 0, 0.2] };
+const CHK_END = P({ p: [-0.04, 0.85, 0.16], py: -20, cy: -28, fL: [0.3, 0, 0.02], fR: [-0.36, 0, 0.42] });
+const AB_IN = P({ p: [0.1, 0.84, 0], lean: 14, cy: -30, hL: [0.6, 0.12, 0.2], hR: [0.56, 0.12, -0.2], eL: [0, -0.6, 1], eR: [0, -0.6, -1] });
+const AB = P({ p: [0.2, 0.82, 0], lean: 24, cy: -26, hL: [0.42, -0.08, -0.04], hR: [0.4, -0.06, 0.06], eL: [0, -0.5, 1], eR: [0, -0.5, -1] });
+// ---------- Muay thai ----------
+const INS_CH = P({ p: [-0.02, 0.89, 0.02], py: -50, cy: -48, lean: -2, fL: [0.24, 0.34, -0.34], kL: [0.8, 0.6, -0.6], tL: [0.7, -0.6, -0.3], fR: [-0.28, 0, 0.12] });
+const INS = P({ p: [0.02, 0.88, 0.02], py: -58, cy: -52, lean: -10, fL: [0.86, 0.36, 0.1], kL: [0.2, 1, -0.2], tL: [0.8, -0.3, 0.45], fR: [-0.28, 0, 0.12] });
+const SUP_LOAD = P({ p: [0.18, 0.86, 0], lean: 8, cy: -40, fL: [0.42, 0, -0.12], fR: [0.34, 0.42, 0.12], kR: [1, 0.5, 0], tR: [0.4, -1, 0] });
+const SUP = P({ p: [0.52, 1.02, 0], lean: 20, cy: 14, py: 4, hR: [0.9, 0.18, 0.02], hL: [0.14, 0.2, 0.14], fL: [0.62, 0.3, -0.12], kL: [1, 0.2, 0], tL: [0.5, -0.9, 0], fR: [-0.12, 0.52, 0.14], kR: [0.4, -1, 0], tR: [-0.6, -0.8, 0] });
+const SUP_LAND = P({ p: [0.62, 0.8, 0], lean: 14, cy: 0, py: -10, hR: [0.5, 0.2, -0.04], fL: [0.94, 0, -0.12], fR: [0.34, 0, 0.12] });
+const SPIN_HANDS = { hL: [0.2, 0.2, 0.08], hR: [0.18, 0.22, -0.08], eL: [0.1, -1, 0.2], eR: [0.1, -1, -0.2] };
+const SPIN_PE = P({ ...SPIN_HANDS, p: [0.08, 0.84, 0], py: -105, cy: -78, fL: [0.38, 0, -0.08], tL: [-0.6, 0, 0.75] });
+const SPIN_T = P({ ...SPIN_HANDS, p: [0.12, 0.85, 0], py: -160, cy: -165, ay: -165, lean: 6, fL: [0.38, 0, -0.08], tL: [-0.8, 0, 0.5], fR: [-0.08, 0.03, 0.2], tR: [-0.7, -0.1, 0.6] });
+const SPIN_E = P({ ...SPIN_HANDS, p: [0.22, 0.85, 0], py: -185, cy: -205, ay: -205, lean: -6, hR: [-0.08, 0.2, -0.2], eR: [-1, 0.2, -0.5], fL: [0.38, 0, -0.08], tL: [-0.2, 0, -1], fR: [0.52, 0, 0.18], tR: [-0.7, 0, 0.6] });
+// ---------- Karatê ----------
+const HIKI = { hL: [0.02, -0.22, 0.18], eL: [-1, -0.3, 0.3] }; // punho da frente recolhido na cintura
+const HIZA_PEGA = KP({ p: [0.1, 0.84, 0], py: -30, cy: -35, lean: 8, hL: [0.52, 0.18, 0.08], hR: [0.5, 0.18, -0.08], eL: [0, -0.5, 1], eR: [0, -0.5, -1] });
+const HIZA = KP({ p: [0.16, 0.92, 0.02], py: 5, cy: -12, lean: -10, hL: [0.4, -0.04, 0.08], hR: [0.4, -0.04, -0.08], eL: [0, -0.4, 1], eR: [0, -0.4, -1], fR: [0.24, 0.62, 0.06], kR: [1, 0.7, 0], tR: [0.2, -1, 0] });
+const EMPI_L = KP({ p: [0.1, 0.8, 0], py: -40, cy: -48, hR: [0.12, 0.28, -0.14], eR: [0.1, 0.25, -1], hL: [0.46, 0.14, 0.04] });
+const EMPI = KP({ ...HIKI, p: [0.16, 0.8, 0], py: -2, cy: 28, lean: 8, hR: [0.14, 0.27, 0.16], eR: [1, 0.25, -0.15], fR: [-0.4, 0.04, 0.14], tR: [0.9, -0.2, 0.4] });
+const SHU_L = KP({ cy: -68, hR: [-0.04, 0.36, -0.3], eR: [-0.2, -0.1, -1], hL: [0.48, 0.14, 0.02] });
+const SHU_MID = KP({ p: [0.08, 0.8, 0], py: -30, cy: -20, hR: [0.32, 0.3, -0.48], eR: [-0.4, 0, -1], hL: [0.3, -0.02, 0.14] });
+const SHU = KP({ ...HIKI, p: [0.14, 0.79, 0], py: -8, cy: 14, lean: 8, hR: [0.68, 0.24, 0.04], eR: [-0.1, 0, -1], fR: [-0.42, 0.03, 0.14], tR: [0.8, -0.15, 0.55] });
+const KAK_UP = KP({ p: [0.02, 0.9, 0], py: -22, cy: -30, lean: -20, fR: [0.52, 1.72, 0.04], kR: [-1, 0.4, 0], tR: [-0.4, 1, 0] });
+const KAK = KP({ p: [0.12, 0.9, 0], py: -15, cy: -25, lean: -10, fR: [0.84, 1.08, 0.04], kR: [0, 1, 0], tR: [0.5, 0.85, 0] });
+const USHM_MAO = { hL: [0.18, 0.1, 0.07], hR: [0.18, 0.08, -0.07], eL: [0.1, -1, 0.15], eR: [0.1, -1, -0.15] };
+const USHM_A = KP({ ...USHM_MAO, p: [0.14, 0.9, 0], py: -165, cy: -162, ay: -162, lean: 42, fL: [0.26, 0, -0.08], tL: [-1, 0, 0.2], fR: [0.86, 1.12, -0.46], kR: [0, -1, 0], tR: [0.1, -1, 0] });
+const USHM = KP({ ...USHM_MAO, p: [0.16, 0.9, 0], py: -195, cy: -190, ay: -190, lean: 44, fL: [0.26, 0, -0.08], tL: [-0.9, 0, -0.35], fR: [0.98, 1.36, 0.04], kR: [0, -1, 0], tR: [0, -1, 0.1] });
+const USHM_FIM = KP({ ...USHM_MAO, p: [0.16, 0.89, 0], py: -222, cy: -212, ay: -212, lean: 28, fL: [0.26, 0, -0.08], tL: [-0.65, 0, -0.75], fR: [0.55, 0.95, 0.52], kR: [-0.3, -1, 0], tR: [-0.3, -1, 0.3] });
+// ---------- Jiu-jitsu: só treino sozinho (em dupla os bonecos embolam) ----------
+const FS0 = { ...LIE, tw: 0, ext: 0 };
+const FS1 = { ...SHRIMP1, ext: 0 };
+const FS2 = { ...SHRIMP2, ext: 0 };
+// queda de costas: senta, rola e bate os braços no chão, queixo no peito. Mãos sempre em coordenada do mundo.
+const UK0 = { ...LIE, p: [0.12, 0.36, 0], lean: -4, ext: -10, wL: [0.62, 0.66, -0.16], wR: [0.62, 0.66, 0.16], fL: [0.5, 0, -0.16], fR: [0.5, 0, 0.16] };
+const UK1 = { ...UK0, p: [0.1, 0.14, 0], lean: -45, ext: -20, wL: [0.34, 0.52, -0.2], wR: [0.34, 0.52, 0.2], fL: [0.6, 0.18, -0.16], fR: [0.6, 0.18, 0.16] };
+const UK2 = { ...UK0, p: [0.12, 0.16, 0], lean: -94, ext: -26, wL: [-0.02, 0.03, -0.52], wR: [-0.02, 0.03, 0.52], eL: [0, 1, -0.3], eR: [0, 1, 0.3], fL: [0.45, 0.72, -0.16], fR: [0.45, 0.72, 0.16], kL: [-0.4, 1, 0], kR: [-0.4, 1, 0] };
+const NOVOS_61 = [
+  TS('cruzadotras', ['boxe', 'muaythai'], 'Socos', 'Cruzado de trás', 'O cruzado com a mão de trás: curto e muito forte.',
+    [F(G, 480, 0), F(RH_LOAD, 200, 0, { e: 'load' }), F(RH_MID, 110, 1, { e: 'lin', fx: 'haR', hi: ['pel', 'anR'] }), F(RH, 130, 2, { e: 'snap', fx: 'haR', hit: true }), F(RH, 140, 2), F(G, 360, 3)],
+    ['Peso um pouco na perna de trás.', 'Gire o pé de trás e o quadril pra dentro.', 'Braço em ~90°, o punho segue o giro do tronco.', 'Volte rápido pra guarda.'],
+    ['Abrir o braço antes de bater.', 'Girar só o braço, sem o quadril.', 'Baixar a mão da frente.'], { cam: 20, tilt: 36 }),
+  TS('uppercorpo', ['boxe', 'muaythai'], 'Socos', 'Uppercut no corpo', 'Desce e sobe o punho nas costelas ou no estômago.',
+    [F(G, 480, 0), F(BUP_DIP, 260, 0, { e: 'load', hi: ['knL', 'knR'] }), F(BUP, 170, 1, { e: 'snap', fx: 'haL', hit: true, hi: ['pel'] }), F(BUP, 180, 2), F(G, 360, 3)],
+    ['Dobre os joelhos pra descer.', 'Suba o punho curto, palma pra cima, empurrando com a perna.', 'A outra mão fica no rosto.', 'Suba em guarda.'],
+    ['Abrir o cotovelo.', 'Curvar só as costas.', 'Baixar a mão de trás.'], { cam: 20 }),
+  TS('checkhook', ['boxe'], 'Defesa', 'Check hook', 'Solta o cruzado e sai girando enquanto ele avança.',
+    [F(G, 520, 0), F(HOOK_LOAD, 200, 0, { e: 'load' }), F(HOOK_MID, 100, 0, { e: 'lin', fx: 'haL' }), F(HOOK, 130, 1, { e: 'snap', fx: 'haL', hit: true }), F(CHK_OUT, 260, 2, { hi: ['anR'] }), F(CHK_END, 280, 3), F(G, 400, 3)],
+    ['Espere ele vir pra frente.', 'Solte o cruzado com a mão da frente.', 'Ao mesmo tempo, gire levando o pé de trás pro lado.', 'Você sai da linha, já em guarda.'],
+    ['Ficar parado na frente dele.', 'Girar sem soltar o soco.', 'Cruzar os pés.'], { cam: 14, tilt: 42 }),
+  TS('clinchboxe', ['boxe'], 'Defesa', 'Clinch (amarrar)', 'Cola no adversário e prende os braços dele pra ganhar tempo.',
+    [F(G, 520, 0), F(AB_IN, 280, 0, { hi: ['haL', 'haR'] }), F(AB, 260, 1, { hi: ['elL', 'elR'] }), F(AB, 700, 2), F(AB_IN, 240, 3), F(G, 380, 3)],
+    ['Dê um passo pra dentro com as mãos abertas.', 'Abrace por cima dos braços dele e aperte os cotovelos.', 'Cabeça colada, peso um pouco em cima dele.', 'Quando o juiz separar, saia em guarda.'],
+    ['Entrar de longe com os braços abertos.', 'Deixar a cabeça solta.', 'Ficar segurando sem apertar.'], { cam: 40, tilt: 14 }),
+  TS('chuteinterno', ['muaythai'], 'Chutes', 'Chute por dentro da coxa', 'Rápido, com a perna da frente, na parte de dentro da coxa dele.',
+    [F(G, 480, 0), F(INS_CH, 200, 0, { hi: ['knL'] }), F(INS, 150, 1, { e: 'snap', fx: 'anL', hit: true, hi: ['pel'] }), F(INS, 130, 2), F(INS_CH, 180, 3), F(G, 360, 3)],
+    ['Tire o pé da frente do chão, abrindo um pouco pra fora.', 'Bata de fora pra dentro com a canela.', 'Mãos no rosto o tempo todo.', 'Volte o pé pra base.'],
+    ['Avisar o chute levando o corpo antes.', 'Acertar com os dedos.', 'Baixar a guarda.'], { cam: 25, tilt: 12 }),
+  TS('superman', ['muaythai'], 'Socos', 'Superman punch', 'Finge um chute, salta e solta o direto no ar.',
+    [F(G, 520, 0), F(SUP_LOAD, 260, 0, { hi: ['knR'] }), F(SUP, 210, 1, { e: 'snap', fx: 'haR', hit: true, hi: ['pel'] }), F(SUP, 150, 2), F(SUP_LAND, 240, 3), F(G, 480, 3)],
+    ['Suba o joelho de trás como se fosse chutar.', 'Salte jogando essa perna pra trás e mande o direto.', 'A outra mão fica no rosto.', 'Caia equilibrado e volte à guarda.'],
+    ['Saltar de muito longe.', 'Baixar a mão da frente.', 'Cair com as pernas esticadas.'], { cam: 12 }),
+  TS('cotovelogiratorio', ['muaythai'], 'Joelhos e cotovelos', 'Cotovelada giratória', 'Gira de costas e acerta com o cotovelo.',
+    [F(G, 520, 0), F(SPIN_PE, 300, 0, { fx: 'anL', hi: ['anL'] }), F(SPIN_T, 260, 1), F(SPIN_E, 190, 2, { e: 'snap', fx: 'elR', hit: true, hi: ['pel'] }), F(SPIN_E, 220, 2), F(SPIN_T, 240, 3), F(SPIN_PE, 220, 3), F(G, 380, 3)],
+    ['Gire sobre o pé da frente.', 'Olhe por cima do ombro antes de soltar o braço.', 'O cotovelo vem na altura da cabeça.', 'Volte pelo mesmo caminho.'],
+    ['Girar sem olhar.', 'Esticar o braço.', 'Perder o equilíbrio.'], { cam: 8, tilt: 12 }),
+  TS('hizageri', ['karate'], 'Chutes', 'Hiza-geri (joelhada)', 'Puxa o adversário e sobe o joelho.',
+    [F(KA, 480, 0), F(HIZA_PEGA, 240, 0, { hi: ['haL', 'haR'] }), F(HIZA, 170, 1, { e: 'snap', fx: 'knR', hit: true, hi: ['pel'] }), F(HIZA, 160, 2), F(HIZA_PEGA, 240, 3), F(KA, 340, 3)],
+    ['Estique as duas mãos pra agarrar.', 'Puxe pra baixo e suba o joelho com o quadril.', 'Ponta do pé pra baixo.', 'Volte pra base.'],
+    ['Subir o joelho sem o quadril.', 'Soltar as mãos antes.', 'Curvar as costas.'], { gloves: false, cam: 10 }),
+  TS('empi', ['karate'], 'Socos', 'Empi-uchi (cotovelada)', 'O golpe de perto: o cotovelo entra com o giro do quadril.',
+    [F(KA, 480, 0), F(EMPI_L, 240, 0, { e: 'load', fx: 'elR' }), F(EMPI, 150, 1, { e: 'snap', fx: 'elR', hit: true, hi: ['pel'] }), F(EMPI, 200, 2), F(KA, 380, 3)],
+    ['Prepare o cotovelo na altura do ombro.', 'Gire o quadril e passe o cotovelo na frente.', 'A outra mão puxa firme pra cintura.', 'Volte à base.'],
+    ['Usar de longe.', 'Girar só o braço.', 'Levantar o ombro demais.'], { gloves: false, cam: 0, tilt: 12 }),
+  TS('shutouchi', ['karate'], 'Socos', 'Shuto-uchi (mão em faca)', 'Corta de fora pra dentro com o lado da mão aberta.',
+    [F(KA, 480, 0), F(SHU_L, 260, 0, { e: 'load', fx: 'haR' }), F(SHU_MID, 100, 1, { e: 'lin', fx: 'haR', hi: ['pel'] }), F(SHU, 130, 2, { e: 'snap', fx: 'haR', hit: true }), F(SHU, 200, 2), F(KA, 380, 3)],
+    ['Leve a mão aberta pra perto da orelha.', 'Gire o quadril e abra o caminho em arco.', 'Acerte com o lado da mão, na altura do pescoço.', 'Volte à base.'],
+    ['Bater com os dedos.', 'Girar só o braço.', 'Esquecer de puxar a outra mão.'], { gloves: false, cam: 0, tilt: 12 }),
+  TS('kakato', ['karate'], 'Chutes', 'Kakato-otoshi (chute machado)', 'A perna sobe reta e desce batendo com o calcanhar.',
+    [F(KA, 500, 0), F(MAE_CH, 220, 0, { hi: ['knR'] }), F(KAK_UP, 300, 1, { fx: 'anR' }), F(KAK_UP, 130, 1), F(KAK, 150, 2, { e: 'snap', fx: 'anR', hit: true, hi: ['pel'] }), F(KAK, 140, 2), F(MAE_CH, 220, 3), F(KA, 360, 3)],
+    ['Levante o joelho.', 'Estique a perna bem acima do alvo.', 'Desça com força, batendo com o calcanhar.', 'Recolha e volte à base.'],
+    ['Tentar sem alongar antes.', 'Cair com o pé solto no chão.', 'Abaixar as mãos.'], { gloves: false, cam: 6 }),
+  TS('ushiromawashi', ['karate'], 'Chutes', 'Ushiro-mawashi-geri (gancho giratório)', 'Gira de costas e varre o alvo com o calcanhar.',
+    [F(KA, 520, 0), F(USH_PE, 320, 0, { fx: 'anL', hi: ['anL'] }), F(USH_T, 280, 0), F(USH_CH, 240, 1, { hi: ['knR'] }), F(USHM_A, 220, 2, { e: 'lin', fx: 'anR' }), F(USHM, 160, 2, { e: 'lin', fx: 'anR', hit: true, hi: ['pel'] }), F(USHM_FIM, 200, 2, { e: 'lin', fx: 'anR' }), F(USH_CH, 300, 3), F(USH_T, 260, 3), F(USH_PE, 240, 3), F(KA, 400, 3)],
+    ['Gire sobre o pé da frente e olhe por cima do ombro.', 'Recolha o joelho.', 'Estique a perna e varra de um lado pro outro com o calcanhar.', 'Recolha e volte pelo mesmo caminho.'],
+    ['Girar sem olhar.', 'Chutar antes de virar o pé de apoio.', 'Perder o equilíbrio no fim.'], { gloves: false, cam: 10, tilt: 14 }),
+  TS('fugasolo', ['jiu'], 'Chão', 'Fuga de quadril (sozinho)', 'O treino que ensina a sair de baixo, sem precisar de parceiro.',
+    [F(FS0, 600, 0), F(FS1, 420, 1, { hi: ['anL', 'anR'] }), F(FS2, 460, 2, { fx: 'pel', hi: ['pel'] }), F(FS2, 400, 2), F(FS0, 650, 3)],
+    ['Deitado de costas, pés plantados perto do quadril.', 'Vire de lado, apoiado no ombro e no pé.', 'Empurre com o pé e jogue o quadril pra trás, mãos pra frente.', 'Volte e faça pro outro lado.'],
+    ['Ficar reto de costas.', 'Mexer só as pernas.', 'Apoiar na cabeça.'], { gloves: false, cam: 30 }),
+  TS('ukemi', ['jiu', 'karate'], 'Chão', 'Queda de costas (ushiro ukemi)', 'Aprender a cair sem se machucar vem antes de qualquer queda.',
+    [F(UK0, 700, 0), F(UK1, 320, 1, { e: 'lin' }), F(UK2, 240, 2, { e: 'snap', fx: 'haL', hit: true }), F(UK2, 600, 2), F(UK1, 450, 3), F(UK0, 450, 3)],
+    ['Comece agachado, queixo no peito.', 'Sente e role pra trás com as costas redondas.', 'Bata os dois braços no chão, um pouco afastados do corpo.', 'Volte sem apoiar o cotovelo.'],
+    ['Deixar a cabeça bater.', 'Apoiar as mãos pra trás.', 'Cair com as costas duras.'], { gloves: false, cam: 24, tilt: 18 }),
+];
+TECHNIQUES.push(...NOVOS_61);
+// o braço que bate passa por trás da própria cabeça, igual em todos os quadros (senão ele pula de camada)
+for (const t of NOVOS_61) if (['empi', 'shutouchi'].includes(t.id)) for (const f of t.frames) f.p = { ...f.p, _act: '-armR' };
+for (const t of NOVOS_61) fitView(t);
+// v3.61, revisão do Rick: check hook, clinch e chute por dentro ganham o boneco azul.
+// O azul anda dando passos (o pé levanta antes de mudar de lugar) e todos os quadros dele têm os mesmos campos.
+{ const acha = id => NOVOS_61.find(t => t.id === id);
+  const B = (o = {}) => ({ ...G, tL: [1, 0, -0.2], tR: [0.5, 0, 0.85], ...o });
+  // pel = quanto o tronco avançou; fe/fr = quanto cada pé avançou; le/lr = altura do pé no ar
+  const anda = (pel, fe, fr, le = 0, lr = 0, o = {}) => B({ ...o, p: [pel, o.y ?? 0.86, 0], fL: [0.38 + fe, le, -0.12], fR: [-0.3 + fr, lr, 0.12] });
+  const dupla = (t, o, q) => { t.partner = o; t.cam = o.cam; t.tilt = o.tilt; t.frames.forEach((f, i) => { f.q = q[i]; }); fitView(t); };
+  { // check hook: o azul avança com o direto, leva o cruzado e passa reto, porque o vermelho saiu girando
+    const t = acha('checkhook');
+    t.frames[4].p = { ...t.frames[4].p, p: [-0.06, 0.84, 0.34], fR: [-0.34, 0.02, 0.62], fL: [0.38, 0, 0.04] };
+    t.frames[5].p = { ...t.frames[5].p, p: [-0.04, 0.85, 0.38], fL: [0.3, 0, 0.22], fR: [-0.36, 0, 0.64] };
+    t.frames.splice(6, 0, F(P({ p: [-0.02, 0.86, 0.18], fL: [0.36, 0.09, 0.02], fR: [-0.34, 0, 0.36] }), 260, 3));
+    const d = 1.6, soco = { cy: -8, lean: 8, hR: [0.66, 0.16, 0.02], hL: [0.16, 0.2, 0.1] };
+    const s3 = d - solve(t.frames[3].p).haL[0] - 0.13 - solve(B(soco)).head[0];
+    dupla(t, { d, cam: -10, tilt: 45, zmax: 1.05 }, [
+      anda(0, 0, 0),
+      anda(s3 * 0.3, s3 * 0.45, 0, 0.1),
+      anda(s3 * 0.65, s3 * 0.8, s3 * 0.3, 0, 0.06, { cy: -55 }),
+      anda(s3, s3, s3 * 0.8, 0, 0, soco),
+      anda(s3 + 0.14, s3 + 0.22, s3 * 0.9, 0.08, 0, { ...soco, lean: 24, y: 0.82 }),
+      anda(s3 + 0.22, s3 + 0.32, s3 + 0.12, 0, 0, { lean: 20, y: 0.82 }),
+      anda(s3 * 0.5, s3 * 0.6, s3 * 0.35, 0, 0.09),
+      anda(0, 0, 0)
+    ]); }
+  { // clinch: os dois se aproximam e os braços do vermelho dão a volta no azul, até as costas dele
+    const t = acha('clinchboxe'), d = 1.45;
+    const preso = { lean: 16, cy: -30, hL: [0.3, -0.34, 0.2], hR: [0.3, -0.34, -0.2], eL: [-0.4, -1, 0.5], eR: [-0.4, -1, -0.5] };
+    const cabV = solve(t.frames[2].p).head, cabA = solve(B(preso)).head;
+    const s = d - cabV[0] - 0.2 - cabA[0], dz = cabV[2] + 0.17 + cabA[2];
+    const azul = solve(anda(s, s, s * 0.85, 0, 0, preso)).chest, cx = d - azul[0], cy = azul[1], cz = dz - azul[2];
+    const q = [
+      anda(0, 0, 0),
+      anda(s * 0.6, s * 0.8, s * 0.25, 0, 0.06),
+      anda(s, s, s * 0.85, 0, 0, preso),
+      anda(s, s, s * 0.85, 0, 0, preso),
+      anda(s * 0.55, s * 0.7, s * 0.3, 0.07, 0),
+      anda(0, 0, 0)
+    ];
+    // por frame: 0 = guarda, 1 = braços abertos entrando, 2 = abraçado
+    const fase = [0, 1, 2, 2, 1, 0];
+    t.frames.forEach((fr, i) => {
+      const J = solve(fr.p), k = fase[i];
+      const w = k === 2 ? { wL: [cx + 0.13, cy + 0.04, cz - 0.1], wR: [cx + 0.13, cy - 0.08, cz + 0.1] }
+        : k === 1 ? { wL: [cx - 0.2, cy + 0.08, cz - 0.42], wR: [cx - 0.2, cy + 0.02, cz + 0.42] }
+        : { wL: J.haL, wR: J.haR };
+      const e = k ? { eL: [0.1, -0.35, 1], eR: [0.1, -0.35, -1] } : { eL: [-0.25, -1, 0.55], eR: [-0.25, -1, -0.55] };
+      fr.p = { ...fr.p, ...w, ...e, _act: 'armL -armR legL -legR' };
+      delete fr.hi;
+    });
+    // camadas: o braço de trás do vermelho passa por trás do azul; o da frente, por cima das costas dele
+    dupla(t, { d, cam: -12, tilt: 18, zmax: 1.12, ord: 'mb pb pt pn ps ph pf mt mn ms mh mf' }, q.map(x => ({ ...x, _dz: +dz.toFixed(3) }))); }
+  { // chute por dentro: o azul está em guarda e a perna da frente dele abre com a batida
+    const t = acha('chuteinterno'), pe = solve(t.frames[2].p).anL, joelho = solve(B()).knL;
+    const d = +(pe[0] + joelho[0] + 0.05).toFixed(3), dz = +(pe[2] + joelho[2] - 0.08).toFixed(3);
+    const firme = B({ p: [0, 0.86, 0] }), bateu = B({ p: [-0.04, 0.81, 0], lean: 18, fL: [0.34, 0.05, -0.28], hL: [0.3, 0.08, 0.1] });
+    dupla(t, { d, cam: 22, tilt: 18, zmax: 1.05 }, [firme, firme, bateu, bateu, firme, firme].map(x => ({ ...x, _dz: dz }))); }
+}
+
 // braço de trás apagado (ver depth no rig.js). Ficam de fora as guardas que o Rick aprovou como estão e as de chão em camadas.
 const SEM_DEPTH = ['g_peek', 'rolamento', 'g_philly', 'g_longa', 'g_cruzada', 'g_baixa', 'gmt_longa', 'pendulo'];
 // qual braço fica atrás é decidido uma vez, pela pose inicial de cada boneco
@@ -982,7 +1150,7 @@ export function thumbSVG(t) { const k = Math.max(0, t.frames.findIndex(f => f.hi
 // ---------- animação ----------
 export function animate(el, tech, onStep) {
   const fr = tech.frames;
-  let i = 0, t0 = performance.now() + 700, // começa parado na guarda antes do primeiro golpe
+  let i = 0, t0 = performance.now() + (tech.loop ? 0 : 700), // começa parado na guarda antes do primeiro golpe
     speed = 1, raf = 0, paused = false, pausedAt = 0, lastStep = -1;
   let trail = [], trail2 = [], burstT = 0, burstP = null, path = [];
   const target = targetOf(tech);
@@ -993,7 +1161,7 @@ export function animate(el, tech, onStep) {
     if (t >= 1) {
       if (next.hit) burstT = now;
       i = nextI; t0 = now; t = 0;
-      if (i === 0) { t0 = now + 450 * speed; trail = []; trail2 = []; path = []; }
+      if (i === 0 && !tech.loop) { t0 = now + 450 * speed; trail = []; trail2 = []; path = []; } // loop (esteira, bike…): emenda direto
     }
     const a = fr[i], b = fr[(i + 1) % fr.length];
     const k = EASE[b.e](Math.max(0, Math.min(1, t)));
@@ -1006,7 +1174,7 @@ export function animate(el, tech, onStep) {
     const show = k > 0.5 ? b : a;
     const po = partnerOf(tech, pq);
     if (b.pfx && po && t > 0) { trail2.push(po.J[b.pfx]); if (trail2.length > 10) trail2.shift(); } else if (trail2.length) trail2.shift();
-    const o = { depth: tech.depth, under: UN(M), wk: WK(M), gloves: tech.gloves, partner: po, hi: show.hi, trail: trail.length > 1 ? trail : null, trail2: trail2.length > 1 ? trail2 : null, burst, cam: tech.cam, ox: tech.ox, oy: tech.oy, noshadow: tech.noshadow, act: AC(M, tech), tilt: tech.tilt, zoom: tech.zoom, target: burstT && now - burstT < 550 * speed ? target : null, path: tech.rota ? (i < 3 ? tech.rota : null) : path.length > 2 ? path : null, props: tech.props ? tech.props(J) : null, ...(tech.body || {}) };
+    const o = { cor: tech.cor, depth: tech.depth, under: UN(M), wk: WK(M), gloves: tech.gloves, partner: po, hi: show.hi, trail: trail.length > 1 ? trail : null, trail2: trail2.length > 1 ? trail2 : null, burst, cam: tech.cam, ox: tech.ox, oy: tech.oy, noshadow: tech.noshadow, act: AC(M, tech), tilt: tech.tilt, zoom: tech.zoom, target: burstT && now - burstT < 550 * speed ? target : null, path: tech.rota ? (i < 3 ? tech.rota : null) : path.length > 2 ? path : null, props: tech.props ? tech.props(J) : null, ...(tech.body || {}) };
     el.innerHTML = tech.view2 ? dual(draw(J, o), draw(J, { ...o, ...tech.view2 })) : draw(J, o);
     if (show.step !== lastStep) { lastStep = show.step; onStep && onStep(show.step); }
     raf = requestAnimationFrame(frame);

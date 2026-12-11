@@ -60,6 +60,9 @@ export function solve(P) {
   const shU = -0.03 + (P.shrug || 0) * 0.07; // shrug: ombros sobem (encolhimento)
   J.shL = add(add(chest, mul(L, B.sh)), mul(U, shU)); J.shR = add(add(chest, mul(L, -B.sh)), mul(U, shU));
   J.neck = add(chest, mul(U, B.neck)); J.head = add(add(J.neck, mul(U, B.head - Math.abs(P.chin || 0) * 0.015)), mul(F, 0.02 - (P.chin || 0) * 0.09)); // chin: + = queixo pra trás (retração), − = cabeça pra frente
+  if (P.cab) J.head = add(J.head, P.cab); // cab: levanta/desloca a cabeça (olhar pra frente sem o braço passar por ela)
+  // olhos: dois pontos na frente do rosto (acompanham a cabeça, inclusive no parceiro, que é virado)
+  for (const [k, lado] of [['olhoL', 0.45], ['olhoR', -0.45]]) J[k] = add(J.head, mul(norm(add(add(F, mul(L, lado)), mul(U, 0.12))), 0.1));
   const loc = v => add(chest, add(add(mul(Fa, v[0]), mul(Ua, v[1])), mul(La, v[2])));
   const locDir = v => add(add(mul(Fa, v[0]), mul(Ua, v[1])), mul(La, v[2]));
   for (const s of ['L', 'R']) {
@@ -114,10 +117,25 @@ export function dual(a, b) {
   const inner = (s, x) => s.replace('<svg ', `<svg x="${x}" y="0" width="230" height="200" `).replace(' class="fig"', '');
   return `<svg viewBox="0 0 460 200" class="fig dual" role="img" aria-hidden="true">${inner(a, 0)}${inner(b, 230)}<line x1="230" y1="14" x2="230" y2="186" class="sep"/></svg>`;
 }
+// cor travada por exercício: cada braço/perna é sempre claro ou sempre apagado (não pisca quando cruza o meio do corpo)
+export function corFixa(Js, cam = 30) {
+  const c = Math.cos(cam * D), s = Math.sin(cam * D), z = p => -p[0] * s + p[2] * c;
+  const m = { armL: [], armR: [], legL: [], legR: [] };
+  for (const J of Js) {
+    const meio = (z(J.shL) + z(J.shR) + z(J.hipL) + z(J.hipR)) / 4;
+    for (const L of ['L', 'R']) {
+      m['arm' + L].push((z(J['sh' + L]) + 2 * z(J['el' + L]) + z(J['ha' + L])) / 4 - meio);
+      m['leg' + L].push((z(J['hip' + L]) + 2 * z(J['kn' + L]) + z(J['an' + L])) / 4 - meio);
+    }
+  }
+  const media = a => a.reduce((x, y) => x + y, 0) / a.length, out = {};
+  for (const k in m) { const par = k.slice(0, 3) + (k.endsWith('L') ? 'R' : 'L'); out[k] = m[k].every(v => v > 0.02) || (m[k].some(v => v > 0.02) && media(m[k]) > media(m[par]) + 0.04); }
+  return out;
+}
 export function placePartner(J2, d = 1.1, dz = 0) { const o = {}; for (const k in J2) { const v = J2[k]; o[k] = [d - v[0], v[1], dz - v[2]]; } return o; }
-export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null, under = [], wk = [], depth = false } = {}) {
+export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, burst = null, cam = 30, ox = 0, oy = 0, noshadow = false, act = [], tilt = 0, zoom = 1, target = null, path = null, props = null, missing = null, prosthesis = false, partner = null, cor = null, under = [], wk = [], depth = false } = {}) {
   CAM = cam * D; TILT = tilt * D; ZOOM = zoom; NOSH = noshadow;
-  const F1 = figParts(J, { gloves, act, missing, prosthesis, under, wk, depth });
+  const F1 = figParts(J, { gloves, act, missing, prosthesis, under, wk, depth, cor });
   let p2 = '';
   let F2 = null;
   if (partner?.J) { F2 = figParts(partner.J, { depth: partner.depth, gloves: partner.gloves ?? gloves, act: partner.act || [], under: partner.under || [], wk: partner.wk || [], wkc: 'lt' }); p2 = `<g class="p2">${F2.shadow}${F2.under}${F2.back}${F2.gBack}${F2.torso}${F2.frontLegs}${F2.trunks}${F2.head}${F2.front}${F2.gFront}</g>`; }
@@ -175,7 +193,7 @@ export function draw(J, { gloves = true, hi = [], trail = null, trail2 = null, b
 // monta um boneco (sombra, membros, tronco, short, cabeça, luvas) já projetado
 let NOSH = false; // sem sombra (técnicas com pegadas no chão)
 // under: segmentos que passam por trás do outro boneco (ex.: canelas cruzadas nas costas dele na guarda fechada): 'snL' = canela esquerda, 'faR' = antebraço direito
-function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false, under = [], wk = [], wkc = 'lw', depth = false } = {}) {
+function figParts(J, { gloves = true, act = [], missing = null, prosthesis = false, under = [], wk = [], wkc = 'lw', depth = false, cor = null } = {}) {
   const miss = new Set(missing || []);
   const P = {}; for (const k in J) P[k] = proj(J[k]);
   const segs = [];
@@ -200,17 +218,29 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
     return `<path d="M${q.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')}Z" class="${cls}"/><circle cx="${s.a[0].toFixed(1)}" cy="${s.a[1].toFixed(1)}" r="${w1.toFixed(1)}" class="${cls}"/><circle cx="${s.b[0].toFixed(1)}" cy="${s.b[1].toFixed(1)}" r="${w2.toFixed(1)}" class="${cls}"/>`;
   };
   const pt = k => `${P[k][0].toFixed(1)},${P[k][1].toFixed(1)}`;
+  // 1 = tronco em pé, 0 = deitado
+  const emPe = Math.max(0, Math.min(1, (P.pel[1] - P.chest[1]) / (Math.hypot(P.pel[0] - P.chest[0], P.pel[1] - P.chest[1]) || 1)));
   const top = [P.chest[0] + (P.pel[0] - P.chest[0]) * 0.17, P.chest[1] + (P.pel[1] - P.chest[1]) * 0.17]; // começo do tronco, arredondado (sem calombo nas costas)
   const torso = (P.mid ? `<polyline points="${P.neck[0].toFixed(1)},${(P.neck[1] + 6).toFixed(1)} ${pt('mid')} ${P.pel[0].toFixed(1)},${(P.pel[1] - 4).toFixed(1)}" stroke-width="25" class="lf" fill="none" stroke-linejoin="round"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('midR')} ${pt('hipR')} ${pt('hipL')} ${pt('midL')}" class="tor"/>`
-    : `<line x1="${top[0].toFixed(1)}" y1="${top[1].toFixed(1)}" x2="${P.pel[0].toFixed(1)}" y2="${(P.pel[1] - 4).toFixed(1)}" stroke-width="23" stroke-linecap="round" class="lf"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('hipR')} ${pt('hipL')}" class="tor"/>`) + `<line x1="${P.neck[0].toFixed(1)}" y1="${P.neck[1].toFixed(1)}" x2="${P.chest[0].toFixed(1)}" y2="${P.chest[1].toFixed(1)}" stroke-width="9" class="lf"/>`;
+    : `<line x1="${top[0].toFixed(1)}" y1="${top[1].toFixed(1)}" x2="${P.pel[0].toFixed(1)}" y2="${(P.pel[1] - 4 * emPe).toFixed(1)}" stroke-width="${(20 + 3 * emPe).toFixed(1)}" stroke-linecap="round" class="lf"/><polygon points="${pt('shL')} ${pt('shR')} ${pt('hipR')} ${pt('hipL')}" class="tor"/>`) + `<line x1="${P.neck[0].toFixed(1)}" y1="${P.neck[1].toFixed(1)}" x2="${P.chest[0].toFixed(1)}" y2="${P.chest[1].toFixed(1)}" stroke-width="9" class="lf"/>`;
   const mid = (a, b, t) => [P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t];
   const tL = mid('hipL', 'knL', 0.42), tR = mid('hipR', 'knR', 0.42);
   const waistL = mid('hipL', 'shL', 0.12), waistR = mid('hipR', 'shR', 0.12);
   const f2 = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);
   const L2 = (p, q, w, c) => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke-width="${w}" class="${c}" stroke-linecap="round"/>`;
   const hl_ = P.hipL, hr_ = P.hipR;
-  const trunks = L2(hl_, tL, 24, 'tko') + L2(hr_, tR, 24, 'tko') + L2(hl_, hr_, 24, 'tko') + L2(hl_, tL, 19, 'tkf') + L2(hr_, tR, 19, 'tkf') + L2(hl_, hr_, 19, 'tkf') + L2(waistL, waistR, 4, 'blt');
-  const head = `<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="14" class="hd"/>`;
+  const trunks = [[hl_, tL], [hr_, tR], [hl_, hr_]].map(([a, b]) => L2(a, b, +(21 + 3 * emPe).toFixed(1), 'tko')).join('') + [[hl_, tL], [hr_, tR], [hl_, hr_]].map(([a, b]) => L2(a, b, +(16 + 3 * emPe).toFixed(1), 'tkf')).join('') + L2(waistL, waistR, 4, 'blt');
+  // olho só aparece se estiver no lado da cabeça virado pra câmera (de costas, não aparece)
+  let olhos = ['olhoL', 'olhoR'].map(k => {
+    if (!J[k]) return null;
+    const d = norm(sub(J[k], J.head)), x = d[0] * Math.cos(CAM) + d[2] * Math.sin(CAM), z = -d[0] * Math.sin(CAM) + d[2] * Math.cos(CAM);
+    const perto = d[1] * Math.sin(TILT) - z * Math.cos(TILT);
+    return perto < -0.5 ? null : { perto, x: P.head[0] + x * 8.6, y: P.head[1] - (d[1] * Math.cos(TILT) + z * Math.sin(TILT)) * 8.6 };
+  }).filter(Boolean).sort((a, b) => b.perto - a.perto);
+  // de perfil os dois caem quase no mesmo lugar: fica um só, redondinho
+  if (olhos.length === 2 && Math.hypot(olhos[0].x - olhos[1].x, olhos[0].y - olhos[1].y) < 4.6) olhos = olhos.slice(0, 1);
+  olhos = olhos.map(o => `<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="2.3" class="olho"/>`).join('');
+  const head = `<circle cx="${P.head[0].toFixed(1)}" cy="${P.head[1].toFixed(1)}" r="14" class="hd"/>` + olhos;
   const glove = (s, isFar) => gloves ? `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="10.5" class="${isFar ? 'gb' : 'gf'}"/>` : `<circle cx="${P['ha' + s][0].toFixed(1)}" cy="${P['ha' + s][1].toFixed(1)}" r="4.5" class="${isFar ? 'hb' : 'hf'}"/>`;
   let back = '', frontLegs = '', front = '', underS = '', farFore = '';
   // depth ('L' ou 'R'): esse braço é sempre o apagado, o outro sempre o claro (a cor não troca no meio do golpe).
@@ -229,7 +259,7 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
     if (hid.length) underS += hid.map(s => line(s, 'ol')).join('') + hid.map(s => line(s, (wk || []).includes(g.k) && wkc !== 'lt' ? wkc + ' wkb' : 'lb')).join('');
     const w = (wk || []).includes(g.k);
     const lt = w && wkc === 'lt'; // membro preso do parceiro: contorno vermelho, corpo na cor dele
-    const halo = vis.map(s => line(s, lt ? 'olt' : 'ol')).join(''), body = vis.map(s => line(s, s.kind === 'pros' ? 'lp' : w && !lt ? wkc : f ? 'lb' : 'lf')).join('');
+    const halo = vis.map(s => line(s, lt ? 'olt' : 'ol')).join(''), body = vis.map(s => line(s, s.kind === 'pros' ? 'lp' : w && !lt ? wkc : (cor ? cor[g.k] : f) ? 'lb' : 'lf')).join('');
     if (g.arm && farArm) {
       const longe = g.k.slice(-1) === farArm;
       const parte = L => L.map(s => line(s, 'ol')).join('') + L.map(s => line(s, w && !lt ? wkc : longe ? 'lb' : 'lf')).join('');
@@ -239,7 +269,7 @@ function figParts(J, { gloves = true, act = [], missing = null, prosthesis = fal
     } else if (f) back += halo + body; else if (g.arm) front += halo + body; else frontLegs += halo + body;
   }
   const farH = s => act.includes('-arm' + s) || (P['ha' + s][2] > zMid + 0.02 && !act.includes('arm' + s));
-  const luva = s => { if (!farArm) return glove(s, farH(s)); const g = glove(s, false); return s !== farArm ? g : g.replace(/class="(gf|hf)"/, (m, c) => `class="${c} gd"`); };
+  const luva = s => { if (!farArm) return glove(s, cor ? cor['arm' + s] : farH(s)); const g = glove(s, false); return s !== farArm ? g : g.replace(/class="(gf|hf)"/, (m, c) => `class="${c} gd"`); };
   const gL = miss.has('armL') || miss.has('handL') ? '' : luva('L'), gR = miss.has('armR') || miss.has('handR') ? '' : luva('R');
   const preso = s => atras && s === farArm && !farH(s); // luva do braço de trás, desenhada por baixo do braço da frente
   const gBack = (farH('L') ? gL : '') + (farH('R') ? gR : '');
