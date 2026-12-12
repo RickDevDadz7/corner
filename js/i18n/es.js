@@ -4311,5 +4311,9 @@ export default {
 "O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "El cardio va después de la fuerza, y para quien busca fuerza o músculo es corto y preferiblemente en bicicleta, que interfiere menos con las ganancias.",
 "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
 "Cardio:": "Cardio:",
-"Nova versão disponível.": "Nueva versión disponible."
+"Nova versão disponível.": "Nueva versión disponible.",
+"Cardio: caminhada.": "Cardio: caminata.",
+"Faltam {0} min: caminhada rápida, em vários dias da semana.": "Faltan {0} min: caminata rápida, en varios días de la semana.",
+"Saltos, corda, burpee e giros rápidos do tronco saíram do treino: uma queda ou um impacto mal aterrissado podem fraturar. Impacto só com liberação médica e acompanhamento presencial.": "Saltos, cuerda, burpees y giros rápidos del tronco salieron del entrenamiento: una caída o un mal aterrizaje pueden causar una fractura. Impacto solo con autorización médica y supervisión presencial.",
+"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Caminar es el mejor cardio aquí: su impacto leve ayuda al hueso sin riesgo de caída. El entrenamiento de equilibrio previene caídas."
 };

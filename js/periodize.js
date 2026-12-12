@@ -8,7 +8,7 @@
 import { EXERCISES, SLOTS, TEMPLATES, SPLITS, MUSCLES } from './data.js';
 import { equipment, canDo, sportDays, sportsOf, isGym } from './calc.js';
 import { SPORTS, goalLifts } from './sports.js';
-import { CONDITIONS, condsOf, condFlag, bodyOk, caps } from './health.js';
+import { CONDITIONS, condsOf, condFlag, bodyOk, caps, IMPACT } from './health.js';
 
 export const TGOALS = {
   luta: { n: 'Força pra luta', s: 'luta', d: 'Preparação física de lutador: força e potência sem pesar, pescoço e pegada, sem chegar destruído no treino técnico.' },
@@ -47,6 +47,7 @@ export function avoidSet(p) {
   for (const k of injuriesOf(p)) for (const x of INJURIES[k].avoid) s.add(x);
   for (const k of condsOf(p)) for (const x of CONDITIONS[k].avoid || []) s.add(x);
   if (condFlag(p, 'noPower')) for (const [id, e] of Object.entries(EXERCISES)) if (e.t === 'power') s.add(id);
+  if ((p?.age || 0) >= 65) for (const x of IMPACT) s.add(x); // 65+: saltos sem supervisão pesam mais no risco de queda (ACSM, idosos)
   return s;
 }
 // dá pra fazer: equipamento + corpo + sem lesão/condição que tire o exercício
@@ -320,10 +321,11 @@ export function cardioPlan(p, liftDays, pref) {
   const soft = condFlag(p, 'conservative') || (p?.age || 0) >= 50 || (p?.height && p?.weight ? p.weight / (p.height / 100) ** 2 : 0) >= 30;
   const gym = eq.has('gym');
   // academia: máquina por minutos; em casa: intervalos (corda, polichinelo, joelho alto)
-  let pool = gym ? (strong ? ['bikeerg', 'elliptical', 'rowerg'] : soft ? ['bikeerg', 'elliptical'] : ['elliptical', 'treadmill', 'bikeerg', 'rowerg'])
+  const osso = condsOf(p).includes('osteoporose'); // osso: cardio com o peso do corpo e sem impacto (elíptico, caminhada na esteira)
+  let pool = gym ? (osso ? ['elliptical', 'treadmill'] : strong ? ['bikeerg', 'elliptical', 'rowerg'] : soft ? ['bikeerg', 'elliptical'] : ['elliptical', 'treadmill', 'bikeerg', 'rowerg'])
     : (soft ? ['jacks'] : ['jumprope', 'jacks', 'highknees']);
   pool = pool.filter(id => ok(id) && (EXERCISES[id].u !== 'min' || per <= EXERCISES[id].r[1]));
-  if (!pool.length) return out;
+  if (!pool.length) { if (need >= 30) out.walk = need; return out; } // nada que dê pra fazer aqui: caminhada
   out.on = true; out.perMin = per;
   for (let i = 0; i < days; i++) {
     const ex = pool[i % pool.length], e = EXERCISES[ex];

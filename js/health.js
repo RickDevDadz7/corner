@@ -10,6 +10,10 @@
 import { EXERCISES } from './data.js';
 
 const JUMPS = ['jump', 'broad', 'skater', 'pogo', 'plyopush', 'medslam'];
+// impacto de verdade: o corpo sai do chão e aterrissa (salto, corda, polichinelo, burpee, corrida no lugar)
+export const IMPACT = ['jump', 'broad', 'skater', 'pogo', 'jumprope', 'burpee', 'jacks', 'highknees'];
+// giro ou flexão rápida da coluna (Too Fit to Fracture / Osteoporosis Canada 2014; ABRASSO): risco de fratura de vértebra
+const SPINE_FAST = ['lmr', 'woodchop', 'mbr', 'medslam', 'plankrot'];
 const SUPINE = ['bp', 'incbp', 'dbfp', 'fly', 'skull', 'dbpullover', 'legraiseb', 'hollow', 'sgb', 'slide', 'ht', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'flutter', 'heeltouch', 'crunch90', 'declbp', 'cgbench'];
 const FLEX_LOADED = ['crunchcable', 'russian', 'legraiseb', 'hlr', 'abwheel', 'crunch', 'situp', 'revcrunch', 'bicycle', 'oblcrunch', 'vup', 'heeltouch', 'crunch90', 'machcrunch'];
 
@@ -21,7 +25,7 @@ export const CONDITIONS = {
   diabetes2: { n: 'Diabetes tipo 2 / pré-diabetes', g: 'meta', restr: ['acucar'],
     diet: ['Prato com metade de verdura, 1/4 de proteína e 1/4 de carboidrato com fibra.', 'Fibra alta (25–35 g/dia) e carboidrato espalhado nas refeições, sem concentrar num pico.'],
     train: ['Musculação 2–3x por semana melhora a glicemia por até 48 h: é tratamento, não só estética.', 'Uma caminhada de 10–15 min depois das refeições ajuda a baixar o pico de açúcar.', 'Se usa insulina ou sulfonilureia, meça a glicemia antes e tenha carboidrato por perto.'] },
-  obesidade: { n: 'Obesidade', g: 'meta', care: JUMPS,
+  obesidade: { n: 'Obesidade', g: 'meta', avoid: IMPACT, care: ['plyopush', 'medslam'],
     diet: ['Déficit moderado (perder 0,5–1% do peso por semana) preserva músculo e é mais fácil de manter.', 'Proteína alta e muita verdura ajudam na saciedade.'],
     train: ['Saltos e impacto ficam pra depois: comece com força e caminhada, que protegem joelho e tornozelo.', 'Força é prioridade: perder gordura mantendo músculo muda o metabolismo e a composição.'] },
   colesterol: { n: 'Colesterol alto / triglicerídeos', g: 'meta', restr: ['frituras'],
@@ -39,10 +43,10 @@ export const CONDITIONS = {
   cardiopatia: { n: 'Doença do coração (infarto, insuficiência, arritmia)', g: 'cardio', clearance: true, conservative: true, noPower: true, rir: '3–4',
     diet: ['Siga a orientação do cardiologista sobre sal e líquidos.'],
     train: ['Precisa de liberação do cardiologista, de preferência com teste de esforço, antes de treinar.', 'Dor no peito, falta de ar fora do normal ou tontura: pare na hora e procure atendimento.'] },
-  osteoporose: { n: 'Osteoporose / osteopenia', g: 'osso', avoid: [...FLEX_LOADED, 'lmr'], care: [...JUMPS, 'dl', 'rdl', 'sq', 'row', 'tbar'],
+  osteoporose: { n: 'Osteoporose / osteopenia', g: 'osso', avoid: [...FLEX_LOADED, ...SPINE_FAST, ...IMPACT, 'plyopush', 'mtclimber', 'shadowx', 'nordic'], care: ['dl', 'rdl', 'sq', 'row', 'tbar', 'gm', 'kbswing'],
     diet: ['Cálcio de 1.000–1.200 mg por dia (leite, iogurte, queijo, sardinha, couve) e vitamina D conforme exame.', 'Proteína de pelo menos 1–1,2 g por kg: músculo e osso andam juntos.'],
-    train: ['Força progressiva é o melhor remédio pro osso: carga alta com técnica, 2–3x por semana.', 'Evite dobrar a coluna com carga (abdominal tradicional, giro russo): saíram da rotina.', 'Impacto (saltos) ajuda o osso, mas só com liberação e começando pequeno. Equilíbrio evita queda.'] },
-  artrose: { n: 'Artrose (desgaste nas articulações)', g: 'osso', care: [...JUMPS, 'sq', 'lp', 'afundo', 'walklunge', 'bul'],
+    train: ['Força progressiva é o melhor remédio pro osso: carga alta com técnica, 2–3x por semana.', 'Evite dobrar a coluna com carga (abdominal tradicional, giro russo): saíram da rotina.', 'Saltos, corda, burpee e giros rápidos do tronco saíram do treino: uma queda ou um impacto mal aterrissado podem fraturar. Impacto só com liberação médica e acompanhamento presencial.', 'Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.'] },
+  artrose: { n: 'Artrose (desgaste nas articulações)', g: 'osso', avoid: IMPACT, care: ['plyopush', 'sq', 'lp', 'afundo', 'walklunge', 'bul'],
     diet: ['Perder peso alivia o joelho: cada quilo a menos tira cerca de 4 kg de carga dele por passo.'],
     train: ['Fortalecer a musculatura em volta é o tratamento de primeira linha.', 'Dor até 3 de 10 durante o treino é aceitável se passar em 24 h; mais que isso, reduza a carga ou a amplitude.'] },
   fibromialgia: { n: 'Fibromialgia', g: 'osso', conservative: true, rir: '3–4',

@@ -4492,5 +4492,9 @@ export default {
 "O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "Cardio comes after strength, and for strength or muscle goals it stays short and preferably on the bike, which interferes less with gains.",
 "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Based on: WHO 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
 "Cardio:": "Cardio:",
-"Nova versão disponível.": "New version available."
+"Nova versão disponível.": "New version available.",
+"Cardio: caminhada.": "Cardio: walking.",
+"Faltam {0} min: caminhada rápida, em vários dias da semana.": "{0} min short: brisk walking, spread over several days.",
+"Saltos, corda, burpee e giros rápidos do tronco saíram do treino: uma queda ou um impacto mal aterrissado podem fraturar. Impacto só com liberação médica e acompanhamento presencial.": "Jumps, jump rope, burpees and fast trunk twists are out of your plan: a fall or a bad landing can cause a fracture. Impact only with medical clearance and in-person supervision.",
+"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Walking is the best cardio here: its light impact helps bone without fall risk. Balance training prevents falls."
 };

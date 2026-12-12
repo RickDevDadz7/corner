@@ -126,9 +126,9 @@ function activePlan() {
   const av = avoidSet(p), tmpSw = [];
   const r = r0.auto ? r0 : { ...r0, sessions: r0.sessions.map(s => ({ ...s, items: s.items.map(it => {
     if (!av.has(it.ex)) return it;
-    const alt = alternatives(p, it).find(a => a.ok && !s.items.some(x => x.ex === a.id)); if (!alt) return it;
+    const alt = alternatives(p, it).find(a => a.ok && !s.items.some(x => x.ex === a.id)); if (!alt) return null; // sem troca segura: sai da sessão
     tmpSw.push([it.ex, alt.id]); return { ...it, ex: alt.id, was: it.ex };
-  }) })) };
+  }).filter(Boolean) })) };
   const startLvl = p.experience === 'iniciante' ? 0 : 1, gp = goalParams(p);
   // ciclo: volume sobe semana a semana (dentro do tempo da sessão) e a cada 4–5 semanas vem uma semana leve
   const ci = cycleNow(), rd = readiness(S.logs.workouts, today()), tg = weeklyTargets(p, ci, rd), auto = p.autoVol !== false;
@@ -189,6 +189,7 @@ function cardioCard(plan) {
     <div class="row gap"><button class="btn small ghost" data-act="cardioPref" data-v="${c.pref === 'on' && c.need < 30 ? 'auto' : 'off'}">${c.pref === 'on' && c.need < 30 ? 'Voltar ao automático' : 'Tirar o cardio'}</button></div></div>`;
   if (c.pref === 'off' && c.need >= 30) return `<div class="cardio-c"><p class="small"><b>Cardio desligado.</b> ${base}<span>Faltam ${c.need} min na semana.</span></p>
     <button class="btn small" data-act="cardioPref" data-v="auto">Pôr o cardio de volta</button></div>`;
+  if (c.walk) return `<div class="cardio-c"><p class="small"><b>Cardio: caminhada.</b> ${base}<span>Faltam ${c.walk} min: caminhada rápida, em vários dias da semana.</span></p></div>`;
   return `<div class="cardio-c"><p class="small"><b>Sem cardio extra.</b> ${base}${c.need < 30 ? '<span>Não precisa de mais.</span>' : ''}</p>
     <button class="btn small ghost" data-act="cardioPref" data-v="on">Adicionar cardio mesmo assim</button></div>`;
 }
