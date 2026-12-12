@@ -266,7 +266,12 @@ const blank = () => ({
 });
 const newId = sync.newId;
 // "Academia e casa": onde a pessoa treina hoje (escolhido na tela Força; vale só pro dia)
-const envChoice = () => S.ui?.envDay?.d === today() ? S.ui.envDay.v : (S.ui?.envLast || 'academia');
+const wdNow = () => new Date().getDay();
+const envChoice = () => S.ui?.envDay?.d === today() ? S.ui.envDay.v : (S.ui?.envWd?.[wdNow()] || S.ui?.envLast || 'academia'); // lembra o lugar de cada dia da semana
+// esporte em mais de um lugar: escolha de hoje > a do mesmo dia da semana > o primeiro marcado
+const PLACES = id => id === 'corrida' ? { rua: 'Rua / parque', esteira: 'Esteira' } : { casa: 'Em casa', academia: 'Academia / equipe' };
+const placesOf = (id, s) => { const P = PLACES(id), a = (Array.isArray(s?.places) ? s.places : [s?.where]).filter(k => P[k]); return a.length ? [...new Set(a)] : [Object.keys(P)[0]]; };
+const spPlace = (id, s) => { const a = placesOf(id, s); if (a.length < 2) return a[0]; const t = S.ui?.spDay?.[id]; if (t?.d === today() && a.includes(t.v)) return t.v; const w = S.ui?.spWd?.[id]?.[wdNow()]; return a.includes(w) ? w : a[0]; };
 setEnvDay(envChoice);
 // tutorial: guardado na conta (não aparece de novo em outro aparelho nem depois de entrar de novo)
 tourStore({
@@ -675,11 +680,11 @@ function weekEditor(p) {
     </table>
     <div class="wkcfg">${ACTS().map(([id, n]) => {
       const S0 = SPORTS[id], v = sp[id] || {};
-      return `<div class="wcfg ${on(id) ? 'on' : ''}" data-cfg="${id}"><b>${esc(n)}</b><div class="grid2">
+      return `<div class="wcfg ${on(id) ? 'on' : ''}" data-cfg="${id}"><div class="wcfg-h">${id === 'forca' ? '' : `<b class="mk">${S0.mark}</b>`}<b>${esc(n)}</b></div><div class="grid2">
         <label>Horário<input type="time" name="wh_${id}" value="${hOf(id)}"></label>
         ${id === 'forca' ? '' : `<label>Min. por treino <input name="sm_${id}" inputmode="numeric" value="${esc(v.min || 60)}"></label>
         <fieldset class="equip tchips"><legend>O que você costuma fazer <small>(quantos quiser)</small></legend>${Object.entries(S0.types).map(([k, t]) => `<label class="check"><input type="checkbox" name="stt_${id}" value="${k}" ${typesOf(id, v).includes(k) ? 'checked' : ''}><span>${esc(t.n)}</span></label>`).join('')}</fieldset>
-        <label>Onde ${sel('sw_' + id, id === 'corrida' ? { rua: 'Rua / parque', esteira: 'Esteira' } : { casa: 'Em casa', academia: 'Academia / equipe' }, v.where || (id === 'corrida' ? 'rua' : 'casa'))}</label>`}
+        <fieldset class="equip tchips"><legend>Onde você treina <small>(pode marcar os dois)</small></legend>${Object.entries(PLACES(id)).map(([k, t]) => `<label class="check"><input type="checkbox" name="sw_${id}" value="${k}" ${placesOf(id, v).includes(k) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}<small class="muted" style="flex-basis:100%">Marcou os dois? Na tela do esporte você escolhe onde treina no dia, e o Tairen lembra o lugar de cada dia da semana.</small></fieldset>`}
       </div></div>`;
     }).join('')}</div>`;
 }
@@ -2660,10 +2665,12 @@ views.esporte = arg => {
   const techs = TECHNIQUES.filter(t => t.sport.includes(id));
   const eqp = equipment(S.profile);
   const RP = id === 'corrida' ? runParts() : null;
+  const mySp = sportsOf(S.profile || {})[id], place = mySp ? spPlace(id, mySp) : null, places = mySp ? placesOf(id, mySp) : [];
   const html = `<section class="head"><h1>${esc(SP.n)}</h1><div class="chip">${week.length} sessões / 7 dias</div></section>
   ${ms.length > 1 ? `<div class="chips tabs">${ms.map(s => `<button class="chipbtn ${s === id ? 'on' : ''}" data-act="sport" data-id="${s}"><b class="mk">${SPORTS[s].mark}</b> ${esc(SPORTS[s].n)}</button>`).join('')}</div>` : ''}
+  ${places.length > 1 ? `<div class="row gap envday spday"><small class="muted">Hoje eu treino</small><div class="segs small">${places.map(k => `<button class="${place === k ? 'on' : ''}" data-act="spDay" data-id="${id}" data-v="${k}">${esc(PLACES(id)[k])}</button>`).join('')}</div></div>` : ''}
 <!--@treino-->
-  ${id === 'corrida' ? RP.start + '<small class="cat pad">Treino em blocos (esteira ou sem GPS)</small>' : ''}
+  ${id === 'corrida' ? (place === 'esteira' ? '<p class="small muted pad">Na esteira o GPS não mede a distância: use o treino em blocos e anote os km que a esteira mostrar.</p>' : RP.start) + '<small class="cat pad">Treino em blocos (esteira ou sem GPS)</small>' : ''}
   <div class="card panel center" id="timerCard">
     <div id="timer" class="timer"><svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="${r}" class="t-bg"/><circle cx="130" cy="130" r="${r}" class="t-arc" style="stroke-dasharray:${circ}"/></svg>
       <div class="t-center"><div class="t-time mono">0:00</div><div class="t-lab">Pronto</div></div></div>
@@ -2855,7 +2862,7 @@ function coachContext(q = '') {
   const p = S.profile, t = T(), plan = activePlan(), sp = sportsOf(p);
   const weakAll = allWeak();
   return `${LANG === 'pt' ? '' : `IDIOMA: a pessoa usa o app em ${LANG === 'en' ? 'inglês' : 'espanhol'}. Responda SEMPRE em ${LANG === 'en' ? 'inglês' : 'espanhol'}.\n`}PERFIL: ${p.sex === 'f' ? 'mulher' : 'homem'}, ${p.age} anos, ${p.height} cm, ${latestWeight()} kg${p.bf ? `, ${p.bf}% gordura` : ''}. Objetivo: ${GOALS[p.goal]}. Experiência: ${p.experience}.${activeRestr().length ? ` RESTRIÇÕES (não sugerir nada com isso): ${(() => { const r = restrOfProfile(); return [r.perm.length ? 'para sempre: ' + r.perm.map(k => RESTR[k].n).join(', ') : '', tempOn(r) ? 'temporárias' + (r.until ? ` até ${r.until}` : '') + ': ' + r.temp.map(k => RESTR[k].n).join(', ') : ''].filter(Boolean).join('; '); })()}.` : ''}
-ESPORTES: ${Object.entries(sp).map(([id, s]) => `${SPORTS[id]?.n} ${s.days}x/semana, ${s.min} min, ${typesOf(id, s).map(k => SPORTS[id]?.types[k]?.n).join(' + ')}, ${s.where}`).join('; ') || 'nenhum'}.
+ESPORTES: ${Object.entries(sp).map(([id, s]) => `${SPORTS[id]?.n} ${s.days}x/semana, ${s.min} min, ${typesOf(id, s).map(k => SPORTS[id]?.types[k]?.n).join(' + ')}, ${placesOf(id, s).map(k => PLACES(id)[k]).join(' ou ')}${placesOf(id, s).length > 1 ? ' (hoje: ' + PLACES(id)[spPlace(id, s)] + ')' : ''}`).join('; ') || 'nenhum'}.
 ${sp.corrida || runLog().length ? `CORRIDA (registros): km por semana, da mais recente: ${[0, 1, 2, 3].map(b => kmTxt(weekKm(b), 1)).join(', ')}. Últimas: ${runLog().slice(0, 3).map(r => `${r.date} ${kmTxt(+r.km, 1)} km em ${hms(runSec(r))} (${paceTxt(runSec(r) / r.km)}/km)`).join('; ') || 'nenhuma'}. Recordes: ${Object.entries(runBests()).map(([L, b]) => `${G.EFF_N[L]} ${hms(b.s)}`).join(', ') || 'nenhum'}.
 ` : ''}SEMANA: ${(() => { const w = weekOf(p); return w.explicit ? w.days.map((l, i) => `${WEEKDAYS[i]}: ${l.length ? l.map(x => (x.a === 'forca' ? 'força' : SPORTS[x.a]?.n) + (x.h ? ' ' + x.h : '')).join(', ') : 'descanso'}`).join('; ') : 'dias não marcados'; })()}. HORÁRIOS DE COSTUME (dos registros): ${(() => { const h = habits(S.logs, today()); const l = Object.entries(h.meals).map(([k, m]) => `${MEALS.find(x => x.id === k)?.n || k} ${hm(m)}`); if (h.lift != null) l.push('força ' + hm(h.lift)); return l.join(', ') || 'ainda sem dados'; })()}.
 FORÇA: ${p.liftDays}x/semana (${p.env === 'ambos' ? 'treina em academia e em casa; hoje: ' + envOf(p) + '; ' : ''}${envOf(p) === 'casa' ? 'em casa; equipamento: ' + ((p.equip || []).map(k => EQUIP[k]).join(', ') || 'só peso corporal/calistenia') : 'academia'}). ${Math.round(+p.liftMin) || 45} min/sessão. Objetivo do treino: ${TGOALS[tgoalOf(p)].n}.${focusOf(p).length ? ' Prioridade: ' + focusOf(p).map(m => MUSCLES[m]).join(', ') + '.' : ''}${condsOf(p).length ? ' Condições de saúde: ' + condsOf(p).map(k => CONDITIONS[k].n).join(', ') + '.' : ''}${bodyOf(p).length ? ' Corpo: ' + bodyOf(p).map(k => BODY[k]).join(', ') + ' (adapte exercícios).' : ''}
@@ -3152,7 +3159,7 @@ function bindAfter(v, arg) {
       const sports = {}, wdOf = id => wdOk(fd.getAll('wd_' + id)) || [];
       for (const id of SPORT_IDS) if (g('sp_' + id)) {
         const wd = wdOf(id); if (!wd.length) { warn(`Marque os dias de ${SPORTS[id].n.toLowerCase()} em Minha semana.`, '#ps-semana'); return; }
-        sports[id] = { days: wd.length, wd, h: hOk(g('wh_' + id)), min: num(g('sm_' + id)) || 60, ...(t => ({ types: t, type: t[0] }))(typesOf(id, { types: fd.getAll('stt_' + id) })), where: g('sw_' + id) };
+        sports[id] = { days: wd.length, wd, h: hOk(g('wh_' + id)), min: num(g('sm_' + id)) || 60, ...(t => ({ types: t, type: t[0] }))(typesOf(id, { types: fd.getAll('stt_' + id) })), ...(pl => ({ places: pl, where: pl[0] }))(placesOf(id, { places: fd.getAll('sw_' + id) })) };
       }
       const liftWd = g('lift_on') ? wdOf('forca') : [];
       if (g('lift_on') && !liftWd.length) { warn('Marque os dias de força em Minha semana (ou desmarque Força).', '#ps-semana'); return; }
@@ -3648,7 +3655,12 @@ document.addEventListener('click', async e => {
     rtArm = null; editRoutine(r => { r.sessions = r.sessions.filter(x => x.id !== sId); });
   }
   if (a === 'rtSessNew') editRoutine(r => { if (r.sessions.length < 14) r.sessions.push({ id: 's' + newId().slice(0, 8), name: `Treino ${r.sessions.length + 1}`, items: [] }); });
-  if (a === 'envDay') { const v = el.dataset.v === 'casa' ? 'casa' : 'academia'; S.ui.envDay = { d: today(), v }; S.ui.envLast = v; save(); render(); toast(v === 'casa' ? 'Treino de hoje montado pra casa' : 'Treino de hoje montado pra academia'); return; }
+  if (a === 'spDay') { const id = el.dataset.id, s = sportsOf(S.profile || {})[id]; if (!s || !placesOf(id, s).includes(el.dataset.v)) return; const v = el.dataset.v;
+    S.ui.spDay = { ...(S.ui.spDay || {}), [id]: { d: today(), v } }; S.ui.spWd = { ...(S.ui.spWd || {}), [id]: { ...(S.ui.spWd?.[id] || {}), [wdNow()]: v } };
+    // luta: na academia tem saco e parceiro; em casa, o que você marcou no equipamento
+    if (id !== 'corrida') { const gym = v === 'academia'; S.boxGen = { ...S.boxGen, saco: gym || equipment(S.profile).has('saco'), partner: gym }; genSession = null; }
+    save(); render(); toast('Lugar de hoje salvo. O Tairen lembra pra esse dia da semana.'); return; }
+  if (a === 'envDay') { const v = el.dataset.v === 'casa' ? 'casa' : 'academia'; S.ui.envDay = { d: today(), v }; S.ui.envLast = v; S.ui.envWd = { ...(S.ui.envWd || {}), [wdNow()]: v }; save(); render(); toast(v === 'casa' ? 'Treino de hoje montado pra casa' : 'Treino de hoje montado pra academia'); return; }
   if (a === 'addStrength') { Object.assign(S.profile, { liftDays: 2, env: S.profile.env || 'casa' }); save(true); render(); toast('2 treinos de força adicionados'); }
   if (a === 'techPause' && anim) { el.textContent = anim.toggle() ? '▶ Continuar' : '❚❚ Pausar'; }
   if (a === 'techSpeed' && anim) { anim.setSpeed(+el.dataset.s); el.parentNode.querySelectorAll('[data-act=techSpeed]').forEach(b => b.classList.toggle('on', b === el)); }

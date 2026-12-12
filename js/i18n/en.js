@@ -4524,5 +4524,12 @@ export default {
 "Triagem de saúde": "Health screening",
 "Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.": "Marked osteoporosis, osteoarthritis or obesity (or are 65+)? Answer the screening under the condition: it decides whether jumps and impact enter your plan.",
 "Não consigo fazer": "I can't do it",
-"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "Can't do an exercise? Tap Swap exercise: there's an easier version, more options for the same muscle and “I can't do this one”, which removes it for good."
+"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "Can't do an exercise? Tap Swap exercise: there's an easier version, more options for the same muscle and “I can't do this one”, which removes it for good.",
+"Onde você treina": "Where you train",
+"(pode marcar os dois)": "(you can pick both)",
+"Marcou os dois? Na tela do esporte você escolhe onde treina no dia, e o Tairen lembra o lugar de cada dia da semana.": "Picked both? On the sport screen you choose where you train that day, and Tairen remembers the place for each weekday.",
+"Na esteira o GPS não mede a distância: use o treino em blocos e anote os km que a esteira mostrar.": "On the treadmill GPS can't measure distance: use the block workout and log the km the treadmill shows.",
+"Lugar de hoje salvo. O Tairen lembra pra esse dia da semana.": "Today's place saved. Tairen will remember it for this weekday.",
+"Mais de um lugar": "More than one place",
+"Boxe em casa num dia e na academia no outro? Corrida na rua e na esteira? Marque os dois lugares em Minha semana e escolha o do dia na tela do esporte: o Tairen lembra cada dia da semana.": "Boxing at home one day and at the gym the next? Running outdoors and on the treadmill? Mark both places in My week and pick today's on the sport screen: Tairen remembers each weekday."
 };

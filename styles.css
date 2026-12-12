@@ -794,8 +794,12 @@ body.resting #app{padding-bottom:calc(176px + var(--safe-b))}
 .wcell input:checked+span{background:var(--ink)}
 .wcell input:checked+span::after{content:'✓';color:var(--sheet);font-weight:900;line-height:26px}
 .wcell input:focus-visible+span{outline:2px solid var(--acc)}
-.wcfg{display:none;border-top:1px solid rgba(var(--ink-rgb),.15);padding-top:8px}.wcfg.on{display:block}
-.wkcfg{display:grid;gap:8px}
+.wcfg{display:none;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:0 12px 12px;background:var(--sheet)}.wcfg.on{display:block}
+/* cabeçalho de cada esporte: faixa cheia, pra não confundir onde acaba um e começa o outro */
+.wcfg-h{display:flex;align-items:center;gap:8px;margin:0 -12px 12px;padding:9px 12px;background:var(--ink);color:var(--sheet);font:400 17px var(--head);letter-spacing:.04em;text-transform:uppercase}
+.wcfg-h b{font-weight:400}.wcfg-h .mk{color:var(--acc);margin:0}
+.wkcfg{display:grid;gap:18px;margin-top:14px}
+.spday{margin:0 0 10px}
 .wkline{margin:2px 0 8px}
 .actchips .chipbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px}.actchips .chipbtn .mk{margin:0;display:inline}
 .form .actchips label.chipbtn{display:inline-flex;flex-direction:row;align-items:center;gap:5px;margin:0}
@@ -1130,3 +1134,4 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .cq{border:2px dashed rgba(var(--ink-rgb),.35);padding:10px;margin:6px 0 12px;background:rgba(var(--ink-rgb),.03)}
 .cq .cqq{margin:8px 0}.cq .cqq p{margin:0 0 6px}.cq .cqo{display:flex;gap:8px}
 .noex{margin-top:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.wcfg .grid2 fieldset{grid-column:1/-1}

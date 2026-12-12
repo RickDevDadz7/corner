@@ -4343,5 +4343,12 @@ export default {
 "Triagem de saúde": "Evaluación de salud",
 "Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.": "¿Marcaste osteoporosis, artrosis u obesidad (o tienes 65+)? Responde la evaluación debajo de la condición: decide si los saltos y el impacto entran en tu entrenamiento.",
 "Não consigo fazer": "No puedo hacerlo",
-"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "¿No puedes hacer un ejercicio? Toca Cambiar ejercicio: hay una versión más fácil, más opciones para el mismo músculo y “No puedo hacer este”, que lo quita para siempre."
+"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "¿No puedes hacer un ejercicio? Toca Cambiar ejercicio: hay una versión más fácil, más opciones para el mismo músculo y “No puedo hacer este”, que lo quita para siempre.",
+"Onde você treina": "Dónde entrenas",
+"(pode marcar os dois)": "(puedes marcar los dos)",
+"Marcou os dois? Na tela do esporte você escolhe onde treina no dia, e o Tairen lembra o lugar de cada dia da semana.": "¿Marcaste los dos? En la pantalla del deporte eliges dónde entrenas ese día, y Tairen recuerda el lugar de cada día de la semana.",
+"Na esteira o GPS não mede a distância: use o treino em blocos e anote os km que a esteira mostrar.": "En la cinta el GPS no mide la distancia: usa el entrenamiento por bloques y anota los km que muestre la cinta.",
+"Lugar de hoje salvo. O Tairen lembra pra esse dia da semana.": "Lugar de hoy guardado. Tairen lo recuerda para este día de la semana.",
+"Mais de um lugar": "Más de un lugar",
+"Boxe em casa num dia e na academia no outro? Corrida na rua e na esteira? Marque os dois lugares em Minha semana e escolha o do dia na tela do esporte: o Tairen lembra cada dia da semana.": "¿Boxeo en casa un día y en el gimnasio otro? ¿Correr en la calle y en la cinta? Marca los dos lugares en Mi semana y elige el del día en la pantalla del deporte: Tairen recuerda cada día de la semana."
 };

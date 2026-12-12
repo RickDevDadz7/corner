@@ -27,6 +27,9 @@ export const NEWS = [
   { id: 'n370', steps: [
     { r: 'perfil', s: '#hbox', t: 'Triagem de saúde', d: 'Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.' },
     { r: 'treino', s: '#t-rotina', t: 'Não consigo fazer', d: 'Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.' }
+  ] },
+  { id: 'n372', steps: [
+    { r: 'perfil', s: '#ps-semana', t: 'Mais de um lugar', d: 'Boxe em casa num dia e na academia no outro? Corrida na rua e na esteira? Marque os dois lugares em Minha semana e escolha o do dia na tela do esporte: o Tairen lembra cada dia da semana.' }
   ] }
 ];
 let store = { seen: () => false, done: () => { } };
