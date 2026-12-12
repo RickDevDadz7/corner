@@ -42,12 +42,14 @@ export function tgoalOf(p) {
 }
 export const injuriesOf = () => [];
 export const focusOf = p => (Array.isArray(p?.focus) ? p.focus : []).filter(m => FOCUS_MUSCLES.includes(m)).slice(0, 3);
+export const noExOf = p => (Array.isArray(p?.noEx) ? p.noEx : []).filter(id => EXERCISES[id]);
 export function avoidSet(p) {
   const s = new Set();
   for (const k of injuriesOf(p)) for (const x of INJURIES[k].avoid) s.add(x);
   const cq = p?.condQ || {};
   for (const k of condsOf(p)) { const ok = CONDITIONS[k].ask ? impactOk(cq[k], CONDITIONS[k].ask) : new Set(); for (const x of CONDITIONS[k].avoid || []) if (!ok.has(x)) s.add(x); }
   if (condFlag(p, 'noPower')) for (const [id, e] of Object.entries(EXERCISES)) if (e.t === 'power') s.add(id);
+  for (const x of noExOf(p)) s.add(x); // a pessoa marcou que não consegue fazer
   if ((p?.age || 0) >= 65) { const ok = impactOk(cq.idade, AGE_ASK); for (const x of IMPACT) if (!ok.has(x)) s.add(x); } // 65+: impacto só com a triagem (ACSM, idosos)
   return s;
 }
@@ -344,15 +346,18 @@ export function stagnant(hist) {
   const prev = Math.max(...hist.slice(0, -3).map(h => h.best.sc)), last3 = Math.max(...hist.slice(-3).map(h => h.best.sc));
   return last3 <= prev;
 }
-export function swapOptions(p, ex, slot, exclude = []) {
+export function swapOptions(p, ex, slot, exclude = [], { n = 3, wide = false } = {}) {
   const eq = equipment(p), avoid = avoidSet(p), e = EXERCISES[ex], c = caps(p), ok = id => usable(id, p, eq, avoid, c);
   const main = Object.entries(e.m).filter(([, f]) => f >= 1).map(([m]) => m);
   const pool = slot && SLOTS[slot] ? SLOTS[slot] : Object.values(SLOTS).filter(l => l.includes(ex)).flat();
   const kind = id => EXERCISES[id].t === e.t && !EXERCISES[id].cardio === !e.cardio; // cardio só troca por cardio
   const same = [...new Set(pool)].filter(id => id !== ex && !exclude.includes(id) && ok(id) && kind(id));
   const alt = Object.keys(EXERCISES).filter(id => id !== ex && !same.includes(id) && !exclude.includes(id) && ok(id) && !EXERCISES[id].adapt && kind(id) && (e.cardio || main.some(m => (EXERCISES[id].m[m] || 0) >= 1)));
-  const out = [...same, ...alt];
+  // ampla (quando a pessoa não consegue fazer): também isolado ↔ composto e versões adaptadas pro mesmo músculo
+  const STR = new Set(['comp', 'iso']);
+  const far = wide && !e.cardio && STR.has(e.t) ? Object.keys(EXERCISES).filter(id => id !== ex && !same.includes(id) && !alt.includes(id) && !exclude.includes(id) && ok(id) && STR.has(EXERCISES[id].t) && main.some(m => (EXERCISES[id].m[m] || 0) >= 1)) : [];
+  const out = [...same, ...alt, ...far];
   if (e.cardio) out.sort((a, b) => (EXERCISES[b].u === e.u) - (EXERCISES[a].u === e.u)); // esteira troca primeiro por outra máquina
-  return out.slice(0, 3);
+  return out.slice(0, n);
 }
 export const MUSCLE_N = MUSCLES;

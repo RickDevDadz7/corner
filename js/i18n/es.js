@@ -4329,5 +4329,19 @@ export default {
 "Saltos e impacto só entram com liberação de quem te examinou, sem fratura e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó, sin fracturas y sin riesgo de caída. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
 "Saltos e impacto só entram com liberação de quem te examinou e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó y sin riesgo de caída. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
 "Saltos e impacto só entram com liberação de quem te examinou. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
-"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Tu semana, objetivo, dolores del día y salud. Si marcas una condición, responde la evaluación justo debajo: es la que habilita o bloquea saltos e impacto. Cambias algo ahí y el plan se ajusta al instante. ¡Buen entrenamiento!"
+"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Tu semana, objetivo, dolores del día y salud. Si marcas una condición, responde la evaluación justo debajo: es la que habilita o bloquea saltos e impacto. Cambias algo ahí y el plan se ajusta al instante. ¡Buen entrenamiento!",
+"Pesado demais? Tem versão mais fácil:": "¿Muy difícil? Hay una versión más fácil:",
+"Nenhuma troca que caiba no seu equipamento e na sua saúde.": "Ningún cambio que se ajuste a tu equipo y a tu salud.",
+"Não consigo fazer este": "No puedo hacer este",
+"Sai do seu treino de vez e não volta nas trocas. Dá pra devolver no Perfil.": "Sale de tu entrenamiento para siempre y no vuelve en los cambios. Puedes devolverlo en Perfil.",
+"Tirado do seu treino. Dá pra devolver no Perfil.": "Quitado de tu entrenamiento. Puedes devolverlo en Perfil.",
+"Devolvido ao treino": "Devuelto al entrenamiento",
+"Exercícios que você não faz": "Ejercicios que no haces",
+"Ficam fora do treino e das trocas. Toque pra devolver.": "Quedan fuera del entrenamiento y de los cambios. Toca para devolver.",
+"Não dá pra fazer esse? Troque por um que trabalha o mesmo músculo:": "¿No puedes hacer este? Cámbialo por uno que trabaje el mismo músculo:",
+"Montada pelo seu perfil. Cada exercício explica por que está ali, e o volume sobe sozinho semana a semana, com semanas leves pra recuperar. Não consegue fazer algum? Em Trocar exercício tem versão mais fácil, outras opções e “Não consigo fazer este”.": "Armada según tu perfil. Cada ejercicio explica por qué está ahí, y el volumen sube solo semana a semana, con semanas ligeras para recuperar. ¿No puedes hacer alguno? En Cambiar ejercicio hay una versión más fácil, otras opciones y “No puedo hacer este”.",
+"Triagem de saúde": "Evaluación de salud",
+"Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.": "¿Marcaste osteoporosis, artrosis u obesidad (o tienes 65+)? Responde la evaluación debajo de la condición: decide si los saltos y el impacto entran en tu entrenamiento.",
+"Não consigo fazer": "No puedo hacerlo",
+"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "¿No puedes hacer un ejercicio? Toca Cambiar ejercicio: hay una versión más fácil, más opciones para el mismo músculo y “No puedo hacer este”, que lo quita para siempre."
 };

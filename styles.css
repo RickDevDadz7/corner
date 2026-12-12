@@ -1129,3 +1129,4 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .cardio-c p{margin:0 0 8px}
 .cq{border:2px dashed rgba(var(--ink-rgb),.35);padding:10px;margin:6px 0 12px;background:rgba(var(--ink-rgb),.03)}
 .cq .cqq{margin:8px 0}.cq .cqq p{margin:0 0 6px}.cq .cqo{display:flex;gap:8px}
+.noex{margin-top:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}

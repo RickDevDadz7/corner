@@ -86,7 +86,7 @@ import { startScan, lookupBarcode } from './scan.js';
 import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library, musclesOf, fmtRest, repsOf, restOf } from './routine.js';
 import { pickDay, pickMeal, mealKeys, solveDay, dayTargets, measure, shoppingList, shopQty, swapPick, foodByName, SLOTS, candidates, sameCarb } from './menu.js';
 import * as sync from './sync.js';
-import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, cardioPlan, sessionMin, stagnant, swapOptions } from './periodize.js';
+import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, noExOf, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, cardioPlan, sessionMin, stagnant, swapOptions } from './periodize.js';
 import { CONDITIONS, COND_GROUPS, BODY, condsOf, condFlag, condRestr, bodyOf, caps, bodyLabel, bodyCare, bodyNA, bodyFig, CQ, AGE_ASK } from './health.js';
 import { habits, daySchedule, hm } from './schedule.js';
 import { startTour, tourSeen, touring, tourStore, NEWS } from './tour.js';
@@ -1633,9 +1633,12 @@ const rirTxt = rir => rir ? ` · <button class="rirq" data-act="rirInfo" data-r=
 let swapOpen = null;
 function swapBlock(it, day, skip) {
   const k = `${day.sid}|${it.ex}`, open = swapOpen === k;
-  const opts = open ? swapOptions(S.profile, it.ex, it.slot, day.items.map(x => x.ex)) : [];
+  const opts = open ? swapOptions(S.profile, it.ex, it.slot, day.items.map(x => x.ex), { n: 8, wide: true }) : [];
+  const e = EXERCISES[it.ex], easier = e.vars && it.lvl > 0 ? e.vars[it.lvl - 1] : '';
   return `<div class="exacts"><button class="btn small ghost" data-act="swapOpen" data-k="${esc(k)}">↻ Trocar exercício</button>${skip ? `<button class="btn small ghost" data-act="exSkip" data-ex="${esc(it.ex)}" data-i="${skip.i}">Pular hoje</button>` : ''}</div>
-    ${open ? `<div class="subs"><small class="muted">Não dá pra fazer esse? Troque por um que trabalha o mesmo músculo:</small>${opts.length ? `<div class="chips">${opts.map(o => `<button class="chip" data-act="stagSwap" data-sid="${esc(day.sid)}" data-ex="${esc(it.ex)}" data-to="${esc(o)}">${esc(EXERCISES[o].n)}</button>`).join('')}</div>` : '<p class="small muted">Nenhuma troca que caiba no seu equipamento. Dá pra pular hoje ou marcar mais equipamentos no Perfil.</p>'}</div>` : ''}`;
+    ${open ? `<div class="subs">${easier ? `<small class="muted">Pesado demais? Tem versão mais fácil:</small><div class="chips"><button class="chip" data-act="lvl" data-ex="${esc(it.ex)}" data-d="-1">${esc(easier)}</button></div>` : ''}
+      <small class="muted">Não dá pra fazer esse? Troque por um que trabalha o mesmo músculo:</small>${opts.length ? `<div class="chips">${opts.map(o => `<button class="chip" data-act="stagSwap" data-sid="${esc(day.sid)}" data-ex="${esc(it.ex)}" data-to="${esc(o)}">${esc(EXERCISES[o].n)}</button>`).join('')}</div>` : '<p class="small muted">Nenhuma troca que caiba no seu equipamento e na sua saúde.</p>'}
+      <div class="noex"><button class="btn small ghost" data-act="noEx" data-ex="${esc(it.ex)}">Não consigo fazer este</button><small class="muted">Sai do seu treino de vez e não volta nas trocas. Dá pra devolver no Perfil.</small></div></div>` : ''}`;
 }
 const DRAFT_KEY = 'ronin:draft';
 let draft = (() => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (!d || typeof d.sid !== 'string' || !d.sets || typeof d.sets !== 'object') return null; for (const k of Object.keys(d.sets)) { if (!EXERCISES[k] || !Array.isArray(d.sets[k])) delete d.sets[k]; else d.sets[k] = d.sets[k].map(x => x && typeof x === 'object' ? x : {}); } d.start = Object.values(d.sets).flat().some(x => x && x.done) ? (+d.start || Date.now()) : null; d.date = Object.values(d.sets).flat().some(x => x && x.reps) ? d.date : today(); d.name = String(d.name || 'Treino'); return d; } catch (e) { return null; } })();
@@ -3041,6 +3044,7 @@ views.perfil = () => `<section class="head"><h1>Perfil e ajustes</h1></section>
     <h3 class="mt">Idioma</h3>
     <div class="langsel" data-noi18n><select id="langSel" aria-label="Idioma">${Object.entries(LANGS).map(([v, n]) => `<option value="${v}"${LANG === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>
   ${views.onboarding().replace('<section class="head"><h1>Perfil</h1></section>', '')}
+  ${noExOf(S.profile).length ? `<div class="card" id="p-noex"><h3>Exercícios que você não faz</h3><p class="small muted">Ficam fora do treino e das trocas. Toque pra devolver.</p><div class="chips">${noExOf(S.profile).map(x => `<button class="chip" data-act="noExBack" data-ex="${x}"><span>${esc(EXERCISES[x].n)}</span> ×</button>`).join('')}</div></div>` : ''}
   <div class="card row between"><h3>Tutorial</h3><button class="btn small" data-act="tour">Ver o tutorial</button></div>
   ${PAYWALL ? `<div class="card row between"><div><h3>Seu plano</h3><small class="muted">${esc(tierLine())}</small></div><a class="btn small" href="#planos">Ver planos</a></div>` : ''}
   <div class="card"><h3>Seus dados</h3>
@@ -3155,7 +3159,7 @@ function bindAfter(v, arg) {
       const p = {
         sex: g('sex'), age: num(g('age')), height: num(g('height')), weight: num(g('weight')), bf: num(g('bf')), neat: num(g('neat')), goal: g('goal'), rate: num(g('rate')),
         experience: g('experience'), liftDays: Math.min(6, liftWd.length), liftWd: liftWd.slice(0, 6), liftH: hOk(g('wh_forca')), liftMin: Math.max(15, Math.min(180, num(g('liftMin')) || 40)), env: g('env'), equip: fd.getAll('equip'), sports,
-        cond: fd.getAll('cond').filter(k => CONDITIONS[k]), healthOk: g('healthOk') ? (S.profile?.healthOk || today()) : '',
+        ...(noExOf(S.profile).length ? { noEx: noExOf(S.profile) } : {}), cond: fd.getAll('cond').filter(k => CONDITIONS[k]), healthOk: g('healthOk') ? (S.profile?.healthOk || today()) : '',
         tgoal: TGOALS[g('tgoal')] ? g('tgoal') : '', tgoal2: TGOALS[g('tgoal2')] ? g('tgoal2') : '', focus: fd.getAll('focus').filter(m => FOCUS_MUSCLES.includes(m)).slice(0, 3), autoVol: !!g('autoVol')
       };
       let rd = { perm: [], temp: [] }; try { rd = JSON.parse(g('restrData') || '{}'); } catch (e) { }
@@ -3528,6 +3532,13 @@ document.addEventListener('click', async e => {
     if (nx >= 0) requestAnimationFrame(() => $('#ex-' + nx)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     return;
   }
+  if (a === 'noEx') { swapOpen = null;
+    const ex = el.dataset.ex; if (!EXERCISES[ex] || !S.profile) return;
+    S.profile.noEx = [...new Set([...noExOf(S.profile), ex])];
+    const R = routinesState(); if (R.swap) { for (const [de, para] of Object.entries(R.swap)) if (para === ex) delete R.swap[de]; }
+    save(true); render(); toast('Tirado do seu treino. Dá pra devolver no Perfil.'); return;
+  }
+  if (a === 'noExBack') { if (!S.profile) return; S.profile.noEx = noExOf(S.profile).filter(x => x !== el.dataset.ex); if (!S.profile.noEx.length) delete S.profile.noEx; save(true); render(); toast('Devolvido ao treino'); return; }
   if (a === 'stagSwap') { swapOpen = null;
     const from = el.dataset.ex, to = el.dataset.to, sid = el.dataset.sid; if (!EXERCISES[from] || !EXERCISES[to]) return;
     const R = routinesState();

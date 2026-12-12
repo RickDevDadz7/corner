@@ -9,7 +9,7 @@ export const TOUR = [
   { r: 'hoje', s: '#h-nutri', t: 'Calorias e macros', d: 'Quanto falta do dia. As metas são um ponto de partida: o Tairen ajusta pela tendência do seu peso.' },
   { r: 'nutri', s: '#n-menu', t: 'Cardápio sugerido', d: 'Um cardápio do dia nas suas metas e restrições, com trocas e lista de compras.' },
   { r: 'nutri', s: '[id^="meal-"]', t: 'Registrar o que comeu', d: 'Busca, recentes e leitor de código de barras em cada refeição.' },
-  { r: 'treino', s: '#t-rotina', t: 'Sua rotina de força', d: 'Montada pelo seu perfil. Cada exercício explica por que está ali, e o volume sobe sozinho semana a semana, com semanas leves pra recuperar.' },
+  { r: 'treino', s: '#t-rotina', t: 'Sua rotina de força', d: 'Montada pelo seu perfil. Cada exercício explica por que está ali, e o volume sobe sozinho semana a semana, com semanas leves pra recuperar. Não consegue fazer algum? Em Trocar exercício tem versão mais fácil, outras opções e “Não consigo fazer este”.' },
   { r: 'treino', s: '#nav a[href="#esporte"]', t: 'Seu esporte', d: 'Cronômetro de rounds, gerador de treino, técnicas animadas e corrida com GPS.' },
   { r: 'treino', s: '#nav a[href="#coach"]', t: 'Coach', d: 'Tire dúvidas com o Tairen, que conhece o seu plano e o que você já treinou.' },
   { r: 'treino', s: '#topbar a[href="#perfil"]', t: 'Perfil', d: 'Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!' }
@@ -23,6 +23,10 @@ export const NEWS = [
   ] },
   { id: 'n350', steps: [
     { r: 'perfil', s: '#p-apar', t: 'Idioma', d: 'O Tairen agora fala português, inglês e espanhol. Ele abre no idioma do celular e você troca aqui.' }
+  ] },
+  { id: 'n370', steps: [
+    { r: 'perfil', s: '#hbox', t: 'Triagem de saúde', d: 'Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.' },
+    { r: 'treino', s: '#t-rotina', t: 'Não consigo fazer', d: 'Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.' }
   ] }
 ];
 let store = { seen: () => false, done: () => { } };

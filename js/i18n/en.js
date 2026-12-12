@@ -4510,5 +4510,19 @@ export default {
 "Saltos e impacto só entram com liberação de quem te examinou, sem fratura e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you, no fractures and no fall risk. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
 "Saltos e impacto só entram com liberação de quem te examinou e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you and no fall risk. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
 "Saltos e impacto só entram com liberação de quem te examinou. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
-"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Your week, goal, aches of the day and health. If you mark a condition, answer the screening right below it: it's what unlocks or blocks jumps and impact. Change something there and the plan adjusts right away. Have a good workout!"
+"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Your week, goal, aches of the day and health. If you mark a condition, answer the screening right below it: it's what unlocks or blocks jumps and impact. Change something there and the plan adjusts right away. Have a good workout!",
+"Pesado demais? Tem versão mais fácil:": "Too hard? There's an easier version:",
+"Nenhuma troca que caiba no seu equipamento e na sua saúde.": "No swap that fits your equipment and your health.",
+"Não consigo fazer este": "I can't do this one",
+"Sai do seu treino de vez e não volta nas trocas. Dá pra devolver no Perfil.": "It leaves your plan for good and won't come back in swaps. You can bring it back in Profile.",
+"Tirado do seu treino. Dá pra devolver no Perfil.": "Removed from your plan. You can bring it back in Profile.",
+"Devolvido ao treino": "Back in your plan",
+"Exercícios que você não faz": "Exercises you don't do",
+"Ficam fora do treino e das trocas. Toque pra devolver.": "They stay out of your plan and swaps. Tap to bring one back.",
+"Não dá pra fazer esse? Troque por um que trabalha o mesmo músculo:": "Can't do this one? Swap it for one that works the same muscle:",
+"Montada pelo seu perfil. Cada exercício explica por que está ali, e o volume sobe sozinho semana a semana, com semanas leves pra recuperar. Não consegue fazer algum? Em Trocar exercício tem versão mais fácil, outras opções e “Não consigo fazer este”.": "Built from your profile. Each exercise explains why it's there, and volume rises on its own week by week, with light weeks to recover. Can't do one? Swap exercise has an easier version, other options and “I can't do this one”.",
+"Triagem de saúde": "Health screening",
+"Marcou osteoporose, artrose ou obesidade (ou tem 65+)? Responda a triagem embaixo da condição: ela decide se saltos e impacto entram no seu treino.": "Marked osteoporosis, osteoarthritis or obesity (or are 65+)? Answer the screening under the condition: it decides whether jumps and impact enter your plan.",
+"Não consigo fazer": "I can't do it",
+"Não consegue fazer um exercício? Toque em Trocar exercício: tem versão mais fácil, mais opções pro mesmo músculo e “Não consigo fazer este”, que tira ele de vez.": "Can't do an exercise? Tap Swap exercise: there's an easier version, more options for the same muscle and “I can't do this one”, which removes it for good."
 };
