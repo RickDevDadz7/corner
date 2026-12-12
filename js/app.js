@@ -3691,6 +3691,15 @@ if (NATIVE) {
       if (!/^com\.tairen\.app:\/\/auth/.test(url || '')) return;
       try { window.Capacitor.Plugins.Browser?.close(); } catch (e) { }
       const frag = url.split('#')[1] || '', q = url.split('?')[1]?.split('#')[0] || '';
+      // login deu certo: entra sem recarregar a página (recarregar redesenhava tudo e a tela "tremia")
+      if (!q && /access_token=/.test(frag) && !/type=recovery/.test(frag)) {
+        try { history.replaceState(null, '', location.pathname + '#' + frag); } catch (e) { }
+        const r = cloud.handleRedirect();
+        if (r && !r.error) {
+          try { history.replaceState(null, '', location.pathname + (S.profile ? '#hoje' : '#perfil')); } catch (e) { }
+          afterLogin(); return;
+        }
+      }
       location.replace(location.pathname + (q ? '?' + q : '') + '#' + frag);
       setTimeout(() => location.reload(), 50);
     });
@@ -3718,6 +3727,7 @@ let pendingLogin = false;
       setTimeout(() => toast(m), 300);
     }
   } catch (e) { }
+  if (pendingLogin && !S.profile) cloudLoading = true; // voltando do login: já abre em "Carregando seus dados…", sem mostrar o perfil vazio antes
   rendered = lastHash = location.hash; render(); // lastHash: guarda a rolagem já na primeira vez que sair da tela
   updStart().then(() => updCheck());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });

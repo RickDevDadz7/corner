@@ -1,0 +1,2 @@
+Dela Gothic One e Zen Kaku Gothic New: SIL Open Font License 1.1 (https://openfontlicense.org).
+Arquivos tirados do @fontsource (cortados pros caracteres que o app usa). Ficam no pacote pra tela não trocar de fonte ao abrir.
