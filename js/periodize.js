@@ -169,6 +169,7 @@ function pick(slot, ctx, j, used) {
   const list = SLOTS[slot] || [];
   let ok = list.filter(id => !used.has(id) && usable(id, ctx.p, ctx.eq, ctx.avoid, ctx.caps));
   const na = ok.filter(id => !EXERCISES[id].adapt); if (na.length) ok = na; // adaptados só quando não sobra outro
+  if (ctx.p?.experience === 'iniciante') { const b = ok.filter(id => !EXERCISES[id].adv); if (b.length) ok = b; } // difícil demais pra quem começa
   if (ctx.gym) { const g = ok.filter(id => !GYM_SKIP.has(id)); if (g.length) ok = g; }
   if (!ok.length) return null;
   const main = MAIN_SLOTS.has(slot); // principais ficam o ciclo todo (progressão de carga); acessórios trocam
@@ -292,6 +293,45 @@ export function fitVolume(days, p, tgIn, ci, opt = {}) {
     best.sets++;
   }
   return { days: out, vol: vol(), tg, limited: [...limited], uncovered, dropped };
+}
+
+// ---------- cardio: completa o que o esporte não cobre ----------
+// Alvo semanal em minutos de intensidade moderada: OMS 2020 (150–300 min/semana pra adultos; 1 min vigoroso = 2 moderados).
+// Perder gordura: ~225 min (ACSM 2009: 150–250 min dá perda modesta; mais que isso, perda maior).
+// O esporte da pessoa conta: corrida é vigorosa (×1,5); treino de luta tem pausas e técnica (boxe/muay thai/MMA ×1, jiu/karatê ×0,8).
+// Força não conta como aeróbico. Cardio vai DEPOIS da força (Murlasits 2018) e, pra quem quer força ou músculo,
+// curto e de preferência na bicicleta, que atrapalha menos o ganho de força que correr (Wilson 2012).
+const SPORT_AERO = { corrida: 1.5, boxe: 1, muaythai: 1, mma: 1, jiu: 0.8, karate: 0.8 };
+export const CARDIO_IDS = Object.keys(EXERCISES).filter(id => EXERCISES[id].cardio);
+export function cardioPlan(p, liftDays, pref) {
+  const g = tgoalOf(p), target = g === 'emagrecer' ? 225 : 150;
+  let have = 0;
+  for (const [id, sp] of Object.entries(sportsOf(p || {}))) have += (+sp?.days || 0) * (+sp?.min || 60) * (SPORT_AERO[id] ?? 0.8);
+  have = Math.round(have);
+  const need = Math.max(0, target - have), days = Math.max(0, liftDays || 0);
+  const out = { target, have, need, goal: g, on: false, items: [], perMin: 0, week: 0, pref: pref === 'on' || pref === 'off' ? pref : 'auto' };
+  if (!days || out.pref === 'off') return out;
+  if (out.pref === 'auto' && need < 30) return out; // o esporte já cobre (ou falta tão pouco que não vale outra tarefa)
+  const strong = ['forca', 'hipertrofia'].includes(g), gymEq = equipment(p).has('gym'), cap = strong || !gymEq ? 20 : 30; // em casa são intervalos: 20 min bastam
+  // quem pediu cardio sem precisar: 15 min por sessão; senão divide o que falta pelos dias de força
+  let per = need >= 30 ? Math.ceil(need / days / 5) * 5 : 15;
+  per = Math.max(10, Math.min(cap, per));
+  const eq = equipment(p), av = avoidSet(p), c = caps(p), ok = id => usable(id, p, eq, av, c);
+  const soft = condFlag(p, 'conservative') || (p?.age || 0) >= 50 || (p?.height && p?.weight ? p.weight / (p.height / 100) ** 2 : 0) >= 30;
+  const gym = eq.has('gym');
+  // academia: máquina por minutos; em casa: intervalos (corda, polichinelo, joelho alto)
+  let pool = gym ? (strong ? ['bikeerg', 'elliptical', 'rowerg'] : soft ? ['bikeerg', 'elliptical'] : ['elliptical', 'treadmill', 'bikeerg', 'rowerg'])
+    : (soft ? ['jacks'] : ['jumprope', 'jacks', 'highknees']);
+  pool = pool.filter(id => ok(id) && (EXERCISES[id].u !== 'min' || per <= EXERCISES[id].r[1]));
+  if (!pool.length) return out;
+  out.on = true; out.perMin = per;
+  for (let i = 0; i < days; i++) {
+    const ex = pool[i % pool.length], e = EXERCISES[ex];
+    if (e.u === 'min') out.items.push({ ex, slot: 'cardio', sets: 1, lo: per, hi: per, rest: 60 });
+    else { const work = Math.round((e.r[0] + e.r[1]) / 2), rest = 30, sets = Math.max(3, Math.min(16, Math.round(per * 60 / (work + rest)))); out.items.push({ ex, slot: 'cardio', sets, lo: e.r[0], hi: e.r[1], rest }); }
+  }
+  out.week = per * days; out.short = Math.max(0, need - out.week); // o que passa do teto da sessão fica pra caminhada e esporte
+  return out;
 }
 
 // ---------- estagnação ----------

@@ -27,7 +27,7 @@ function fromTemplate(p, key, extra = []) {
   const reduce = p.experience === 'iniciante' || sportDays(p) >= 4;
   for (const [slot, sets, lo, hi] of [...t.list, ...extra]) {
     const c = caps(p), ok = (SLOTS[slot] || []).filter(id => !used.has(id) && usable(id, p, eq, avoid, c)); // lesão, condição e corpo tiram o exercício
-    const ex = ok.find(id => !EXERCISES[id].adapt) || ok[0]; if (!ex) continue;
+    const ex = ok.find(id => !EXERCISES[id].adapt && !(EXERCISES[id].adv && p.experience === 'iniciante')) || ok[0]; if (!ex) continue;
     used.add(ex); const e = EXERCISES[ex];
     const [rlo, rhi] = repsFor(e, e.r || [lo, hi], gp);
     items.push({ ex, slot, sets: reduce && e.t !== 'power' && sets >= 3 ? sets - 1 : sets, lo: rlo, hi: rhi, rest: restFor(e, gp) });
@@ -96,6 +96,6 @@ export function library(p) {
 }
 export const musclesOf = items => {
   const c = {};
-  for (const it of items) for (const [m, f] of Object.entries(EXERCISES[it.ex]?.m || {})) if (f >= 1) c[m] = (c[m] || 0) + it.sets;
+  for (const it of items) if (!EXERCISES[it.ex]?.cardio) for (const [m, f] of Object.entries(EXERCISES[it.ex]?.m || {})) if (f >= 1) c[m] = (c[m] || 0) + it.sets;
   return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([m]) => MUSCLES[m]);
 };

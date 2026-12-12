@@ -86,7 +86,7 @@ import { startScan, lookupBarcode } from './scan.js';
 import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library, musclesOf, fmtRest, repsOf, restOf } from './routine.js';
 import { pickDay, pickMeal, mealKeys, solveDay, dayTargets, measure, shoppingList, shopQty, swapPick, foodByName, SLOTS, candidates, sameCarb } from './menu.js';
 import * as sync from './sync.js';
-import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, sessionMin, stagnant, swapOptions } from './periodize.js';
+import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, cardioPlan, sessionMin, stagnant, swapOptions } from './periodize.js';
 import { CONDITIONS, COND_GROUPS, BODY, condsOf, condFlag, condRestr, bodyOf, caps, bodyLabel, bodyCare, bodyNA, bodyFig } from './health.js';
 import { habits, daySchedule, hm } from './schedule.js';
 import { startTour, tourSeen, touring, tourStore, NEWS } from './tour.js';
@@ -134,7 +134,9 @@ function activePlan() {
   const ci = cycleNow(), rd = readiness(S.logs.workouts, today()), tg = weeklyTargets(p, ci, rd), auto = p.autoVol !== false;
   const freq = r.auto ? Math.max(r.sessions.length, +r.freq || 0) : Math.max(1, Math.round(+r.freq) || r.sessions.length), mult = r.sessions.length ? freq / r.sessions.length : 1;
   const fit = auto ? fitVolume(r.sessions, p, tg, ci, { trim: r.auto, custom: !r.auto, goal: gp.g, mult }) : null;
-  const sessions = fit ? fit.days : r.sessions;
+  // cardio no fim da sessão (só na rotina recomendada): completa o que o esporte não cobre; a pessoa pode tirar ou pôr
+  const cardio = r.auto && r.sessions.length ? cardioPlan(p, freq, routinesState().cardio) : null;
+  const sessions = (fit ? fit.days : r.sessions).map((s, i) => cardio?.on ? { ...s, items: [...s.items.filter(it => !EXERCISES[it.ex]?.cardio), cardio.items[i % cardio.items.length]] } : s);
   const days = sessions.map((s, i) => ({ key: s.key || s.id, sid: s.id, idx: i, name: s.name, min: sessionMin(s.items), items: s.items.map((it, j) => {
     const e = EXERCISES[it.ex], lvl = e.vars ? Math.min(e.vars.length - 1, S.prog[it.ex] ?? startLvl) : null;
     const base = r.sessions[i]?.items.find(x => x.ex === it.ex)?.sets ?? it.sets;
@@ -142,8 +144,8 @@ function activePlan() {
     return { ...it, base, lvl, name: (e.vars ? e.vars[lvl] : e.n) + (bl ? ` (${bl})` : ''), bodyCare: bc, rir: e.t === 'power' ? null : ci.deload && auto ? '3–4' : e.t === 'comp' ? gp.rir : (gp.lv === 'iniciante' ? '2–3' : '1–2'), restS: it.rest, rest: fmtRest(it.rest), care: careOf(p, it.ex) };
   }) }));
   const vol = Object.fromEntries(Object.keys(MUSCLES).map(m => [m, 0]));
-  for (const d of days) for (const it of d.items) for (const [m, f] of Object.entries(EXERCISES[it.ex].m)) vol[m] += it.sets * f * mult;
-  return { routine: r, freq, split: r.auto ? r.splitName : r.name, days, vol, home: envOf(p) === 'casa', none: r.auto ? r.none : !days.length,
+  for (const d of days) for (const it of d.items) if (!EXERCISES[it.ex].cardio) for (const [m, f] of Object.entries(EXERCISES[it.ex].m)) vol[m] += it.sets * f * mult;
+  return { cardio, routine: r, freq, split: r.auto ? r.splitName : r.name, days, vol, home: envOf(p) === 'casa', none: r.auto ? r.none : !days.length,
     auto, gp, ci, rd, bk: blockNow(), tg: fit?.tg || tg, limited: fit?.limited || [], uncovered: fit?.uncovered || [], dropped: fit?.dropped || [], swapped: r.auto ? r.swapped || [] : tmpSw };
 }
 // ---------- Condições de saúde ----------
@@ -178,6 +180,18 @@ function blockBanner(plan) {
 }
 // ---------- Ciclo e explicação do plano ----------
 const MN = m => MUSCLES[m] || m;
+// cardio da semana: mostra a conta (alvo, o que o esporte cobre) e deixa a pessoa pôr ou tirar
+function cardioCard(plan) {
+  const c = plan.cardio; if (!c || !plan.days.length) return '';
+  const sp = c.have ? `<span>Seu esporte já cobre ${c.have} min.</span> ` : '';
+  const base = `<span>Recomendado: ${c.target} min de cardio moderado por semana.</span> ${sp}`;
+  if (c.on) return `<div class="cardio-c"><p class="small"><b>Cardio no fim de cada treino: ${c.perMin} min.</b> ${base}${c.short >= 30 ? `<span>Os outros ${c.short} min podem ser caminhada ou bicicleta em outro horário.</span>` : ''}</p>
+    <div class="row gap"><button class="btn small ghost" data-act="cardioPref" data-v="${c.pref === 'on' && c.need < 30 ? 'auto' : 'off'}">${c.pref === 'on' && c.need < 30 ? 'Voltar ao automático' : 'Tirar o cardio'}</button></div></div>`;
+  if (c.pref === 'off' && c.need >= 30) return `<div class="cardio-c"><p class="small"><b>Cardio desligado.</b> ${base}<span>Faltam ${c.need} min na semana.</span></p>
+    <button class="btn small" data-act="cardioPref" data-v="auto">Pôr o cardio de volta</button></div>`;
+  return `<div class="cardio-c"><p class="small"><b>Sem cardio extra.</b> ${base}${c.need < 30 ? '<span>Não precisa de mais.</span>' : ''}</p>
+    <button class="btn small ghost" data-act="cardioPref" data-v="on">Adicionar cardio mesmo assim</button></div>`;
+}
 function cycleBox(plan) {
   const p = S.profile, ci = plan.ci, rd = plan.rd, gp = plan.gp;
   if (!plan.days.length) return '';
@@ -210,6 +224,7 @@ function cycleBox(plan) {
     ${plan.routine.auto ? `<p class="small"><b>Variedade:</b> os exercícios principais ficam fixos pra você progredir carga; os complementares trocam a cada ciclo${ci.deload ? ' (troca na semana que vem)' : ` (próxima troca em ${ci.total - ci.week + 1} ${ci.total - ci.week + 1 === 1 ? 'semana' : 'semanas'})`}. Se um exercício parar de evoluir, o Tairen sugere outro na hora do treino.</p>`
       : '<p class="small"><b>Sua rotina:</b> o Tairen mantém seus exercícios e só soma séries semana a semana, com semana leve no fim do ciclo.</p>'}
     <p class="small"><b>Bloco:</b> ${bk.len} semanas treinadas (${bk.len / ci.total} ciclos). Tempo pra aprender o movimento e subir carga antes de trocar o estímulo: variar de forma planejada ajuda, trocar toda hora atrapalha (Fonseca 2014; Kassiano 2022). No fim, o Tairen avisa e você escolhe.</p>
+    ${plan.cardio ? '<p class="small"><b>Cardio:</b> <span>O alvo é 150 min por semana de intensidade moderada, ou 225 pra perder gordura.</span> <span>O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.</span> <span>O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.</span> <span>Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.</span></p>' : ''}
     <p class="small muted">Base: dose-resposta de volume (Schoenfeld 2017; Pelland 2024), descanso (Grgic 2018), reps na reserva (Helms 2016). A semana leve é prática consagrada de treinadores, com evidência ainda limitada. Os números são ponto de partida: o Tairen ajusta pelo que você registra.</p>
   </details>`;
 }
@@ -1335,6 +1350,7 @@ views.treino = () => {
       <a class="btn small ghost" href="#ver-${i}">Ver</a>${!d.items.length ? '' : todayW ? (todayW.sid === d.sid ? `<a class="btn small donebtn" href="#wk-${esc(todayW.id)}">✓ Hoje</a>` : '<span class="btn small off" aria-disabled="true">Amanhã</span>') : `<a class="btn small ${i === nx ? 'primary' : ''}" href="#sessao-${i}">Começar</a>`}</li>`; }).join(''))(recentMuscles())}</ul>
     ${todayW ? '<p class="small muted">Força de hoje feita.</p>' : ''}`
       : '<p class="small">Essa rotina ainda não tem sessões.</p>'}
+    ${cardioCard(plan)}
     <div class="row gap"><a class="btn small block" href="#rotina">Editar rotina</a></div>
   </div>
 
@@ -3480,6 +3496,7 @@ document.addEventListener('click', async e => {
     render(); toast(`Bloco ${R.block.n} montado: ${novos} ${novos === 1 ? 'exercício novo' : 'exercícios novos'}`);
   }
   if (a === 'blockSnooze') { const R = routinesState(), d = new Date(today() + 'T12:00'); d.setDate(d.getDate() + 14); R.block = { ...(R.block || { start: blockNow().start, n: blockNow().n }), snooze: dayKey(d) }; save(true); render(); toast('Beleza: aviso volta em 2 semanas'); }
+  if (a === 'cardioPref') { const v = el.dataset.v; routinesState().cardio = v === 'on' || v === 'off' ? v : undefined; save(true); render(); return; }
   if (a === 'clearOk') { S.ui = { ...(S.ui || {}), clearOk: true }; save(true); render(); toast('Combinado. Qualquer sintoma estranho, pare e procure seu médico.'); }
   if (a === 'figMode') { S.ui = { ...(S.ui || {}), figStd: !S.ui?.figStd }; save(); render(); }
   if (a === 'rirInfo') { const r = el.dataset.r || '2', ns = (r.match(/\d+/g) || ['2']).map(Number), ex = [...new Set([12 - Math.max(...ns), 12 - Math.min(...ns)])].join(' ou '); return infoBox('Reps na reserva', `<p>São as repetições que você <b>ainda conseguiria fazer</b> quando para a série.</p><p><b>Pare com ${esc(r)} na reserva</b> = termine a série quando sentir que ainda daria pra fazer mais ${esc(r)}, com a postura certa.</p><p class="small muted">Exemplo: se você aguentaria 12, pare na ${ex}. Assim você treina forte, sem se esgotar nem perder a forma.</p><p><b>Como aprender a sentir:</b> no começo quase todo mundo erra por cerca de 1 rep. De vez em quando, na última série de um exercício seguro (máquina, leg press, rosca, flexão), pense em quantas sobravam e continue até não sair mais nenhuma com boa forma. A diferença mostra o seu erro. Não faça isso em agachamento ou terra com barra sem alguém do lado.</p><p class="small muted">Halperin et al. 2022 (meta-análise): o erro é de ~1 rep e diminui perto da falha e com até ~12 reps.</p>`); }

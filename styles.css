@@ -1125,3 +1125,5 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .exgroup[hidden],.tech[hidden]{display:none!important}
 .fig .alm{stroke:#f2a900}
 .fig .olho{fill:var(--sheet)}
+.cardio-c{border-top:1px solid rgba(var(--ink-rgb),.12);padding-top:10px;margin:10px 0}
+.cardio-c p{margin:0 0 8px}

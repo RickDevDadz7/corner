@@ -4293,5 +4293,22 @@ export default {
 "O app baixa sozinho quando tiver internet.": "La app la descarga sola cuando haya internet.",
 "Cardio": "Cardio",
 "Cardio: ritmo em que ainda dá pra falar.": "Cardio: un ritmo en el que todavía puedes hablar.",
-". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: un ritmo en el que todavía puedes hablar."
+". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: un ritmo en el que todavía puedes hablar.",
+"Cardio no fim de cada treino: {0} min.": "Cardio al final de cada entrenamiento: {0} min.",
+"Recomendado: {0} min de cardio moderado por semana.": "Recomendado: {0} min de cardio moderado por semana.",
+"Seu esporte já cobre {0} min.": "Tu deporte ya cubre {0} min.",
+"Os outros {0} min podem ser caminhada ou bicicleta em outro horário.": "Los otros {0} min pueden ser caminata o bicicleta en otro momento.",
+"Voltar ao automático": "Volver a automático",
+"Tirar o cardio": "Quitar el cardio",
+"Cardio desligado.": "Cardio desactivado.",
+"Faltam {0} min na semana.": "Faltan {0} min en la semana.",
+"Pôr o cardio de volta": "Volver a poner el cardio",
+"Sem cardio extra.": "Sin cardio extra.",
+"Não precisa de mais.": "No necesitas más.",
+"Adicionar cardio mesmo assim": "Añadir cardio de todos modos",
+"O alvo é 150 min por semana de intensidade moderada, ou 225 pra perder gordura.": "El objetivo es 150 min por semana de intensidad moderada, o 225 para perder grasa.",
+"O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.": "El deporte que marcaste cuenta: correr vale 1,5 veces el tiempo, la lucha vale el tiempo.",
+"O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "El cardio va después de la fuerza, y para quien busca fuerza o músculo es corto y preferiblemente en bicicleta, que interfiere menos con las ganancias.",
+"Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
+"Cardio:": "Cardio:"
 };

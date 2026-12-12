@@ -4474,5 +4474,22 @@ export default {
 "O app baixa sozinho quando tiver internet.": "The app downloads it by itself when you are online.",
 "Cardio": "Cardio",
 "Cardio: ritmo em que ainda dá pra falar.": "Cardio: a pace where you can still talk.",
-". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: a pace where you can still talk."
+". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: a pace where you can still talk.",
+"Cardio no fim de cada treino: {0} min.": "Cardio at the end of each workout: {0} min.",
+"Recomendado: {0} min de cardio moderado por semana.": "Recommended: {0} min of moderate cardio per week.",
+"Seu esporte já cobre {0} min.": "Your sport already covers {0} min.",
+"Os outros {0} min podem ser caminhada ou bicicleta em outro horário.": "The other {0} min can be walking or cycling at another time.",
+"Voltar ao automático": "Back to automatic",
+"Tirar o cardio": "Remove cardio",
+"Cardio desligado.": "Cardio off.",
+"Faltam {0} min na semana.": "{0} min short this week.",
+"Pôr o cardio de volta": "Add cardio back",
+"Sem cardio extra.": "No extra cardio.",
+"Não precisa de mais.": "You don't need more.",
+"Adicionar cardio mesmo assim": "Add cardio anyway",
+"O alvo é 150 min por semana de intensidade moderada, ou 225 pra perder gordura.": "The target is 150 min per week at moderate intensity, or 225 to lose fat.",
+"O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.": "The sport you picked counts: running is worth 1.5 times the time, fighting is worth the time.",
+"O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "Cardio comes after strength, and for strength or muscle goals it stays short and preferably on the bike, which interferes less with gains.",
+"Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Based on: WHO 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
+"Cardio:": "Cardio:"
 };

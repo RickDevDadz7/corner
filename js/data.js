@@ -890,8 +890,8 @@ export const EXERCISES = {
   revcrunch: { n: 'Abdominal infra (reverso)', m: { core: 1 }, t: 'core', req: [], r: [10, 20], cue: 'Traz os joelhos pro peito tirando o quadril do chão, sem embalo.' },
   bicycle:   { n: 'Abdominal bicicleta', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Cotovelo vai na direção do joelho contrário enquanto a outra perna estica.' },
   oblcrunch: { n: 'Abdominal oblíquo (cruzado)', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Sobe girando o tronco: um ombro vai na direção do joelho do outro lado.' },
-  vup:       { n: 'Abdominal canivete', m: { core: 1 }, t: 'core', req: [], r: [6, 15], cue: 'Sobe braços e pernas ao mesmo tempo, mãos na direção dos pés.' },
-  flutter:   { n: 'Abdominal tesoura (pernas)', m: { core: 1 }, t: 'core', req: [], u: 's', r: [20, 40], cue: 'Lombar colada no chão, pernas esticadas alternando pra cima e pra baixo.' },
+  vup:       { n: 'Abdominal canivete', m: { core: 1 }, t: 'core', adv: true, req: [], r: [6, 15], cue: 'Sobe braços e pernas ao mesmo tempo, mãos na direção dos pés.' },
+  flutter:   { n: 'Abdominal tesoura (pernas)', m: { core: 1 }, t: 'core', adv: true, req: [], u: 's', r: [20, 40], cue: 'Lombar colada no chão, pernas esticadas alternando pra cima e pra baixo.' },
   heeltouch: { n: 'Toque no calcanhar', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 20], cue: 'Ombros fora do chão, alcança um calcanhar de cada vez.' },
   crunch90:  { n: 'Abdominal com as pernas no alto', m: { core: 1 }, t: 'core', req: [], r: [10, 20], cue: 'Quadril e joelhos a 90°, sobe os ombros em direção aos joelhos.' },
   mtclimber: { n: 'Escalador (mountain climber)', m: { core: 1 }, t: 'core', req: [], u: '/lado', r: [10, 30], cue: 'Em posição de flexão, traz um joelho de cada vez na direção do peito.' },
@@ -912,10 +912,10 @@ export const EXERCISES = {
   highknees: { n: 'Corrida no lugar com joelho alto', m: { quad: 0.5, core: 0.5 }, t: 'power', cardio: true, req: [], u: 's', r: [20, 45], cue: 'Joelho na altura do quadril, ritmo rápido.' },
   burpee:    { n: 'Burpee', m: { quad: 0.5, peito: 0.5, core: 0.5 }, t: 'power', cardio: true, req: [], r: [6, 15], cue: 'Mãos no chão, pés pra trás, volta e salta. Mantenha o corpo reto na prancha.' },
   jumprope:  { n: 'Pular corda', m: { pant: 1 }, t: 'power', cardio: true, req: ['corda'], u: 's', r: [60, 120], cue: 'Salto baixo, na ponta dos pés. Quem gira é o punho.' },
-  treadmill: { n: 'Esteira (corrida)', m: { quad: 0.5, pant: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Comece caminhando e aumente aos poucos. Ritmo em que dá pra falar.' },
-  bikeerg:   { n: 'Bicicleta ergométrica', m: { quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Banco na altura do quadril. Cardio sem impacto no joelho.' },
-  elliptical:{ n: 'Elíptico', m: { quad: 0.5, glut: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Corpo reto, sem se pendurar nos pegadores.' },
-  rowerg:    { n: 'Remo ergômetro', m: { costas: 0.5, quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [5, 10], cue: 'Primeiro as pernas, depois o tronco, por último os braços.' },
+  treadmill: { n: 'Esteira (corrida)', m: { quad: 0.5, pant: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 30], cue: 'Comece caminhando e aumente aos poucos. Ritmo em que dá pra falar.' },
+  bikeerg:   { n: 'Bicicleta ergométrica', m: { quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 30], cue: 'Banco na altura do quadril. Cardio sem impacto no joelho.' },
+  elliptical:{ n: 'Elíptico', m: { quad: 0.5, glut: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 30], cue: 'Corpo reto, sem se pendurar nos pegadores.' },
+  rowerg:    { n: 'Remo ergômetro', m: { costas: 0.5, quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [5, 15], cue: 'Primeiro as pernas, depois o tronco, por último os braços.' },
   seatlc:    { n: 'Cadeira flexora (sentado)', m: { post: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Coxa presa, puxa o rolo pra baixo e volta devagar.' },
   smithlunge:{ n: 'Afundo no Smith', m: { quad: 1, glut: 1 }, t: 'comp', req: ['gym'], inc: 5, r: [8, 12], cue: 'Pés um à frente do outro, desce reto com a barra guiada.' },
   glutemach: { n: 'Glúteo na máquina', m: { glut: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Empurra pra trás com o glúteo, sem arquear a lombar.' },
@@ -930,7 +930,8 @@ export const EXERCISES = {
 // Cada "slot" é um padrão de movimento; o app escolhe o 1º exercício que você consegue fazer com seu equipamento
 // Nos principais (squat, hinge, hpush, vpull, vpush, hpull, glute) as 2 primeiras opções possíveis são as que entram no plano:
 // máquinas e Smith ficam depois dos pesos livres, então o plano revisado pelo personal não muda; elas aparecem nas trocas.
-// Cardio (cardio: true) fica fora das vagas: não é potência, entra pela biblioteca.
+// Cardio (cardio: true) fica fora das vagas: não é potência; entra pelo cardioPlan (periodize.js) quando o esporte não cobre.
+// adv: true = fica fora do treino automático de iniciante (canivete e tesoura pedem controle de lombar).
 export const SLOTS = {
   power_l: ['jump', 'broad', 'skater', 'sled'], power_r: ['mbr', 'shadowx', 'medslam', 'rope'], power_p: ['mbc', 'plyopush', 'mbo', 'medslam', 'rope'],
   squat: ['sq', 'fsq', 'hack', 'gsq', 'sumo', 'smithsq', 'bwsq', 'sitstand'], lunge: ['bul', 'walklunge', 'smithlunge', 'stepup', 'afundo', 'bwsq'], quad_acc: ['lp', 'hack', 'smithsq', 'ext', 'stepup', 'afundo', 'bwsq', 'sitstand'],
