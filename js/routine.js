@@ -17,7 +17,7 @@ export const SPLIT_DEFS = {
 };
 
 const sid = () => 's' + Math.random().toString(36).slice(2, 9);
-export const restOf = e => e.t === 'comp' ? 150 : e.t === 'power' ? 120 : e.t === 'iso' ? 90 : 60;
+export const restOf = e => e.cardio ? 60 : e.t === 'comp' ? 150 : e.t === 'power' ? 120 : e.t === 'iso' ? 90 : 60;
 export const fmtRest = s => s >= 60 ? `${Math.floor(s / 60)}${s % 60 ? ':' + String(s % 60).padStart(2, '0') : ''} min` : `${s} s`;
 export const repsOf = (it) => it.lo === it.hi ? `${it.lo}` : `${it.lo}–${it.hi}`;
 
@@ -80,7 +80,7 @@ export function alternatives(p, it) {
   const eq = equipment(p), e = EXERCISES[it.ex];
   const main = Object.entries(e.m).filter(([, f]) => f >= 1).map(([m]) => m);
   const same = new Set(it.slot && SLOTS[it.slot] ? SLOTS[it.slot] : Object.entries(SLOTS).filter(([, l]) => l.includes(it.ex)).flatMap(([, l]) => l));
-  const list = Object.keys(EXERCISES).filter(id => id !== it.ex && (same.has(id) || (main.length && main.some(m => (EXERCISES[id].m[m] || 0) >= 1) && EXERCISES[id].t === e.t)));
+  const list = Object.keys(EXERCISES).filter(id => id !== it.ex && !EXERCISES[id].cardio === !e.cardio && (same.has(id) || e.cardio || (main.length && main.some(m => (EXERCISES[id].m[m] || 0) >= 1) && EXERCISES[id].t === e.t)));
   const av = avoidSet(p);
   return list.filter(id => !av.has(id)).map(id => ({ id, ok: canDo(id, eq) && bodyOk(id, p), same: same.has(id) })).sort((a, b) => (b.ok - a.ok) || (b.same - a.same));
 }
@@ -89,7 +89,7 @@ export function library(p) {
   const eq = equipment(p), g = {};
   for (const [id, e] of Object.entries(EXERCISES)) {
     const main = Object.entries(e.m).sort((a, b) => b[1] - a[1])[0];
-    const k = e.t === 'power' ? 'Potência' : e.t === 'prehab' ? 'Prevenção' : main ? MUSCLES[main[0]] : 'Outros';
+    const k = e.cardio ? 'Cardio' : e.t === 'power' ? 'Potência' : e.t === 'prehab' ? 'Prevenção' : main ? MUSCLES[main[0]] : 'Outros';
     (g[k] ||= []).push({ id, ok: canDo(id, eq) && bodyOk(id, p) });
   }
   return g;

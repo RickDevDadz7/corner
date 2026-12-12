@@ -4471,5 +4471,8 @@ export default {
 "Cartas revisadas com base nos estudos citados em cada uma.": "Cards reviewed against the studies cited in each one.",
 "Já foi baixada. Entra sozinha na próxima vez que abrir.": "Already downloaded. It applies itself next time you open the app.",
 "Usar agora": "Use now",
-"O app baixa sozinho quando tiver internet.": "The app downloads it by itself when you are online."
+"O app baixa sozinho quando tiver internet.": "The app downloads it by itself when you are online.",
+"Cardio": "Cardio",
+"Cardio: ritmo em que ainda dá pra falar.": "Cardio: a pace where you can still talk.",
+". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: a pace where you can still talk."
 };

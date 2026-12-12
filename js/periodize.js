@@ -88,6 +88,7 @@ export function repsFor(e, base, gp) {
   return [lo, hi];
 }
 export function restFor(e, gp) {
+  if (e.cardio) return 60;
   if (e.t === 'power') return 120;
   if (e.t === 'comp') return e.inc ? gp.rc : Math.min(gp.rc, 120);
   if (e.t === 'iso') return gp.ri;
@@ -95,7 +96,8 @@ export function restFor(e, gp) {
 }
 // minutos que uma série ocupa (execução + descanso)
 // core e prevenção entram no descanso dos principais (séries "de recheio"), então quase não somam tempo
-const setMin = (e, restS) => e.t === 'core' || e.t === 'prehab' ? 0.75 : ((restS ?? 90) + (e.t === 'power' ? 15 : e.t === 'comp' ? 40 : 30)) / 60;
+const cardioSec = e => (e.r ? (e.r[0] + e.r[1]) / 2 : 30) * (e.u === 'min' ? 60 : e.u === 's' ? 1 : 3); // reps ~3 s cada
+const setMin = (e, restS) => e.cardio ? ((restS ?? 60) + cardioSec(e)) / 60 : e.t === 'core' || e.t === 'prehab' ? 0.75 : ((restS ?? 90) + (e.t === 'power' ? 15 : e.t === 'comp' ? 40 : 30)) / 60;
 export const sessionMin = items => Math.round(11 + items.reduce((a, it) => a + it.sets * setMin(EXERCISES[it.ex], it.rest), 0)); // 10–12 min de aquecimento (revisão do personal, 04/12/2026)
 
 // ---------- ciclo: semanas treinadas, não semanas do calendário ----------
@@ -303,8 +305,11 @@ export function swapOptions(p, ex, slot, exclude = []) {
   const eq = equipment(p), avoid = avoidSet(p), e = EXERCISES[ex], c = caps(p), ok = id => usable(id, p, eq, avoid, c);
   const main = Object.entries(e.m).filter(([, f]) => f >= 1).map(([m]) => m);
   const pool = slot && SLOTS[slot] ? SLOTS[slot] : Object.values(SLOTS).filter(l => l.includes(ex)).flat();
-  const same = [...new Set(pool)].filter(id => id !== ex && !exclude.includes(id) && ok(id) && EXERCISES[id].t === e.t);
-  const alt = Object.keys(EXERCISES).filter(id => id !== ex && !same.includes(id) && !exclude.includes(id) && ok(id) && !EXERCISES[id].adapt && EXERCISES[id].t === e.t && main.some(m => (EXERCISES[id].m[m] || 0) >= 1));
-  return [...same, ...alt].slice(0, 3);
+  const kind = id => EXERCISES[id].t === e.t && !EXERCISES[id].cardio === !e.cardio; // cardio só troca por cardio
+  const same = [...new Set(pool)].filter(id => id !== ex && !exclude.includes(id) && ok(id) && kind(id));
+  const alt = Object.keys(EXERCISES).filter(id => id !== ex && !same.includes(id) && !exclude.includes(id) && ok(id) && !EXERCISES[id].adapt && kind(id) && (e.cardio || main.some(m => (EXERCISES[id].m[m] || 0) >= 1)));
+  const out = [...same, ...alt];
+  if (e.cardio) out.sort((a, b) => (EXERCISES[b].u === e.u) - (EXERCISES[a].u === e.u)); // esteira troca primeiro por outra máquina
+  return out.slice(0, 3);
 }
 export const MUSCLE_N = MUSCLES;

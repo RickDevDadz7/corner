@@ -4290,5 +4290,8 @@ export default {
 "Cartas revisadas com base nos estudos citados em cada uma.": "Tarjetas revisadas con base en los estudios citados en cada una.",
 "Já foi baixada. Entra sozinha na próxima vez que abrir.": "Ya se descargó. Se aplica sola la próxima vez que abras la app.",
 "Usar agora": "Usar ahora",
-"O app baixa sozinho quando tiver internet.": "La app la descarga sola cuando haya internet."
+"O app baixa sozinho quando tiver internet.": "La app la descarga sola cuando haya internet.",
+"Cardio": "Cardio",
+"Cardio: ritmo em que ainda dá pra falar.": "Cardio: un ritmo en el que todavía puedes hablar.",
+". Cardio: ritmo em que ainda dá pra falar.": ". Cardio: un ritmo en el que todavía puedes hablar."
 };

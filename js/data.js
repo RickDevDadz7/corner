@@ -908,14 +908,14 @@ export const EXERCISES = {
   frontraise:{ n: 'Elevação frontal com halteres', m: { ombros: 1 }, t: 'iso', req: ['halteres'], inc: 1, r: [10, 15], cue: 'Sobe os braços pela frente até a altura dos ombros, sem balançar.' },
   lpcalf:    { n: 'Panturrilha no leg press', m: { pant: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [12, 20], cue: 'Só a ponta dos pés na plataforma: empurra com o tornozelo, joelho quase reto.' },
   // Cardio, casa e academia (v3.61)
-  jacks:     { n: 'Polichinelo', m: { pant: 0.5, ombros: 0.5 }, t: 'power', req: [], u: 's', r: [30, 60], cue: 'Abre pernas e braços ao mesmo tempo, aterrissando leve.' },
-  highknees: { n: 'Corrida no lugar com joelho alto', m: { quad: 0.5, core: 0.5 }, t: 'power', req: [], u: 's', r: [20, 45], cue: 'Joelho na altura do quadril, ritmo rápido.' },
-  burpee:    { n: 'Burpee', m: { quad: 0.5, peito: 0.5, core: 0.5 }, t: 'power', req: [], r: [6, 15], cue: 'Mãos no chão, pés pra trás, volta e salta. Mantenha o corpo reto na prancha.' },
-  jumprope:  { n: 'Pular corda', m: { pant: 1 }, t: 'power', req: ['corda'], u: 's', r: [60, 180], cue: 'Salto baixo, na ponta dos pés. Quem gira é o punho.' },
-  treadmill: { n: 'Esteira (corrida)', m: { quad: 0.5, pant: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Comece caminhando e aumente aos poucos. Ritmo em que dá pra falar.' },
-  bikeerg:   { n: 'Bicicleta ergométrica', m: { quad: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Banco na altura do quadril. Cardio sem impacto no joelho.' },
-  elliptical:{ n: 'Elíptico', m: { quad: 0.5, glut: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [600, 1200], cue: 'Corpo reto, sem se pendurar nos pegadores.' },
-  rowerg:    { n: 'Remo ergômetro', m: { costas: 0.5, quad: 0.5 }, t: 'power', req: ['gym'], u: 's', r: [300, 600], cue: 'Primeiro as pernas, depois o tronco, por último os braços.' },
+  jacks:     { n: 'Polichinelo', m: { pant: 0.5, ombros: 0.5 }, t: 'power', cardio: true, req: [], u: 's', r: [30, 60], cue: 'Abre pernas e braços ao mesmo tempo, aterrissando leve.' },
+  highknees: { n: 'Corrida no lugar com joelho alto', m: { quad: 0.5, core: 0.5 }, t: 'power', cardio: true, req: [], u: 's', r: [20, 45], cue: 'Joelho na altura do quadril, ritmo rápido.' },
+  burpee:    { n: 'Burpee', m: { quad: 0.5, peito: 0.5, core: 0.5 }, t: 'power', cardio: true, req: [], r: [6, 15], cue: 'Mãos no chão, pés pra trás, volta e salta. Mantenha o corpo reto na prancha.' },
+  jumprope:  { n: 'Pular corda', m: { pant: 1 }, t: 'power', cardio: true, req: ['corda'], u: 's', r: [60, 120], cue: 'Salto baixo, na ponta dos pés. Quem gira é o punho.' },
+  treadmill: { n: 'Esteira (corrida)', m: { quad: 0.5, pant: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Comece caminhando e aumente aos poucos. Ritmo em que dá pra falar.' },
+  bikeerg:   { n: 'Bicicleta ergométrica', m: { quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Banco na altura do quadril. Cardio sem impacto no joelho.' },
+  elliptical:{ n: 'Elíptico', m: { quad: 0.5, glut: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [10, 20], cue: 'Corpo reto, sem se pendurar nos pegadores.' },
+  rowerg:    { n: 'Remo ergômetro', m: { costas: 0.5, quad: 0.5 }, t: 'power', cardio: true, req: ['gym'], u: 'min', r: [5, 10], cue: 'Primeiro as pernas, depois o tronco, por último os braços.' },
   seatlc:    { n: 'Cadeira flexora (sentado)', m: { post: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Coxa presa, puxa o rolo pra baixo e volta devagar.' },
   smithlunge:{ n: 'Afundo no Smith', m: { quad: 1, glut: 1 }, t: 'comp', req: ['gym'], inc: 5, r: [8, 12], cue: 'Pés um à frente do outro, desce reto com a barra guiada.' },
   glutemach: { n: 'Glúteo na máquina', m: { glut: 1 }, t: 'iso', req: ['gym'], inc: 5, r: [10, 15], cue: 'Empurra pra trás com o glúteo, sem arquear a lombar.' },
@@ -928,21 +928,24 @@ export const EXERCISES = {
 };
 
 // Cada "slot" é um padrão de movimento; o app escolhe o 1º exercício que você consegue fazer com seu equipamento
+// Nos principais (squat, hinge, hpush, vpull, vpush, hpull, glute) as 2 primeiras opções possíveis são as que entram no plano:
+// máquinas e Smith ficam depois dos pesos livres, então o plano revisado pelo personal não muda; elas aparecem nas trocas.
+// Cardio (cardio: true) fica fora das vagas: não é potência, entra pela biblioteca.
 export const SLOTS = {
   power_l: ['jump', 'broad', 'skater', 'sled'], power_r: ['mbr', 'shadowx', 'medslam', 'rope'], power_p: ['mbc', 'plyopush', 'mbo', 'medslam', 'rope'],
-  squat: ['sq', 'fsq', 'hack', 'gsq', 'sumo', 'bwsq', 'sitstand'], lunge: ['bul', 'walklunge', 'stepup', 'afundo', 'bwsq'], quad_acc: ['lp', 'hack', 'ext', 'stepup', 'afundo', 'bwsq', 'sitstand'],
+  squat: ['sq', 'fsq', 'hack', 'gsq', 'sumo', 'smithsq', 'bwsq', 'sitstand'], lunge: ['bul', 'walklunge', 'smithlunge', 'stepup', 'afundo', 'bwsq'], quad_acc: ['lp', 'hack', 'smithsq', 'ext', 'stepup', 'afundo', 'bwsq', 'sitstand'],
   quad_iso: ['ext', 'stepup', 'bwsq'],
-  hinge: ['rdl', 'dl', 'gm', 'dbrdl', 'singlerdl', 'kbswing', 'nordic', 'slide', 'sgb'], glute: ['ht', 'kbswing', 'sgb'], glute_iso: ['abd', 'cablekick', 'hipext', 'sgb'],
-  hamcurl: ['lc', 'nordic', 'slide'], calf: ['calf', 'seatcalf', 'calfbw'],
-  hpush: ['bp', 'dbfp', 'pushup', 'sbpress', 'wallpush'], ipush: ['dbi', 'incbp', 'landpress', 'dip', 'pushup', 'chairdip', 'sbpress', 'wallpush'], dip: ['dip', 'chairdip', 'diamond', 'wcdip'],
+  hinge: ['rdl', 'dl', 'gm', 'dbrdl', 'singlerdl', 'kbswing', 'nordic', 'slide', 'sgb'], glute: ['ht', 'kbswing', 'sgb'], glute_iso: ['abd', 'cablekick', 'glutemach', 'hipext', 'sgb'],
+  hamcurl: ['lc', 'seatlc', 'nordic', 'slide'], calf: ['calf', 'seatcalf', 'lpcalf', 'calfbw'],
+  hpush: ['bp', 'dbfp', 'chestpress', 'declbp', 'pushup', 'sbpress', 'wallpush'], ipush: ['dbi', 'incbp', 'landpress', 'dip', 'pushup', 'chairdip', 'sbpress', 'wallpush'], dip: ['dip', 'cgbench', 'chairdip', 'diamond', 'wcdip'],
   chest_iso: ['cross', 'pecdeck', 'fly', 'pushup'],
-  vpush: ['ohp', 'dbohp', 'arnold', 'landpress', 'pike', 'bandohp'], vpull: ['pu', 'pullup', 'bandpd', 'invrow', 'towelrow'], hpull: ['row', 'seatrow', 'tbar', 'dbrow', 'invrow', 'bandrow', 'towelrow'],
-  hpull2: ['dbrow', 'seatrow', 'invrow', 'bandrow', 'towelrow'], lat_iso: ['pullover', 'dbpullover', 'bandpd'], traps: ['shrug', 'farm'],
+  vpush: ['ohp', 'dbohp', 'machohp', 'arnold', 'landpress', 'pike', 'bandohp'], vpull: ['pu', 'pullup', 'closepd', 'assistpu', 'bandpd', 'invrow', 'towelrow'], hpull: ['row', 'seatrow', 'machrow', 'tbar', 'dbrow', 'invrow', 'bandrow', 'towelrow'],
+  hpull2: ['dbrow', 'seatrow', 'machrow', 'invrow', 'bandrow', 'towelrow'], lat_iso: ['pullover', 'dbpullover', 'bandpd'], traps: ['shrug', 'farm', 'uprow'],
   rear: ['fp', 'rdelt', 'bandpull', 'ytw'], lateral: ['lat', 'cablelat', 'bandlat'],
-  biceps: ['curl', 'bbcurl', 'chin', 'bandcurl'], biceps2: ['ham', 'preacher', 'conc', 'bandcurl'], triceps: ['tri', 'skull', 'ohtri', 'kick', 'bandtri', 'diamond', 'wcdip'],
-  core_anti: ['pal', 'sideplank', 'abwheel', 'plankrot', 'birddog', 'suitcase'], core_rot: ['lmr', 'woodchop', 'hlr', 'russian', 'crunchcable', 'legraiseb', 'hollow', 'seatcrunch'],
+  biceps: ['curl', 'bbcurl', 'cablecurl', 'chin', 'bandcurl'], biceps2: ['ham', 'preacher', 'machcurl', 'conc', 'bandcurl'], triceps: ['tri', 'ropepush', 'skull', 'ohtri', 'kick', 'bandtri', 'diamond', 'wcdip'],
+  core_anti: ['pal', 'plank', 'sideplank', 'abwheel', 'plankrot', 'shouldertap', 'birddog', 'suitcase', 'mtclimber'], core_rot: ['lmr', 'woodchop', 'hlr', 'russian', 'crunchcable', 'machcrunch', 'legraiseb', 'revcrunch', 'bicycle', 'oblcrunch', 'hollow', 'crunch', 'crunch90', 'heeltouch', 'vup', 'flutter', 'situp', 'seatcrunch'],
   carry: ['farm', 'suitcase'], neck: ['neck'], er: ['er', 'ytw', 'bandpull'], lowback: ['hipext', 'superman', 'birddog'],
-  grip: ['hang', 'farm', 'towelgrip'], adductor: ['copen', 'addu'], pogo: ['pogo']
+  grip: ['hang', 'farm', 'towelgrip', 'revcurl'], adductor: ['copen', 'addu'], pogo: ['pogo']
 };
 
 // Modelos de treino: [slot, séries, repsMin, repsMax]

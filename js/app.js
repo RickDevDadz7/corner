@@ -1285,7 +1285,7 @@ function exThumbImg(ex) {
 // coloca um exercício numa sessão da rotina (séries e reps padrão pelo tipo, como no "+ Adicionar exercício")
 function addExTo(sid, ex) {
   const e = EXERCISES[ex]; if (!e) return false; let ok = false;
-  editRoutine(r => { const s = r.sessions.find(x => x.id === sid); if (s) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: 3, lo, hi, rest: restOf(e) }); ok = true; } });
+  editRoutine(r => { const s = r.sessions.find(x => x.id === sid); if (s) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: e.u === 'min' ? 1 : 3, lo, hi, rest: restOf(e) }); ok = true; } });
   return ok;
 }
 let exCat = '', exPick = null;
@@ -1441,7 +1441,7 @@ views.wk = (id) => {
     <div class="wstats"><div><small>Exercícios</small><b class="mono">${st.exN}</b></div><div><small>Séries</small><b class="mono">${st.sets}</b></div><div><small>Duração</small><b class="mono">${+w.dur ? Math.round(w.dur / 60) + ' min' : '—'}</b></div><div><small>Volume</small><b class="mono">${st.vol ? fmt(st.vol, 0) + ' kg' : '—'}</b></div></div>
     ${Object.keys(pr).length ? `<p class="small"><span class="prtag">PR</span> Recorde em ${esc(Object.keys(pr).map(ex => EXERCISES[ex].n).join(', '))}.</p>` : ''}</div>
   ${Object.keys(raw).filter(ex => EXERCISES[ex] && Array.isArray(raw[ex])).map(ex => { const e = EXERCISES[ex], arr = raw[ex]; return `<div class="card ex"><div class="row between"><h3>${esc(e.n)}</h3><a class="chip" href="#evo-${ex}">Evolução</a></div>
-    <div class="sethead"><span>#</span><span>${e.inc ? 'kg' : ''}</span><span>${e.u === 's' ? 's' : e.u === 'm' ? 'm' : 'reps'}</span><span></span><span></span></div>
+    <div class="sethead"><span>#</span><span>${e.inc ? 'kg' : ''}</span><span>${e.u === 's' ? 's' : e.u === 'm' ? 'm' : e.u === 'min' ? 'min' : 'reps'}</span><span></span><span></span></div>
     ${arr.map((x, i) => x ? `<div class="set wkset ${pr[ex] && +x.kg === pr[ex].kg && +x.reps === pr[ex].reps ? 'pr' : ''}"><span class="mono">${i + 1}</span>
       ${e.inc ? `<input data-wk="${esc(w.id)}|${ex}|${i}|kg" inputmode="decimal" value="${esc(+x.kg || '')}" aria-label="Carga série ${i + 1}">` : '<span class="muted small">—</span>'}
       <input data-wk="${esc(w.id)}|${ex}|${i}|reps" inputmode="numeric" value="${x.reps == null ? '' : esc(+x.reps || 0)}" aria-label="Repetições série ${i + 1}">
@@ -1466,7 +1466,7 @@ views.evo = (ex) => {
   ${demoBtn(ex)}
   <div class="card">${h.length ? `<small class="cat">Melhor marca</small><h2 class="mono">${esc(setLbl(top.best))}</h2>
     ${e.inc && e1rm(top.best) ? `<small class="muted">${gl('rm', '1RM estimado')} ≈ ${fmt(e1rm(top.best), 0)} kg (fórmula de Epley)</small>` : ''}
-    ${allSets.length ? `<p class="small">${allSets.length - fails} de ${allSets.length} séries completas${fails ? ` · ${fails} não ${fails === 1 ? 'saiu' : 'saíram'}` : ''} · média de ${fmt(avgR, 1)} ${e.u === 's' ? 's' : 'reps'} por série</p>` : ''}
+    ${allSets.length ? `<p class="small">${allSets.length - fails} de ${allSets.length} séries completas${fails ? ` · ${fails} não ${fails === 1 ? 'saiu' : 'saíram'}` : ''} · média de ${fmt(avgR, 1)} ${e.u === 's' ? 's' : e.u === 'min' ? 'min' : 'reps'} por série</p>` : ''}
     ${spark}${h.length < 2 ? '<p class="small muted">Só 1 registro. A evolução aparece a partir do segundo.</p>' : ''}` : '<p class="small muted">Nenhuma série registrada desse exercício.</p>'}</div>
   ${h.length ? `<div class="card"><h3>Registros</h3><ul class="list hlist">${h.map(x => `<li><a href="#wk-${esc(x.w.id)}"><div class="grow"><b>${esc(fmtDay(x.w.date))}</b><small>${esc(x.arr.map(setLbl).join(', '))}${failsOf(x.w) ? ` · ${failsOf(x.w)} não saiu` : ''}</small></div>${x === top && h.length > 1 ? '<span class="prtag">melhor</span>' : ''}<span>›</span></a></li>`).join('')}</ul></div>` : ''}`;
 };
@@ -1532,7 +1532,7 @@ views.ver = (idx) => {
   return `<section class="head"><div><a href="#treino" class="backlink">← Força</a><h1>${esc(d.name)}</h1></div></section>
   <p class="small muted pad">${d.items.length} exercícios · ${d.items.reduce((a, b) => a + b.sets, 0)} séries · ${lst(musclesOf(d.items))}</p>
   ${sumBox(plan, d)}
-  ${d.items.map((it, i) => { const e = EXERCISES[it.ex]; return `<div class="card exv"><div class="row between"><h3>${i + 1}. ${esc(it.name)}</h3><span class="chip">${it.sets}×${repsOf(it)}${e.u && e.u !== 's' && e.u !== 'm' ? e.u : e.u === 's' ? ' s' : ''}</span></div>
+  ${d.items.map((it, i) => { const e = EXERCISES[it.ex]; return `<div class="card exv"><div class="row between"><h3>${i + 1}. ${esc(it.name)}</h3><span class="chip">${it.sets}×${repsOf(it)}${e.u === 'min' ? ' min' : e.u && e.u !== 's' && e.u !== 'm' ? e.u : e.u === 's' ? ' s' : ''}</span></div>
     <p class="small">${esc(e.cue)}</p>${whyBox(it)}${demoBtn(it.ex)}${swapBlock(it, d)}
     <p class="small muted">Descanso ${esc(it.rest)}${rirTxt(it.rir)}${e.req.length ? ` · precisa: ${esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', '))}` : ''}</p></div>`; }).join('')}
   ${S.logs.workouts.some(w => w.date === today()) ? '<p class="small muted pad">Força de hoje já feita. Essa sessão libera amanhã.</p>' : d.items.length ? `<a class="btn primary block" href="#sessao-${idx}">Começar este treino</a>` : `<a class="btn block" href="#rotina">Adicionar exercícios</a>`}`;
@@ -1671,7 +1671,7 @@ views.sessao = (idx) => {
   ${doneN ? '' : sumBox(plan, day) + earlyWarn(plan, day)}
   ${day.items.map((it, xi) => {
     const e = EXERCISES[it.ex], last = lastFor(it.ex), sg = suggest(it, last?.sets);
-    const unit = e.u === 's' ? 's' : e.u === 'm' ? 'm' : 'reps';
+    const unit = e.u === 's' ? 's' : e.u === 'm' ? 'm' : e.u === 'min' ? 'min' : 'reps';
     const got = draft.sets[it.ex] || [], dn = got.filter(x => x?.done).length;
     const open = draft.open === xi;
     const skipped = Array.isArray(draft.skip) && draft.skip.includes(it.ex) && !dn;
@@ -1689,12 +1689,12 @@ views.sessao = (idx) => {
         <span class="small">Nível ${it.lvl + 1} de ${e.vars.length}${it.lvl < e.vars.length - 1 ? ` · próximo: ${esc(e.vars[it.lvl + 1])}` : ' · último nível'}</span><button class="lvlbtn ${sg.up ? 'hot' : ''}" data-act="lvl" data-ex="${it.ex}" data-d="1" ${it.lvl >= e.vars.length - 1 ? 'disabled' : ''} aria-label="Mais difícil">›</button></div>` : '';
     return `<div class="card ex" id="ex-${xi}"><div class="row between"><h3><span class="mono exn">${xi + 1}</span> ${esc(it.name)}</h3><button class="ibtn" data-act="exOpen" data-i="-1" aria-label="Recolher">▴</button></div>
       ${it.care.length ? `<p class="small care">⚠ Cuidado (${lst(it.care)}): carga moderada, técnica perfeita e pare se doer.</p>` : ''}${it.bodyCare ? `<p class="small care">${esc(it.bodyCare)}</p>` : ''}
-      <div class="presc"><small class="cat">Prescrição</small><span><b>${it.sets} séries</b>${it.sets !== it.base ? ` <small>(${it.sets > it.base ? '+' : ''}${it.sets - it.base} esta semana)</small>` : ''} · <b>${repsOf(it)}</b> ${unit}${e.u && !['s', 'm'].includes(e.u) ? ' ' + esc(e.u) : ''} · descanso <b>${esc(it.rest)}</b>${rirTxt(it.rir)}</span></div>
+      <div class="presc"><small class="cat">Prescrição</small><span><b>${it.sets} séries</b>${it.sets !== it.base ? ` <small>(${it.sets > it.base ? '+' : ''}${it.sets - it.base} esta semana)</small>` : ''} · <b>${repsOf(it)}</b> ${unit}${e.u && !['s', 'm', 'min'].includes(e.u) ? ' ' + esc(e.u) : ''} · descanso <b>${esc(it.rest)}</b>${rirTxt(it.rir)}</span></div>
       <p class="small">${esc(e.cue)}${e.req.length ? ` <span class="muted">· ${esc(e.req.map(k => EQUIP[k] || (k === 'gym' ? 'academia' : k)).join(', '))}</span>` : ''}</p>
       ${whyBox(it)}${demoBtn(it.ex)}
       ${swapBlock(it, day, { i: xi })}
       <div class="progbox"><small class="cat">Orientação de progressão</small>
-        <p class="small">${gl('faixa', 'Faixa')}: <b>${repsOf(it)} ${unit}</b>. ${e.vars ? `Quando fizer ${it.hi}+ em todas as séries, avance pro próximo nível.` : e.inc ? `Quando fizer ${it.hi} em todas as séries, suba ${fmt(e.inc)} kg e volte pra ${it.lo}.` : e.t === 'power' ? 'Potência: qualidade acima de cansaço.' : `Quando fizer ${it.hi} em todas as séries, aumente a dificuldade.`}</p>
+        <p class="small">${gl('faixa', 'Faixa')}: <b>${repsOf(it)} ${unit}</b>. ${e.vars ? `Quando fizer ${it.hi}+ em todas as séries, avance pro próximo nível.` : e.inc ? `Quando fizer ${it.hi} em todas as séries, suba ${fmt(e.inc)} kg e volte pra ${it.lo}.` : e.cardio ? 'Cardio: ritmo em que ainda dá pra falar.' : e.t === 'power' ? 'Potência: qualidade acima de cansaço.' : `Quando fizer ${it.hi} em todas as séries, aumente a dificuldade.`}</p>
         <p class="small sug">${esc(sg.text)}</p>${lv}${stagBox(it, day, plan)}</div>
       <div class="realized"><small class="cat">Realizado</small>${last ? `<small class="muted">Última vez (${last.date.split('-').reverse().slice(0, 2).join('/')}): ${esc(setsTxt(last.sets))}</small>` : ''}
         <div class="sethead"><span>#</span><span>${e.inc ? 'kg' : ''}</span><span>${unit}</span><span></span></div>${rows}
@@ -3594,7 +3594,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if (a === 'rtAddOpen') { rtAdd = el.dataset.s || null; rtSwap = null; rtQuery = ''; render(); if (rtAdd) $('#rtSearch')?.focus({ preventScroll: true }); }
-  if (a === 'rtAddEx') editRoutine(r => { const s = r.sessions.find(x => x.id === el.dataset.s), ex = el.dataset.ex, e = EXERCISES[ex]; if (s && e) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: 3, lo, hi, rest: restOf(e) }); } });
+  if (a === 'rtAddEx') editRoutine(r => { const s = r.sessions.find(x => x.id === el.dataset.s), ex = el.dataset.ex, e = EXERCISES[ex]; if (s && e) { const [lo, hi] = e.r || (e.t === 'power' ? [3, 5] : e.t === 'iso' ? [10, 15] : [8, 12]); s.items.push({ ex, sets: e.u === 'min' ? 1 : 3, lo, hi, rest: restOf(e) }); } });
   if (a === 'rtSessDup') editRoutine(r => { const i = r.sessions.findIndex(x => x.id === el.dataset.s); if (i >= 0 && r.sessions.length < 14) r.sessions.splice(i + 1, 0, { ...r.sessions[i], id: 's' + newId().slice(0, 8), name: (r.sessions[i].name + ' (cópia)').slice(0, 40), items: r.sessions[i].items.map(y => ({ ...y })) }); });
   if (a === 'rtSessMove') editRoutine(r => { const i = r.sessions.findIndex(x => x.id === el.dataset.s), j = i + +el.dataset.d; if (r.sessions[j]) [r.sessions[i], r.sessions[j]] = [r.sessions[j], r.sessions[i]]; });
   if (a === 'rtSessDel') {
