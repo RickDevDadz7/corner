@@ -12,7 +12,7 @@ export const TOUR = [
   { r: 'treino', s: '#t-rotina', t: 'Sua rotina de força', d: 'Montada pelo seu perfil. Cada exercício explica por que está ali, e o volume sobe sozinho semana a semana, com semanas leves pra recuperar.' },
   { r: 'treino', s: '#nav a[href="#esporte"]', t: 'Seu esporte', d: 'Cronômetro de rounds, gerador de treino, técnicas animadas e corrida com GPS.' },
   { r: 'treino', s: '#nav a[href="#coach"]', t: 'Coach', d: 'Tire dúvidas com o Tairen, que conhece o seu plano e o que você já treinou.' },
-  { r: 'treino', s: '#topbar a[href="#perfil"]', t: 'Perfil', d: 'Sua semana, objetivo, dores do dia e saúde. Mudou algo lá, o plano se ajusta na hora. Bom treino!' }
+  { r: 'treino', s: '#topbar a[href="#perfil"]', t: 'Perfil', d: 'Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!' }
 ];
 // Novidades: um tour curtinho quando chega função nova (não pra correção). Quem faz o tour completo já vê tudo.
 export const NEWS = [

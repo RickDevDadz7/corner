@@ -4315,5 +4315,19 @@ export default {
 "Cardio: caminhada.": "Cardio: caminata.",
 "Faltam {0} min: caminhada rápida, em vários dias da semana.": "Faltan {0} min: caminata rápida, en varios días de la semana.",
 "Saltos, corda, burpee e giros rápidos do tronco saíram do treino: uma queda ou um impacto mal aterrissado podem fraturar. Impacto só com liberação médica e acompanhamento presencial.": "Saltos, cuerda, burpees y giros rápidos del tronco salieron del entrenamiento: una caída o un mal aterrizaje pueden causar una fractura. Impacto solo con autorización médica y supervisión presencial.",
-"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Caminar es el mejor cardio aquí: su impacto leve ayuda al hueso sin riesgo de caída. El entrenamiento de equilibrio previene caídas."
+"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Caminar es el mejor cardio aquí: su impacto leve ayuda al hueso sin riesgo de caída. El entrenamiento de equilibrio previene caídas.",
+"Já teve fratura por osso fraco (vértebra, quadril, punho, costela) ou o médico disse que o risco de fratura é alto?": "¿Ya tuviste una fractura por hueso débil (vértebra, cadera, muñeca, costilla) o el médico dijo que tu riesgo de fractura es alto?",
+"Caiu nos últimos 12 meses, tem tontura ou sente que pode cair com facilidade?": "¿Te caíste en los últimos 12 meses, tienes mareos o sientes que puedes caerte con facilidad?",
+"O médico ou o fisioterapeuta liberou exercício de impacto (saltos, pular corda)?": "¿El médico o el fisioterapeuta te autorizó ejercicio de impacto (saltos, saltar la cuerda)?",
+"Treina com um profissional de educação física do seu lado?": "¿Entrenas con un profesional de educación física a tu lado?",
+"Triagem": "Evaluación",
+"Sim": "Sí",
+"Não": "No",
+"Osteoporose": "Osteoporosis",
+"Artrose": "Artrosis",
+"65 anos ou mais": "65 años o más",
+"Saltos e impacto só entram com liberação de quem te examinou, sem fratura e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó, sin fracturas y sin riesgo de caída. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
+"Saltos e impacto só entram com liberação de quem te examinou e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó y sin riesgo de caída. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
+"Saltos e impacto só entram com liberação de quem te examinou. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Los saltos y el impacto solo entran con la autorización de quien te examinó. Los más fuertes (cajón, salto largo, burpee) también piden un profesional a tu lado.",
+"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Tu semana, objetivo, dolores del día y salud. Si marcas una condición, responde la evaluación justo debajo: es la que habilita o bloquea saltos e impacto. Cambias algo ahí y el plan se ajusta al instante. ¡Buen entrenamiento!"
 };

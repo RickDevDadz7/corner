@@ -4496,5 +4496,19 @@ export default {
 "Cardio: caminhada.": "Cardio: walking.",
 "Faltam {0} min: caminhada rápida, em vários dias da semana.": "{0} min short: brisk walking, spread over several days.",
 "Saltos, corda, burpee e giros rápidos do tronco saíram do treino: uma queda ou um impacto mal aterrissado podem fraturar. Impacto só com liberação médica e acompanhamento presencial.": "Jumps, jump rope, burpees and fast trunk twists are out of your plan: a fall or a bad landing can cause a fracture. Impact only with medical clearance and in-person supervision.",
-"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Walking is the best cardio here: its light impact helps bone without fall risk. Balance training prevents falls."
+"Caminhada é o melhor cardio aqui: tem impacto leve, que ajuda o osso, sem risco de queda. Treino de equilíbrio previne queda.": "Walking is the best cardio here: its light impact helps bone without fall risk. Balance training prevents falls.",
+"Já teve fratura por osso fraco (vértebra, quadril, punho, costela) ou o médico disse que o risco de fratura é alto?": "Have you ever had a fragility fracture (spine, hip, wrist, rib), or has your doctor said your fracture risk is high?",
+"Caiu nos últimos 12 meses, tem tontura ou sente que pode cair com facilidade?": "Have you fallen in the last 12 months, get dizzy, or feel you could fall easily?",
+"O médico ou o fisioterapeuta liberou exercício de impacto (saltos, pular corda)?": "Has your doctor or physical therapist cleared you for impact exercise (jumps, jump rope)?",
+"Treina com um profissional de educação física do seu lado?": "Do you train with a fitness professional by your side?",
+"Triagem": "Screening",
+"Sim": "Yes",
+"Não": "No",
+"Osteoporose": "Osteoporosis",
+"Artrose": "Osteoarthritis",
+"65 anos ou mais": "65 or older",
+"Saltos e impacto só entram com liberação de quem te examinou, sem fratura e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you, no fractures and no fall risk. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
+"Saltos e impacto só entram com liberação de quem te examinou e sem risco de queda. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you and no fall risk. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
+"Saltos e impacto só entram com liberação de quem te examinou. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.": "Jumps and impact only come in with clearance from whoever examined you. The hardest ones (box, broad jump, burpee) also need a professional by your side.",
+"Sua semana, objetivo, dores do dia e saúde. Se marcar uma condição, responda a triagem logo abaixo: é ela que libera ou trava saltos e impacto. Mudou algo lá, o plano se ajusta na hora. Bom treino!": "Your week, goal, aches of the day and health. If you mark a condition, answer the screening right below it: it's what unlocks or blocks jumps and impact. Change something there and the plan adjusts right away. Have a good workout!"
 };

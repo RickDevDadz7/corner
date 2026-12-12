@@ -8,7 +8,7 @@
 import { EXERCISES, SLOTS, TEMPLATES, SPLITS, MUSCLES } from './data.js';
 import { equipment, canDo, sportDays, sportsOf, isGym } from './calc.js';
 import { SPORTS, goalLifts } from './sports.js';
-import { CONDITIONS, condsOf, condFlag, bodyOk, caps, IMPACT } from './health.js';
+import { CONDITIONS, condsOf, condFlag, bodyOk, caps, IMPACT, impactOk, AGE_ASK } from './health.js';
 
 export const TGOALS = {
   luta: { n: 'Força pra luta', s: 'luta', d: 'Preparação física de lutador: força e potência sem pesar, pescoço e pegada, sem chegar destruído no treino técnico.' },
@@ -45,9 +45,10 @@ export const focusOf = p => (Array.isArray(p?.focus) ? p.focus : []).filter(m =>
 export function avoidSet(p) {
   const s = new Set();
   for (const k of injuriesOf(p)) for (const x of INJURIES[k].avoid) s.add(x);
-  for (const k of condsOf(p)) for (const x of CONDITIONS[k].avoid || []) s.add(x);
+  const cq = p?.condQ || {};
+  for (const k of condsOf(p)) { const ok = CONDITIONS[k].ask ? impactOk(cq[k], CONDITIONS[k].ask) : new Set(); for (const x of CONDITIONS[k].avoid || []) if (!ok.has(x)) s.add(x); }
   if (condFlag(p, 'noPower')) for (const [id, e] of Object.entries(EXERCISES)) if (e.t === 'power') s.add(id);
-  if ((p?.age || 0) >= 65) for (const x of IMPACT) s.add(x); // 65+: saltos sem supervisão pesam mais no risco de queda (ACSM, idosos)
+  if ((p?.age || 0) >= 65) { const ok = impactOk(cq.idade, AGE_ASK); for (const x of IMPACT) if (!ok.has(x)) s.add(x); } // 65+: impacto só com a triagem (ACSM, idosos)
   return s;
 }
 // dá pra fazer: equipamento + corpo + sem lesão/condição que tire o exercício

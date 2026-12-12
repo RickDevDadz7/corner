@@ -87,7 +87,7 @@ import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library,
 import { pickDay, pickMeal, mealKeys, solveDay, dayTargets, measure, shoppingList, shopQty, swapPick, foodByName, SLOTS, candidates, sameCarb } from './menu.js';
 import * as sync from './sync.js';
 import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, cardioPlan, sessionMin, stagnant, swapOptions } from './periodize.js';
-import { CONDITIONS, COND_GROUPS, BODY, condsOf, condFlag, condRestr, bodyOf, caps, bodyLabel, bodyCare, bodyNA, bodyFig } from './health.js';
+import { CONDITIONS, COND_GROUPS, BODY, condsOf, condFlag, condRestr, bodyOf, caps, bodyLabel, bodyCare, bodyNA, bodyFig, CQ, AGE_ASK } from './health.js';
 import { habits, daySchedule, hm } from './schedule.js';
 import { startTour, tourSeen, touring, tourStore, NEWS } from './tour.js';
 import * as RT from './rtimer.js';
@@ -1233,14 +1233,29 @@ function healthBox(p) {
   const cs = condsOf(p), bd = bodyOf(p), on = cs.length || bd.length;
   return `<details class="tfine hbox" id="hbox"><summary>Saúde <small>${on ? esc([...cs.map(k => CONDITIONS[k].n.split(' (')[0].split(' /')[0]), ...bd.map(k => BODY[k])].slice(0, 3).join(', ')) + (cs.length + bd.length > 3 ? '…' : '') : 'condições de saúde'}</small></summary>
     <small class="muted">Marque o que vale pra você: o Tairen adapta treino e dieta. Restrições ligadas (ex.: celíaca → sem glúten) são marcadas sozinhas e dá pra desmarcar.</small>
-    ${Object.entries(COND_GROUPS).map(([g, gn]) => `<fieldset class="equip"><legend>${esc(gn)}</legend>${Object.entries(CONDITIONS).filter(([, c]) => c.g === g).map(([k, c]) => `<label class="check"><input type="checkbox" name="cond" value="${k}" ${cs.includes(k) ? 'checked' : ''}><span>${esc(c.n)}</span></label>`).join('')}</fieldset>`).join('')}
+    ${Object.entries(COND_GROUPS).map(([g, gn]) => `<fieldset class="equip"><legend>${esc(gn)}</legend>${Object.entries(CONDITIONS).filter(([, c]) => c.g === g).map(([k, c]) => `<label class="check"><input type="checkbox" name="cond" value="${k}" ${cs.includes(k) ? 'checked' : ''}><span>${esc(c.n)}</span></label>`).join('')}</fieldset>${Object.entries(CONDITIONS).filter(([, c]) => c.g === g && c.ask).map(([k, c]) => cqBlock(k, c.n.split(' (')[0].split(' /')[0], c.ask, p, cs.includes(k))).join('')}`).join('')}
+    ${(p.age || 0) >= 65 ? cqBlock('idade', '65 anos ou mais', AGE_ASK, p, true) : ''}
     <label class="check consent"><input type="checkbox" name="healthOk" ${p.healthOk ? 'checked' : ''}><span>Autorizo o Tairen a guardar essas informações de saúde pra personalizar meu plano (dá pra apagar quando quiser).</span></label>
   </details>`;
 }
+// triagem embaixo da condição: sem resposta, o Tairen fica no modo cauteloso
+function cqBlock(k, nome, ask, p, show) {
+  const q = p.condQ?.[k] || {};
+  return `<div class="cq" data-cq="${k}" ${show ? '' : 'hidden'}><small class="cat"><span>Triagem</span> · <span>${esc(nome)}</span></small>
+    ${ask.map(id => `<div class="cqq"><p class="small">${esc(CQ[id])}</p><div class="cqo">${[['s', 'Sim', true], ['n', 'Não', false]].map(([v, t, b]) => `<label class="check"><input type="radio" name="cq_${k}_${id}" value="${v}" ${q[id] === b ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>`).join('')}
+    <small class="muted">Saltos e impacto só entram com liberação de quem te examinou${ask.includes('frat') ? ', sem fratura e sem risco de queda' : ask.includes('queda') ? ' e sem risco de queda' : ''}. Os mais fortes (caixa, salto longo, burpee) pedem também um profissional do lado.</small></div>`;
+}
+const readCQ = (fd, conds, age) => {
+  const out = {}, put = (k, ask) => { const o = {}; for (const id of ask) { const v = fd.get(`cq_${k}_${id}`); if (v === 's' || v === 'n') o[id] = v === 's'; } if (Object.keys(o).length) out[k] = o; };
+  for (const k of conds) if (CONDITIONS[k].ask) put(k, CONDITIONS[k].ask);
+  if (age >= 65) put('idade', AGE_ASK);
+  return Object.keys(out).length ? out : undefined;
+};
 function bindHealthBox(form) {
   const box = form.querySelector('#hbox'); if (!box) return;
   box.addEventListener('change', e => {
     const t = e.target; if (t.name !== 'cond') return;
+    const cqb = box.querySelector(`.cq[data-cq="${t.value}"]`); if (cqb) cqb.hidden = !t.checked;
     const rd = (() => { try { return JSON.parse(form.restrData.value); } catch (x) { return { perm: [], temp: [] }; } })();
     const keys = [...box.querySelectorAll('input[name=cond]:checked')].map(x => x.value), linked = CONDITIONS[t.value]?.restr || [];
     if (!linked.length) return;
@@ -3150,6 +3165,7 @@ function bindAfter(v, arg) {
       p.restr = perm.length || temp.length ? { perm, temp, until, since: oldR.perm.length || oldR.temp.length ? (oldR.since || today()) : today() } : null;
       if (p.cond.length && !p.healthOk) { warn('Pra guardar condição de saúde, marque a autorização no fim de "Saúde".', '#hbox'); return; }
       if (!p.cond.length) p.healthOk = '';
+      { const cq = p.healthOk ? readCQ(fd, p.cond, p.age) : undefined; if (cq) p.condQ = cq; } // triagem é dado de saúde: só com a autorização
       if (!p.age || !p.height || !p.weight || p.age < 14 || p.age > 90 || p.height < 120 || p.height > 230 || p.weight < 35 || p.weight > 250) { warn('Confira idade, altura e peso.'); return; }
       if (!Object.keys(sports).length && !p.liftDays) { warn('Marque pelo menos um esporte ou dias de força.'); return; }
       const first = !S.profile;
