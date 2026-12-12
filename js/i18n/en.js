@@ -4491,5 +4491,6 @@ export default {
 "O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.": "The sport you picked counts: running is worth 1.5 times the time, fighting is worth the time.",
 "O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "Cardio comes after strength, and for strength or muscle goals it stays short and preferably on the bike, which interferes less with gains.",
 "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Based on: WHO 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
-"Cardio:": "Cardio:"
+"Cardio:": "Cardio:",
+"Nova versão disponível.": "New version available."
 };

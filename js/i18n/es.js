@@ -4310,5 +4310,6 @@ export default {
 "O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.": "El deporte que marcaste cuenta: correr vale 1,5 veces el tiempo, la lucha vale el tiempo.",
 "O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.": "El cardio va después de la fuerza, y para quien busca fuerza o músculo es corto y preferiblemente en bicicleta, que interfiere menos con las ganancias.",
 "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.": "Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.",
-"Cardio:": "Cardio:"
+"Cardio:": "Cardio:",
+"Nova versão disponível.": "Nueva versión disponible."
 };

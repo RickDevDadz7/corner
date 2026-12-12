@@ -79,7 +79,7 @@ function updCard() {
     : updAuto() ? '<button class="btn small block" data-act="updCheck">Procurar atualização</button><small class="muted">O app baixa sozinho quando tiver internet.</small>'
     : '<button class="btn small block primary" data-act="updGet">Baixar atualização</button><small class="muted">O navegador baixa o arquivo. Abra e toque em Atualizar: seus dados continuam.</small>';
   return `<div class="card" id="p-upd"><h3>Versão do app</h3>
-    <p class="small">${UPD.mine ? `Versão instalada: ${UPD.mine}.` : ''} ${updNew() ? `<b>Versão ${UPD.latest} disponível.</b>` : UPD.latest ? 'Você está na versão mais nova.' : ''}</p>
+    <p class="small">${updNew() ? '<b>Nova versão disponível.</b>' : UPD.latest ? 'Você está na versão mais nova.' : ''}</p>
     ${botao}</div>`;
 }
 import { startScan, lookupBarcode } from './scan.js';
