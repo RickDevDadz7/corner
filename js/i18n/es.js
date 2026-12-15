@@ -4392,5 +4392,14 @@ export default {
 "Qualquer alimento": "Cualquier alimento",
 "Na despensa e na lista de compras agora dá pra buscar qualquer alimento da tabela TACO, já com as calorias.": "En la despensa y la lista de compras ahora puedes buscar cualquier alimento de la tabla TACO, ya con las calorías.",
 "Terminou a corrida? Tire uma selfie ou escolha uma foto: o Tairen coloca distância, tempo e ritmo embaixo, pronta pra postar.": "¿Terminaste la carrera? Sácate una selfie o elige una foto: Tairen pone distancia, tiempo y ritmo abajo, lista para publicar.",
-"os exercícios principais ficam fixos pra você progredir carga; os complementares não se repetem entre treinos diferentes (A, B, C…) e trocam a cada ciclo": "los ejercicios principales quedan fijos para que progreses la carga; los complementarios no se repiten entre entrenamientos distintos (A, B, C…) y cambian en cada ciclo"
+"os exercícios principais ficam fixos pra você progredir carga; os complementares não se repetem entre treinos diferentes (A, B, C…) e trocam a cada ciclo": "los ejercicios principales quedan fijos para que progreses la carga; los complementarios no se repiten entre entrenamientos distintos (A, B, C…) y cambian en cada ciclo",
+"Segue o cardápio. Arroz, feijão e carnes no peso cru.": "Sigue el menú. Arroz, frijoles y carnes en peso crudo.",
+"Busca acha toda a tabela TACO. O cardápio automático usa só os alimentos do app, que têm porção.": "La búsqueda encuentra toda la tabla TACO. El menú automático usa solo los alimentos de la app, que tienen porción.",
+"No carrinho": "En el carrito",
+"Você já tem": "Ya tienes",
+"(confira se dá)": "(revisa si alcanza)",
+"✓ Tudo no carrinho.": "✓ Todo en el carrito.",
+"faltam {0} de {1}": "faltan {0} de {1}",
+"{0} itens, tudo pego": "{0} ítems, todo listo",
+"Mais na tabela TACO (kcal/100 g)": "Más en la tabla TACO (kcal/100 g)"
 };

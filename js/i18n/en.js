@@ -4576,5 +4576,16 @@ export default {
 "Qualquer alimento": "Any food",
 "Na despensa e na lista de compras agora dá pra buscar qualquer alimento da tabela TACO, já com as calorias.": "In the pantry and shopping list you can now search any food from the TACO table, with calories included.",
 "Terminou a corrida? Tire uma selfie ou escolha uma foto: o Tairen coloca distância, tempo e ritmo embaixo, pronta pra postar.": "Finished your run? Take a selfie or pick a photo: Tairen puts distance, time and pace at the bottom, ready to post.",
-"os exercícios principais ficam fixos pra você progredir carga; os complementares não se repetem entre treinos diferentes (A, B, C…) e trocam a cada ciclo": "the main lifts stay fixed so you can progress the load; accessories don't repeat between different workouts (A, B, C…) and change every cycle"
+"os exercícios principais ficam fixos pra você progredir carga; os complementares não se repetem entre treinos diferentes (A, B, C…) e trocam a cada ciclo": "the main lifts stay fixed so you can progress the load; accessories don't repeat between different workouts (A, B, C…) and change every cycle",
+"Segue o cardápio. Arroz, feijão e carnes no peso cru.": "Follows the menu. Rice, beans and meat by raw weight.",
+"Busca acha toda a tabela TACO. O cardápio automático usa só os alimentos do app, que têm porção.": "Search covers the whole TACO table. The automatic menu only uses the app's foods, which have portions.",
+"No carrinho": "In the cart",
+"Você já tem": "You already have",
+"(confira se dá)": "(check it's enough)",
+"✓ Tudo no carrinho.": "✓ Everything's in the cart.",
+"faltam {0} de {1}": "{0} of {1} left",
+"{0} itens, tudo pego": "{0} items, all picked",
+"{0} marcado": "{0} marked",
+"{0} marcados": "{0} marked",
+"Mais na tabela TACO (kcal/100 g)": "More in the TACO table (kcal/100 g)"
 };

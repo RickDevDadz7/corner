@@ -1018,16 +1018,21 @@ function pantrySummary() {
 }
 // chip da despensa: alimento do app ou da TACO (mostra kcal/100 g pra comparar)
 const pchip = (n, P) => { const f = anyFood(n); return `<button type="button" class="pchip ${pst(P[n])}" data-n="${esc(n)}">${esc(shortName(n))}${f?.taco ? ` <i>${fmt(f.k, 0)} kcal</i>` : ''}</button>`; };
+// grupo da despensa fechado, com quantos estão marcados: a lista inteira não ocupa a tela
+function pgrpBox(lab, names, P) {
+  const m = names.filter(n => P[n]).length;
+  return `<details class="pgrp"><summary><span>${lab}</span><small>${names.length}${m ? ` · <b>${m} marcado${m > 1 ? 's' : ''}</b>` : ''}</small></summary><div class="pchips">${names.map(n => pchip(n, P)).join('')}</div></details>`;
+}
 function pantryBox() {
   const P = S.ui.pantry || {}, extra = Object.keys(P).filter(n => TACO_BY.has(n));
   return `<details class="card" id="c-desp" ${pantryOpen ? 'open' : ''}><summary><h3>Despensa e gostos</h3><small class="muted" id="pSum">${esc(pantrySummary())}</small></summary>
-    <p class="small muted">Toque pra marcar: <b>tenho</b> → <b class="pq">vou comprar</b> → <s>não gosto</s> → limpar. O cardápio prefere o que você tem e nunca usa o que você não gosta.</p>
+    <p class="small muted">Toque pra marcar: <b>tenho</b> → <b class="pq">vou comprar</b> → <s>não gosto</s> → limpar.</p>
     <label class="switch"><input type="checkbox" data-act="pStrict" ${S.ui.pStrict ? 'checked' : ''}> Montar só com o que tenho ou vou comprar</label>
     <input id="pSearch" type="search" placeholder="Buscar qualquer alimento (ex.: pera, tofu, sardinha)" autocomplete="off">
-    <div id="pMore" class="pgrp" hidden><small class="cat">Mais alimentos (tabela TACO, kcal por 100 g)</small><div class="pchips"></div></div>
-    ${extra.length ? `<div class="pgrp"><small class="cat">Outros que você marcou</small><div class="pchips">${extra.map(n => pchip(n, P)).join('')}</div></div>` : ''}
-    ${PANTRY_ROLES.map(([r, lab]) => { const list = FOODS.filter(f => f.r === r && !hitsOf(f.n).length); return list.length ? `<div class="pgrp"><small class="cat">${lab}</small><div class="pchips">${list.map(f => pchip(f.n, P)).join('')}</div></div>` : ''; }).join('')}
-    <p class="small muted">Os alimentos da tabela TACO entram na despensa e na lista de compras. O cardápio automático usa só os do app, porque precisa das porções de cada um.</p>
+    ${extra.length ? pgrpBox('Outros que você marcou', extra, P) : ''}
+    ${PANTRY_ROLES.map(([r, lab]) => { const list = FOODS.filter(f => f.r === r && !hitsOf(f.n).length).map(f => f.n); return list.length ? pgrpBox(lab, list, P) : ''; }).join('')}
+    <div id="pMore" class="pgrp" hidden><small class="cat">Mais na tabela TACO (kcal/100 g)</small><div class="pchips"></div></div>
+    <p class="small muted">Busca acha toda a tabela TACO. O cardápio automático usa só os alimentos do app, que têm porção.</p>
     <button class="btn small block" data-act="menuMake">Refazer o cardápio com a despensa</button>
   </details>`;
 }
@@ -1044,13 +1049,18 @@ function shopBox() {
   const have = list.filter(x => x.src.some(n => P[n] === 'tem')), buy = list.filter(x => !have.includes(x));
   const groups = ['Hortifruti', 'Açougue e peixaria', 'Laticínios e ovos', 'Mercearia'];
   const row = x => `<li class="${done[x.n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(x.n)}" ${done[x.n] ? 'checked' : ''}><span>${esc(x.n)}</span></label><span class="mono small">${esc(shopQty(x))}</span></li>`;
-  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${buy.length + extras.length} itens</small></summary>
+  const xrow = n => `<li class="${done[n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(n)}" ${done[n] ? 'checked' : ''}><span>${esc(shortName(n))}</span></label><span class="mono small">${fmt(anyFood(n).k, 0)} kcal/100 g</span><button class="x" data-act="shopDel" data-n="${esc(n)}" aria-label="Tirar da lista">×</button></li>`;
+  // o que já foi pro carrinho desce pra um grupo fechado: a lista mostra só o que falta pegar
+  const todo = buy.filter(x => !done[x.n]), got = [...buy.filter(x => done[x.n]).map(row), ...extras.filter(n => done[n]).map(xrow)], exTodo = extras.filter(n => !done[n]);
+  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${todo.length + exTodo.length ? `faltam ${todo.length + exTodo.length} de ${buy.length + extras.length}` : `${buy.length + extras.length} itens, tudo pego`}</small></summary>
     <div class="segs small">${[[1, 'Hoje'], [3, '3 dias'], [7, '7 dias']].map(([v, l]) => `<button class="${n === v ? 'on' : ''}" data-act="shopN" data-v="${v}">${l}</button>`).join('')}</div>
-    <p class="small muted">Acompanha o cardápio: trocou um alimento ou comeu uma refeição, a lista se ajusta. Arroz, feijão, carnes e afins vêm no peso cru. Marcou “tenho” na despensa, vai pro fim da lista.</p>
+    <p class="small muted">Segue o cardápio. Arroz, feijão e carnes no peso cru.</p>
     <div class="form shopadd"><input id="shopSearch" type="search" placeholder="+ Adicionar qualquer alimento à lista" autocomplete="off"><div id="shopHits" class="chips"></div></div>
-    ${groups.map(g => { const it = buy.filter(x => x.group === g); return it.length ? `<small class="cat">${g}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
-    ${extras.length ? `<small class="cat">Você adicionou</small><ul class="list shop">${extras.map(n => `<li class="${done[n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(n)}" ${done[n] ? 'checked' : ''}><span>${esc(shortName(n))}</span></label><span class="mono small">${fmt(anyFood(n).k, 0)} kcal/100 g</span><button class="x" data-act="shopDel" data-n="${esc(n)}" aria-label="Tirar da lista">×</button></li>`).join('')}</ul>` : ''}
-    ${have.length ? `<small class="cat">Você já tem (confira se dá)</small><ul class="list shop">${have.map(row).join('')}</ul>` : ''}
+    ${groups.map(g => { const it = todo.filter(x => x.group === g); return it.length ? `<small class="cat">${g} · ${it.length}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
+    ${exTodo.length ? `<small class="cat">Você adicionou · ${exTodo.length}</small><ul class="list shop">${exTodo.map(xrow).join('')}</ul>` : ''}
+    ${!todo.length && !exTodo.length ? '<p class="small okline">✓ Tudo no carrinho.</p>' : ''}
+    ${got.length ? `<details class="shopfold"><summary class="small"><b>No carrinho · ${got.length}</b></summary><ul class="list shop">${got.join('')}</ul></details>` : ''}
+    ${have.length ? `<details class="shopfold"><summary class="small"><b>Você já tem · ${have.length}</b> (confira se dá)</summary><ul class="list shop">${have.map(row).join('')}</ul></details>` : ''}
     <button class="btn small block" data-act="shopShare">Copiar / compartilhar lista</button>
   </details>`;
 }
@@ -3367,13 +3377,15 @@ function bindAfter(v, arg) {
       S.ui.pantry ||= {}; const nx = P_NEXT[S.ui.pantry[n] || ''];
       if (nx) S.ui.pantry[n] = nx; else delete S.ui.pantry[n];
       document.querySelectorAll(`#c-desp .pchip[data-n="${CSS.escape(n)}"]`).forEach(x => { x.className = `pchip ${nx}`; }); $('#pSum').textContent = pantrySummary(); save(true);
+      document.querySelectorAll('#c-desp details.pgrp').forEach(g => { const all = g.querySelectorAll('.pchip'), m = [...all].filter(x => /tem|comprar|nao/.test(x.className)).length, sm = g.querySelector('summary small'); if (sm) sm.innerHTML = `${all.length}${m ? ` · <b>${m} marcado${m > 1 ? 's' : ''}</b>` : ''}`; });
       if (TACO_BY.has(n) && nx === 'comprar') toast('Foi pra lista de compras');
     });
     $('#pSearch')?.addEventListener('input', e => {
       const q = e.target.value.trim(), ws = norm(q).split(/\s+/).filter(Boolean), P = S.ui.pantry || {};
       const more = $('#pMore');
       document.querySelectorAll('#c-desp .pgrp:not(#pMore) .pchip').forEach(c => { const t = norm(c.dataset.n); c.hidden = !!ws.length && !ws.every(w => t.includes(w)); });
-      document.querySelectorAll('#c-desp .pgrp:not(#pMore)').forEach(g => { g.hidden = ![...g.querySelectorAll('.pchip')].some(c => !c.hidden); });
+      document.querySelectorAll('#c-desp .pgrp:not(#pMore)').forEach(g => { const hit = [...g.querySelectorAll('.pchip')].some(c => !c.hidden); g.hidden = !hit;
+        if (ws.length) { if (g.dataset.was == null) g.dataset.was = g.open ? '1' : ''; g.open = hit; } else if (g.dataset.was != null) { g.open = g.dataset.was === '1'; delete g.dataset.was; } });
       const shown = new Set([...document.querySelectorAll('#c-desp .pgrp:not(#pMore) .pchip:not([hidden])')].map(c => c.dataset.n));
       const hits = ws.length ? foodSearch(q, TACO_FOODS, 16).map(([f]) => f.n).filter(n => !shown.has(n)) : [];
       more.hidden = !hits.length; more.querySelector('.pchips').innerHTML = hits.map(n => pchip(n, P)).join('');
@@ -3384,7 +3396,8 @@ function bindAfter(v, arg) {
     });
     document.querySelectorAll('[data-shop]').forEach(i => i.addEventListener('change', () => {
       S.ui.shop.done ||= {}; if (i.checked) S.ui.shop.done[i.dataset.shop] = true; else delete S.ui.shop.done[i.dataset.shop];
-      i.closest('li').classList.toggle('got', i.checked); save(true);
+      i.closest('li').classList.toggle('got', i.checked); save(true); shopOpen = true;
+      setTimeout(() => { if (i.isConnected) render(); }, 250); // pequena pausa pra ver o risco antes de descer
     }));
   }
   if (v === 'nutri') {

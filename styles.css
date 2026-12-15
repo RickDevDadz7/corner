@@ -1150,3 +1150,22 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .shopadd .chips{margin-top:6px}
 .list.shop li .x{margin-left:6px}
 .tacosrc{display:block}
+
+/* despensa compacta: grupos recolhidos com contagem */
+details.pgrp{margin:0;border-bottom:1.5px solid rgba(var(--ink-rgb),.18)}
+#c-desp details.pgrp>summary{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;cursor:pointer;font-weight:700;font-size:14px;list-style:none}
+details.pgrp>summary::-webkit-details-marker{display:none}
+details.pgrp>summary::after{content:"▾";color:var(--acc);margin-left:4px}
+details.pgrp[open]>summary::after{content:"▴"}
+#c-desp details.pgrp>summary small{display:inline;margin-left:auto;color:var(--muted);font-weight:400;font-size:12px}
+details.pgrp>summary small b{color:var(--acc)}
+details.pgrp .pchips{padding-bottom:8px}
+#pMore{margin:8px 0}
+.pchip{padding:4px 8px}
+/* lista de compras compacta */
+.list.shop li{padding:5px 0}
+.list.shop .shoprow{font-size:13px;gap:8px}
+.list.shop .shoprow input{width:18px;height:18px}
+#c-lista .cat{margin-top:8px}
+.shopfold{margin-top:8px}
+#c-lista .shopfold>summary{cursor:pointer;padding:6px 0;flex-direction:row;display:block}
