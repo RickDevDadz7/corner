@@ -7,7 +7,7 @@ Sem mestre. Só disciplina. Treino de **boxe, muay thai, jiu-jitsu, karatê e co
 
 ## Módulos
 - **Hoje**: calorias e macros restantes, água, treino do dia, peso com tendência, ciência do dia.
-- **Nutrição**: TMB + gasto do dia a dia + gasto de cada esporte (METs), meta por objetivo, macros, ajuste adaptativo pelo peso e ingestão reais, alimentos (TACO aprox.).
+- **Nutrição**: TMB + gasto do dia a dia + gasto de cada esporte (METs), meta por objetivo, macros, ajuste adaptativo pelo peso e ingestão reais, alimentos (TACO aprox.), busca em toda a tabela TACO (590 alimentos) na despensa e na lista de compras.
 - **Força**: divisão automática pelo equipamento (academia, halteres, elásticos, barra, peso corporal), progressões de calistenia, ênfase por esporte (pegada no jiu, adutor no muay thai, pliometria na corrida).
 - **Esporte**: timer com gongo e voz, gerador de treino por esporte (combinações faladas nas lutas, blocos na corrida), pontos fracos, semana modelo.
 - **Técnicas**: biblioteca animada (jab, direto, gancho, uppercut, esquiva, pêndulo, teep, chute, joelhada, sprawl, ponte, fuga de quadril) e "Por que eu canso?".

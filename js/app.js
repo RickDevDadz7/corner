@@ -84,6 +84,7 @@ function updCard() {
 }
 import { startScan, lookupBarcode } from './scan.js';
 import { SPLIT_DEFS, genRoutine, recommend, cleanRoutine, alternatives, library, musclesOf, fmtRest, repsOf, restOf } from './routine.js';
+import { TACO, TACO_CATS } from './foods-taco.js';
 import { pickDay, pickMeal, mealKeys, solveDay, dayTargets, measure, shoppingList, shopQty, swapPick, foodByName, SLOTS, candidates, sameCarb } from './menu.js';
 import * as sync from './sync.js';
 import { TGOALS, INJURIES, FOCUS_MUSCLES, usable, avoidSet, noExOf, tgoalOf, injuriesOf, focusOf, careOf, goalParams, cycleInfo, blockInfo, readiness, weeklyTargets, planFor, fitVolume, cardioPlan, sessionMin, stagnant, swapOptions } from './periodize.js';
@@ -222,7 +223,7 @@ function cycleBox(plan) {
     ${lim.length ? `<p class="small note">Não coube tudo em ${mins} min: ${lst(lim.map(MN))} ficaram abaixo do alvo. Com uns 15 min a mais por sessão ou 1 dia a mais, chega lá. <a href="#perfil">Ajustar no Perfil</a></p>` : ''}
     ${plan.routine.auto && plan.dropped.length ? `<p class="small muted">Ficaram de fora pra caber no tempo: ${esc([...new Set(plan.dropped)].map(x => EXERCISES[x].n).join(', '))}.</p>` : ''}
     ${cs.length ? `<p class="small"><b>Saúde:</b> ${lst(cs.map(k => CONDITIONS[k].n))}.${plan.gp.cons ? ' Modo cauteloso: começa com menos séries, sobe menos e para mais longe da falha.' : ''}</p>${cs.map(k => `<p class="small muted">• ${esc(CONDITIONS[k].train.join(' '))}</p>`).join('')}` : ''}
-    ${plan.routine.auto ? `<p class="small"><b>Variedade:</b> os exercícios principais ficam fixos pra você progredir carga; os complementares trocam a cada ciclo${ci.deload ? ' (troca na semana que vem)' : ` (próxima troca em ${ci.total - ci.week + 1} ${ci.total - ci.week + 1 === 1 ? 'semana' : 'semanas'})`}. Se um exercício parar de evoluir, o Tairen sugere outro na hora do treino.</p>`
+    ${plan.routine.auto ? `<p class="small"><b>Variedade:</b> os exercícios principais ficam fixos pra você progredir carga; os complementares não se repetem entre treinos diferentes (A, B, C…) e trocam a cada ciclo${ci.deload ? ' (troca na semana que vem)' : ` (próxima troca em ${ci.total - ci.week + 1} ${ci.total - ci.week + 1 === 1 ? 'semana' : 'semanas'})`}. Se um exercício parar de evoluir, o Tairen sugere outro na hora do treino.</p>`
       : '<p class="small"><b>Sua rotina:</b> o Tairen mantém seus exercícios e só soma séries semana a semana, com semana leve no fim do ciclo.</p>'}
     <p class="small"><b>Bloco:</b> ${bk.len} semanas treinadas (${bk.len / ci.total} ciclos). Tempo pra aprender o movimento e subir carga antes de trocar o estímulo: variar de forma planejada ajuda, trocar toda hora atrapalha (Fonseca 2014; Kassiano 2022). No fim, o Tairen avisa e você escolhe.</p>
     ${plan.cardio ? '<p class="small"><b>Cardio:</b> <span>O alvo é 150 min por semana de intensidade moderada, ou 225 pra perder gordura.</span> <span>O esporte que você marcou conta: corrida vale 1,5 vez o tempo, luta vale o tempo.</span> <span>O cardio vem depois da força, e pra quem quer força ou músculo fica curto e de preferência na bicicleta, que atrapalha menos o ganho.</span> <span>Base: OMS 2020; ACSM 2009; Murlasits 2018; Wilson 2012.</span></p>' : ''}
@@ -910,6 +911,20 @@ views.nutri = () => {
 const menuMeals = () => mealKeys(ceiaInfo().on);
 const trainDaysWeek = () => (S.profile?.liftDays || 0) + sportDays(S.profile || {});
 const menuCtx = () => ({ ok: n => !hitsOf(n).length, pantry: S.ui.pantry || {}, strict: !!S.ui.pStrict, big: T().kcal > 2400, ceia: ceiaInfo().on });
+// base completa pra busca: os alimentos do app (com porção e papel no cardápio) + a tabela TACO inteira (por 100 g)
+const fnorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // (norm é declarado mais abaixo)
+const FOOD_KEYS = new Set(FOODS.map(f => fnorm(f.n)));
+const TACO_FOODS = TACO.filter(r => !FOOD_KEYS.has(fnorm(r[0]))).map(([n, k, p, c, f, fb, ci]) => ({ n, k, p, c, f, fb, g: 100, cat: 'taco', grp: TACO_CATS[ci] || '', taco: true }));
+const ALLFOODS = [...FOODS, ...TACO_FOODS];
+const TACO_BY = new Map(TACO_FOODS.map(f => [f.n, f]));
+const anyFood = n => foodByName(n) || TACO_BY.get(n);
+// busca: começa com a palavra > contém; todas as palavras digitadas precisam aparecer ("frango peito" acha "Frango peito sem pele grelhado")
+function foodSearch(q, list = ALLFOODS, n = 20) {
+  const ws = fnorm(q).split(/\s+/).filter(Boolean); if (!ws.length) return [];
+  const out = [];
+  for (let i = 0; i < list.length; i++) { const t = fnorm(list[i].n); if (ws.every(w => t.includes(w))) out.push([list[i], i, (t.startsWith(ws[0]) ? 0 : 2) + (list[i].taco ? 1 : 0)]); }
+  return out.sort((a, b) => a[2] - b[2] || a[0].n.length - b[0].n.length).slice(0, n);
+}
 const shortName = n => n.replace(/\s*\([^)]*(≈|ml|varia|lata, |sem pele)[^)]*\)/g, '').trim();
 function menuTrain(d = curDay()) {
   const v = S.ui.mtrain?.[d]; if (typeof v === 'boolean') return v;
@@ -1001,13 +1016,18 @@ function pantrySummary() {
   const a = [c('tem') && `${c('tem')} tenho`, c('comprar') && `${c('comprar')} vou comprar`, c('nao') && `${c('nao')} não gosto`].filter(Boolean);
   return a.length ? a.join(' · ') : 'nada marcado';
 }
+// chip da despensa: alimento do app ou da TACO (mostra kcal/100 g pra comparar)
+const pchip = (n, P) => { const f = anyFood(n); return `<button type="button" class="pchip ${pst(P[n])}" data-n="${esc(n)}">${esc(shortName(n))}${f?.taco ? ` <i>${fmt(f.k, 0)} kcal</i>` : ''}</button>`; };
 function pantryBox() {
-  const P = S.ui.pantry || {};
+  const P = S.ui.pantry || {}, extra = Object.keys(P).filter(n => TACO_BY.has(n));
   return `<details class="card" id="c-desp" ${pantryOpen ? 'open' : ''}><summary><h3>Despensa e gostos</h3><small class="muted" id="pSum">${esc(pantrySummary())}</small></summary>
     <p class="small muted">Toque pra marcar: <b>tenho</b> → <b class="pq">vou comprar</b> → <s>não gosto</s> → limpar. O cardápio prefere o que você tem e nunca usa o que você não gosta.</p>
     <label class="switch"><input type="checkbox" data-act="pStrict" ${S.ui.pStrict ? 'checked' : ''}> Montar só com o que tenho ou vou comprar</label>
-    <input id="pSearch" placeholder="Buscar alimento" autocomplete="off">
-    ${PANTRY_ROLES.map(([r, lab]) => { const list = FOODS.filter(f => f.r === r && !hitsOf(f.n).length); return list.length ? `<div class="pgrp"><small class="cat">${lab}</small><div class="pchips">${list.map(f => `<button type="button" class="pchip ${pst(P[f.n])}" data-n="${esc(f.n)}">${esc(shortName(f.n))}</button>`).join('')}</div></div>` : ''; }).join('')}
+    <input id="pSearch" type="search" placeholder="Buscar qualquer alimento (ex.: pera, tofu, sardinha)" autocomplete="off">
+    <div id="pMore" class="pgrp" hidden><small class="cat">Mais alimentos (tabela TACO, kcal por 100 g)</small><div class="pchips"></div></div>
+    ${extra.length ? `<div class="pgrp"><small class="cat">Outros que você marcou</small><div class="pchips">${extra.map(n => pchip(n, P)).join('')}</div></div>` : ''}
+    ${PANTRY_ROLES.map(([r, lab]) => { const list = FOODS.filter(f => f.r === r && !hitsOf(f.n).length); return list.length ? `<div class="pgrp"><small class="cat">${lab}</small><div class="pchips">${list.map(f => pchip(f.n, P)).join('')}</div></div>` : ''; }).join('')}
+    <p class="small muted">Os alimentos da tabela TACO entram na despensa e na lista de compras. O cardápio automático usa só os do app, porque precisa das porções de cada um.</p>
     <button class="btn small block" data-act="menuMake">Refazer o cardápio com a despensa</button>
   </details>`;
 }
@@ -1020,13 +1040,16 @@ function shopBox() {
   const plans = days.map(d => { const m = solvedMenu(d); if (!m) return null; return { meals: Object.fromEntries(Object.entries(m.sol.meals).filter(([k]) => !m.plan.meals[k]?.done)) }; }).filter(Boolean);
   if (!plans.length) return '';
   const P = S.ui.pantry || {}, done = sh.done || {}, list = shoppingList(plans);
+  const inList = new Set(list.flatMap(x => x.src)), extras = Object.keys(P).filter(n => P[n] === 'comprar' && !inList.has(n) && anyFood(n));
   const have = list.filter(x => x.src.some(n => P[n] === 'tem')), buy = list.filter(x => !have.includes(x));
   const groups = ['Hortifruti', 'Açougue e peixaria', 'Laticínios e ovos', 'Mercearia'];
   const row = x => `<li class="${done[x.n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(x.n)}" ${done[x.n] ? 'checked' : ''}><span>${esc(x.n)}</span></label><span class="mono small">${esc(shopQty(x))}</span></li>`;
-  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${buy.length} itens</small></summary>
+  return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${buy.length + extras.length} itens</small></summary>
     <div class="segs small">${[[1, 'Hoje'], [3, '3 dias'], [7, '7 dias']].map(([v, l]) => `<button class="${n === v ? 'on' : ''}" data-act="shopN" data-v="${v}">${l}</button>`).join('')}</div>
     <p class="small muted">Acompanha o cardápio: trocou um alimento ou comeu uma refeição, a lista se ajusta. Arroz, feijão, carnes e afins vêm no peso cru. Marcou “tenho” na despensa, vai pro fim da lista.</p>
+    <div class="form shopadd"><input id="shopSearch" type="search" placeholder="+ Adicionar qualquer alimento à lista" autocomplete="off"><div id="shopHits" class="chips"></div></div>
     ${groups.map(g => { const it = buy.filter(x => x.group === g); return it.length ? `<small class="cat">${g}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
+    ${extras.length ? `<small class="cat">Você adicionou</small><ul class="list shop">${extras.map(n => `<li class="${done[n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(n)}" ${done[n] ? 'checked' : ''}><span>${esc(shortName(n))}</span></label><span class="mono small">${fmt(anyFood(n).k, 0)} kcal/100 g</span><button class="x" data-act="shopDel" data-n="${esc(n)}" aria-label="Tirar da lista">×</button></li>`).join('')}</ul>` : ''}
     ${have.length ? `<small class="cat">Você já tem (confira se dá)</small><ul class="list shop">${have.map(row).join('')}</ul>` : ''}
     <button class="btn small block" data-act="shopShare">Copiar / compartilhar lista</button>
   </details>`;
@@ -1078,7 +1101,7 @@ function recentFoods() {
   for (const d of Object.keys(S.logs.food).sort().reverse()) {
     for (const it of [...S.logs.food[d]].reverse()) {
       const k = norm(it.n); if (seen.has(k)) continue; seen.add(k);
-      const i = FOODS.findIndex(fd => norm(fd.n) === k);
+      const i = ALLFOODS.findIndex(fd => norm(fd.n) === k);
       out.push({ it, i }); if (out.length >= 8) return out;
     }
   }
@@ -1300,10 +1323,10 @@ function bindRestrBox(form) {
 }
 
 function foodPickHTML(i) {
-  const fd = FOODS[i];
+  const fd = ALLFOODS[i];
   return `<form id="pickForm" class="pick" data-i="${i}"><div class="row"><b class="grow">${esc(fd.n)}</b><button class="btn small ghost pickx" type="button" data-act="pickClose" aria-label="Fechar">✕</button></div>
     <div class="row gap"><input name="g" inputmode="decimal" value="${esc(fd.g)}" aria-label="quantidade"><span>${/\(ml\)/.test(fd.n) ? 'ml' : 'g'}</span><button class="btn small primary" type="submit">Adicionar</button></div>
-    <small class="muted" id="pickInfo"></small>${hitsOf(fd.n).length ? `<p class="rwarn small">⚠ Tem ${esc(hitsOf(fd.n).map(k => RESTR[k].n.toLowerCase()).join(' e '))}, que você está evitando.</p>` : ''}</form>`;
+    <small class="muted" id="pickInfo"></small>${fd.taco ? '<small class="muted tacosrc">TACO · valores por 100 g</small>' : ''}${hitsOf(fd.n).length ? `<p class="rwarn small">⚠ Tem ${esc(hitsOf(fd.n).map(k => RESTR[k].n.toLowerCase()).join(' e '))}, que você está evitando.</p>` : ''}</form>`;
 }
 
 // abas de Força: Treino (rotina) e Exercícios (biblioteca com animação, como as Técnicas do esporte)
@@ -2295,7 +2318,8 @@ function paintGps() {
       ${GV.prs.length ? `<p class="prs">${GV.prs.map(([L, x]) => `<span>★ ${esc(G.EFF_N[L])} em <b>${hms(x)}</b></span>`).join('')}</p>` : ''}
       ${sp.length ? splitBars(sp, 4) : ''}
       <div class="run-ctl"><button class="btn primary block" data-act="mobPost" data-gclose="1" data-sport="corrida">Desaceleração · 5 min</button>
-      <div class="row gap"><a class="btn grow" href="#corrida-${esc(rec.id)}" data-act="gpsClose">Ver detalhes</a><button class="btn grow ghost" data-act="gpsShare" data-id="${esc(rec.id)}">Compartilhar</button></div></div></div>`;
+      <button class="btn block" data-act="gpsPhoto" data-id="${esc(rec.id)}">📷 Foto com os dados da corrida</button>
+      <div class="row gap"><a class="btn grow" href="#corrida-${esc(rec.id)}" data-act="gpsClose">Ver detalhes</a><button class="btn grow ghost" data-act="gpsShare" data-id="${esc(rec.id)}">Compartilhar mapa</button></div></div></div>`;
     return;
   }
   if (!live) { body.innerHTML = ''; return; }
@@ -2414,7 +2438,7 @@ views.corrida = id => {
   ${sp.length ? `<div class="card">${splitBars(sp, 99, kmEl)}</div>` : ''}
   ${lp.length > 1 ? `<div class="card"><h3>Voltas</h3><table class="tbl small"><tr><th>#</th><th>Distância</th><th>Tempo</th><th>Pace</th></tr>${lp.map((l, i) => `<tr><td>${i + 1}</td><td class="mono">${kmTxt(l[0] / 1000)} km</td><td class="mono">${hms(l[1])}</td><td class="mono">${l[0] > 20 ? paceTxt(l[1] / l[0] * 1000) : '–'}</td></tr>`).join('')}</table></div>` : ''}
   ${Object.keys(be).length ? `<div class="card"><h3>Melhores trechos</h3><table class="tbl small">${G.EFFORTS.filter(L => +be[L] > 0).map(L => `<tr><td>${esc(G.EFF_N[L])}</td><td class="mono"><b>${hms(+be[L])}</b></td><td class="mono">${paceTxt(+be[L] / L * 1000)}/km</td><td>${bests[L]?.id === r.id ? '<span class="pr">★ Recorde</span>' : ''}</td></tr>`).join('')}</table></div>` : ''}
-  <div class="row gap pad">${c.length > 1 ? `<button class="btn grow" data-act="gpsShare" data-id="${esc(r.id)}">Compartilhar imagem</button>` : ''}
+  <div class="row gap pad"><button class="btn grow" data-act="gpsPhoto" data-id="${esc(r.id)}">📷 Foto com os dados</button>${c.length > 1 ? `<button class="btn grow" data-act="gpsShare" data-id="${esc(r.id)}">Compartilhar mapa</button>` : ''}
     <button class="btn grow ${armed ? 'danger' : 'ghost'}" data-act="gpsDel" data-id="${esc(r.id)}">${armed ? 'Apagar mesmo?' : 'Apagar corrida'}</button></div>`;
 };
 function bindCorrida(id) {
@@ -2456,9 +2480,73 @@ async function gpsShare(id) {
   x.fillStyle = '#c3131b'; x.fillRect(100, 1110, 440, 10);
   stat('TEMPO', hms(sec), 100, 1170); stat('RITMO', paceTxt(sec / r.km) + '/km', 560, 1170);
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!blob) { toast('Não consegui gerar a imagem'); return; }
-  const file = new File([blob], `ronin-corrida-${r.date}.png`, { type: 'image/png' });
+  shareBlob(blob, `ronin-corrida-${r.date}.png`);
+}
+async function shareBlob(blob, name) {
+  const file = new File([blob], name, { type: blob.type || 'image/png' });
   try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Corrida no TAIREN' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+// --- foto com os dados (igual ao Strava): selfie ou foto da galeria com a corrida embaixo ---
+// A foto fica só no aparelho: é desenhada no canvas e sai direto pro compartilhar; nada vai pra nuvem.
+const PH = { id: '', blob: null, url: '', src: null };
+function gpsPhoto(id) {
+  if (!S.logs.sessions.some(x => x.id === id)) return;
+  photoClose(); PH.id = id;
+  const box = document.createElement('div'); box.id = 'photobox'; box.className = 'scanbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Foto com os dados da corrida');
+  box.innerHTML = `<div class="scancard"><div class="row between"><h3>Foto com os dados</h3><button class="x" data-act="photoClose" aria-label="Fechar">×</button></div>
+    <div id="phView" class="phview"><p class="small muted">Tire uma selfie ou escolha uma foto. Os dados da corrida entram embaixo, e a foto não sai do seu celular.</p></div>
+    <div class="row gap"><label class="btn grow primary">🤳 Selfie<input type="file" accept="image/*" capture="user" data-ph hidden></label><label class="btn grow">🖼 Galeria<input type="file" accept="image/*" data-ph hidden></label></div>
+    <div class="segs small mt" id="phStyle">${[['claro', 'Texto branco'], ['card', 'Faixa do app']].map(([k, n]) => `<button class="${(S.ui.phStyle || 'claro') === k ? 'on' : ''}" data-act="photoStyle" data-v="${k}">${n}</button>`).join('')}</div>
+    <button class="btn primary block mt" data-act="photoShare" id="phShare" disabled>Compartilhar</button></div>`;
+  document.body.appendChild(box);
+  box.querySelectorAll('[data-ph]').forEach(inp => inp.addEventListener('change', async () => {
+    const f = inp.files?.[0]; inp.value = ''; if (!f) return;
+    try { PH.src = await loadImg(f); await photoDraw(); } catch (e) { toast('Não consegui abrir essa foto'); }
+  }));
+}
+async function loadImg(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { } }
+  const url = URL.createObjectURL(file), img = new Image(); img.src = url; await img.decode(); setTimeout(() => URL.revokeObjectURL(url), 5000); return img;
+}
+function photoClose() { if (PH.url) URL.revokeObjectURL(PH.url); PH.blob = null; PH.url = ''; PH.src = null; $('#photobox')?.remove(); }
+async function photoDraw() {
+  const r = S.logs.sessions.find(x => x.id === PH.id), img = PH.src; if (!r || !img) return;
+  try { await document.fonts?.load('80px "Dela Gothic One"'); } catch (e) { }
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const iw = img.width, ih = img.height, sc = Math.max(W / iw, H / ih); // preenche o quadro (corta as sobras), igual stories
+  x.drawImage(img, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
+  const sec = runSec(r), km = +r.km || 0, card = S.ui.phStyle === 'card';
+  const stats = [['Distância', kmTxt(km, 2) + ' km'], ['Tempo', hms(sec)], ['Ritmo', km > 0 ? paceTxt(sec / km) + '/km' : '–']];
+  if (card) {
+    x.fillStyle = 'rgba(247,242,230,.95)'; x.fillRect(40, H - 330, W - 80, 290); x.lineWidth = 8; x.strokeStyle = '#1a1714'; x.strokeRect(40, H - 330, W - 80, 290);
+    x.fillStyle = '#c3131b'; x.fillRect(40, H - 330, W - 80, 14);
+  } else {
+    const gr = x.createLinearGradient(0, H - 520, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = gr; x.fillRect(0, H - 520, W, 520);
+  }
+  const ink = card ? '#1a1714' : '#fff', sub = card ? '#5e574c' : 'rgba(255,255,255,.85)';
+  x.textAlign = 'center'; x.shadowColor = card ? 'transparent' : 'rgba(0,0,0,.45)'; x.shadowBlur = card ? 0 : 12;
+  // tamanho que cabe: o maior valor ocupa no máximo a coluna (W/3 com margem)
+  let fs = 64; x.font = `${fs}px "Dela Gothic One", Impact, sans-serif`;
+  const widest = Math.max(...stats.map(([, v]) => x.measureText(v).width)), room = (card ? W - 120 : W - 60) / 3 - 24;
+  if (widest > room) fs = Math.floor(fs * room / widest);
+  stats.forEach(([lab, val], i) => { const cx = (card ? 60 : 30) + (i + 0.5) * (card ? W - 120 : W - 60) / 3;
+    x.fillStyle = sub; x.font = '700 30px "Zen Kaku Gothic New", sans-serif'; x.fillText(lab.toUpperCase(), cx, H - 230);
+    x.fillStyle = ink; x.font = `${fs}px "Dela Gothic One", Impact, sans-serif`; x.fillText(val, cx, H - 150); });
+  x.fillStyle = sub; x.font = '700 28px "Zen Kaku Gothic New", sans-serif'; x.fillText(`${fmtDay(r.date)} · TAIREN`, W / 2, H - 80);
+  // percurso pequeno no canto (se tiver GPS)
+  let c = runCoords(r); if (gpsOpt().hide) c = G.trimEnds(c, 200);
+  if (c.length > 1) {
+    const k = Math.cos(c[0][0] * Math.PI / 180), xs = c.map(p => p[1] * k), ys = c.map(p => -p[0]), X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), box = 220;
+    const s2 = Math.min(box / ((X1 - X0) || 1e-9), box / ((Y1 - Y0) || 1e-9)), ox = W - 60 - box + (box - (X1 - X0) * s2) / 2, oy = 60 + (box - (Y1 - Y0) * s2) / 2;
+    x.shadowBlur = 10; x.shadowColor = 'rgba(0,0,0,.5)'; x.lineWidth = 9; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = '#fff';
+    x.beginPath(); c.forEach((p, i) => { const px = (p[1] * k - X0) * s2 + ox, py = (-p[0] - Y0) * s2 + oy; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  }
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9)); if (!blob) { toast('Não consegui gerar a imagem'); return; }
+  if (PH.url) URL.revokeObjectURL(PH.url); PH.blob = blob; PH.url = URL.createObjectURL(blob);
+  const v = $('#phView'); if (v) v.innerHTML = `<img src="${PH.url}" alt="Prévia da foto com os dados da corrida">`;
+  const b = $('#phShare'); if (b) b.disabled = false;
 }
 
 // --- ações ---
@@ -2483,6 +2571,10 @@ const GACT = {
   gpsSync: el => { setGps({ sync: el.checked }); toast(el.checked ? 'Percursos vão pra sua conta' : 'Percursos ficam só neste aparelho'); },
   gpsHide: el => setGps({ hide: el.checked }),
   gpsShare: el => gpsShare(el.dataset.id),
+  gpsPhoto: el => { if ($('#gps')) gpsClose(); gpsPhoto(el.dataset.id); },
+  photoClose: () => photoClose(),
+  photoStyle: el => { S.ui.phStyle = el.dataset.v === 'card' ? 'card' : 'claro'; save(true); document.querySelectorAll('#phStyle button').forEach(b => b.classList.toggle('on', b.dataset.v === S.ui.phStyle)); photoDraw(); },
+  photoShare: () => { const r = S.logs.sessions.find(x => x.id === PH.id); if (PH.blob && r) shareBlob(PH.blob, `tairen-corrida-${r.date}.jpg`); },
   gpsDel: el => { const id = el.dataset.id; if (GV.delArm !== id) { GV.delArm = id; render(); setTimeout(() => { if (GV.delArm === id) { GV.delArm = 0; render(); } }, 3500); return; }
     GV.delArm = 0; S.logs.sessions = S.logs.sessions.filter(x => x.id !== id); S.del[id] = Date.now(); save(); toast('Corrida apagada'); location.hash = '#esporte-corrida'; },
   gpsDelRoutes: () => { if (!GV.delArm || Date.now() - GV.delArm > 3500) { GV.delArm = Date.now(); render(); setTimeout(() => render(), 3600); return; }
@@ -2528,6 +2620,45 @@ const mobMin = R => Math.max(1, Math.round(R.sec / 60));
 function mobListHTML(R) {
   return `<ol class="mlist">${R.items.map(it => { const m = MOB[it.id]; return `<li><a href="#mob-${it.id}"><b>${esc(m.n)}</b><small>${esc(MCATS[m.cat])}${m.side ? ' · cada lado' : ''}</small></a><span class="mono small">${mmss(m.side ? it.sec / 2 : it.sec)}${m.side ? ' ×2' : ''}</span></li>`; }).join('')}</ol>`;
 }
+// ---------- rotinas recomendadas ----------
+// Prontas pra começar, na ordem certa do dia. Ficam iguais durante o ciclo (dá pra aprender os movimentos)
+// e mudam no ciclo seguinte (variação planejada, como os exercícios de força).
+// Base (cartas revisadas pelo personal): aquecimento de 5–10 min com mobilidade e 1–2 séries leves do 1º exercício (Fradkin 2010);
+// antes, só dinâmico e alongamento parado curto; flexibilidade em outro momento (Behm 2016; Thomas 2018);
+// desaceleração opcional, não acelera a recuperação (Van Hooren & Peake 2018).
+const REC_MOB = ['antes', 'depois', 'flex'];
+function mobRecSports() { const l = [...mySports()]; if ((+S.profile?.liftDays || 0) > 0) l.push('forca'); return l.length ? l : ['geral']; }
+function mobRecSport() {
+  const l = mobRecSports(); if (l.includes(S.ui.mobRecSp)) return S.ui.mobRecSp;
+  const tdy = weekOf(S.profile).days[weekdayOf(today())] || []; const hit = tdy.map(x => x.a).find(a => l.includes(a));
+  return hit || l[0];
+}
+function mobRecMin(k) {
+  const p = S.profile || {}, g = tgoalOf(p), soft = g === 'saude' || (p.age || 0) >= 50 || condFlag(p, 'conservative');
+  if (k === 'antes') return condsOf(p).includes('asma') ? 12 : soft ? 10 : 8; // asma: 10–15 min (revisão do personal, 4.x)
+  if (k === 'depois') return 5;
+  return level() === 'iniciante' || soft ? 10 : 15;
+}
+function mobRec(k, sport = mobRecSport()) {
+  const ci = cycleNow(), seed = 7919 * ci.cycle + 131 * (blockNow().n || 1) + REC_MOB.indexOf(k) * 17 + sport.length;
+  return { ...buildRoutine({ moment: k, sport, region: '', min: mobRecMin(k), level: level(), regs: null, seed, favs: [] }), min: mobRecMin(k) };
+}
+const REC_TXT = {
+  antes: { t: 'Aquecimento', when: 'Antes do treino, da luta ou da corrida', why: 'Sobe a temperatura, solta as articulações e termina com movimentos parecidos com o treino. Nada de alongamento parado longo aqui.', forca: 'Na musculação, depois disso faça 1–2 séries leves do primeiro exercício.' },
+  depois: { t: 'Desaceleração', when: 'Logo depois do treino ou da corrida · opcional', why: 'Baixa o ritmo e a respiração. É conforto: não acelera a recuperação nem evita dor muscular.' },
+  flex: { t: 'Flexibilidade', when: 'Depois do treino ou em outro horário · 2–3x por semana', why: 'Alongamento parado de 30–60 s com o corpo quente. É o tempo somado na semana que dá flexibilidade.' }
+};
+function mobRecCard() {
+  const sp = mobRecSport(), sps = mobRecSports(), ci = cycleNow(), left = ci.total - ci.week + 1;
+  return `<div class="card glow" id="m-rec"><small class="cat">Recomendado pra você</small><h3>Pronto pra começar</h3>
+    <p class="small">Ordem do dia: <b>aquecimento → treino → desaceleração</b>. Flexibilidade fica pra depois do treino ou outro horário.</p>
+    ${sps.length > 1 ? `<div class="chips">${sps.map(x => `<button class="chipbtn ${x === sp ? 'on' : ''}" data-act="mobRecSp" data-v="${x}">${esc(mobSportName(x))}</button>`).join('')}</div>` : ''}
+    <ol class="mrec">${REC_MOB.map(k => { const R = mobRec(k, sp), T = REC_TXT[k]; return `<li><div class="row between"><div class="grow"><b>${T.t}</b><small>${T.when} · ~${mobMin(R)} min</small></div><button class="btn small primary" data-act="mobRec" data-k="${k}">▶ Começar</button></div>
+      <p class="small muted">${T.why}${k === 'antes' && sp === 'forca' ? ' ' + T.forca : ''}</p>
+      <details><summary class="small">Ver os ${R.items.length} exercícios</summary>${mobListHTML(R)}</details></li>`; }).join('')}</ol>
+    <p class="small muted">As rotinas mudam a cada ciclo de treino${ci.deload ? '' : ` (próxima troca em ${left} ${left === 1 ? 'semana' : 'semanas'})`}. Quer outra coisa? Monte a sua logo abaixo.</p>
+  </div>`;
+}
 views.mobilidade = () => {
   const o = mobOpt(), log = mobLog(), d30 = log.filter(x => (Date.now() - new Date(x.date + 'T12:00').getTime()) < 30 * 864e5), wk = log.filter(x => (Date.now() - new Date(x.date + 'T12:00').getTime()) < 7 * 864e5);
   const sports = [...mySports(), 'forca', 'geral'], favs = mobFavs(), saved = mobSaved();
@@ -2538,7 +2669,8 @@ views.mobilidade = () => {
     if (S.ui.mobSp && m.sp && !m.sp.includes(S.ui.mobSp)) return false;
     return !mobQ || norm(m.n).includes(norm(mobQ)); });
   return `<section class="head"><h1>Mobilidade</h1><div class="chip">${d30.reduce((a, x) => a + (+x.min || 0), 0)} min / 30 dias</div></section>
-  <div class="card" id="m-build"><h3>Montar rotina</h3>
+  ${S.profile ? mobRecCard() : ''}
+  <div class="card" id="m-build"><h3>Montar a sua rotina</h3>
     <div class="segs small wrap">${Object.entries(MOMENTS).map(([k, n]) => `<button class="${o.moment === k ? 'on' : ''}" data-act="mobOpt" data-k="moment" data-v="${k}">${n}</button>`).join('')}</div>
     <div class="grid2 form mt"><label>Para${sel('mobSport', Object.fromEntries(sports.map(s => [s, mobSportName(s)])), sports.includes(o.sport) ? o.sport : sports[0])}</label>
       <label>Região${sel('mobRegion', { '': 'Todas', ...REGIONS }, o.region)}</label></div>
@@ -3150,6 +3282,16 @@ function bindAfter(v, arg) {
       pf.querySelector(`[data-row="${id}"]`)?.classList.toggle('on', cb.checked); pf.querySelector(`[data-cfg="${id}"]`)?.classList.toggle('on', cb.checked);
     }));
     pf.querySelectorAll('details.psec').forEach(d => d.addEventListener('toggle', () => { if (!S.profile) return; const o = new Set(Array.isArray(S.ui.psOpen) ? S.ui.psOpen : []); d.open ? o.add(d.id.slice(3)) : o.delete(d.id.slice(3)); S.ui.psOpen = [...o].filter(x => /^[a-z]{2,10}$/.test(x)); }));
+    // sanfona: abrir uma seção fecha a que estava aberta (menos rolagem no celular). O perfil salva sozinho ao mexer
+    // e fechar só esconde os campos, então nada do que foi digitado se perde. No primeiro cadastro fica tudo aberto.
+    const secs = [...pf.querySelectorAll('details.psec, details#hbox, details#rbox')];
+    secs.forEach(d => d.querySelector(':scope > summary')?.addEventListener('click', () => { d.dataset.u = '1'; })); // só quando a pessoa toca (o "open" do carregamento também dispara toggle)
+    secs.forEach(d => d.addEventListener('toggle', () => {
+      const user = d.dataset.u === '1'; delete d.dataset.u;
+      if (!S.profile || !d.open || !user) return;
+      let shut = false; for (const o of secs) if (o !== d && o.open) { o.open = false; shut = true; }
+      if (shut) requestAnimationFrame(() => { const r = d.getBoundingClientRect(); if (r.top < 60) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    }));
     bindRestrBox(pf); bindHealthBox(pf);
     // perfil salva sozinho ao mexer (depois do primeiro cadastro); o botão só existe no primeiro cadastro
     const pst = (m, bad) => { const el = $('#pfStatus'); if (!el) return; clearTimeout(pst.t); el.textContent = m; el.classList.toggle('warn', !!bad); if (!bad && m !== 'Salvando…') pst.t = setTimeout(() => { if (el.isConnected) el.textContent = ''; }, 1800); };
@@ -3221,15 +3363,24 @@ function bindAfter(v, arg) {
     $('#c-lista')?.addEventListener('toggle', e => { shopOpen = e.target.open; });
     $('#c-desp')?.addEventListener('click', e => {
       const c = e.target.closest('.pchip'); if (!c) return;
-      const n = c.dataset.n; if (!foodByName(n)) return;
+      const n = c.dataset.n; if (!anyFood(n)) return;
       S.ui.pantry ||= {}; const nx = P_NEXT[S.ui.pantry[n] || ''];
       if (nx) S.ui.pantry[n] = nx; else delete S.ui.pantry[n];
-      c.className = `pchip ${nx}`; $('#pSum').textContent = pantrySummary(); save(true);
+      document.querySelectorAll(`#c-desp .pchip[data-n="${CSS.escape(n)}"]`).forEach(x => { x.className = `pchip ${nx}`; }); $('#pSum').textContent = pantrySummary(); save(true);
+      if (TACO_BY.has(n) && nx === 'comprar') toast('Foi pra lista de compras');
     });
     $('#pSearch')?.addEventListener('input', e => {
-      const q = norm(e.target.value);
-      document.querySelectorAll('#c-desp .pchip').forEach(c => { c.hidden = !!q && !norm(c.textContent).includes(q); });
-      document.querySelectorAll('#c-desp .pgrp').forEach(g => { g.hidden = ![...g.querySelectorAll('.pchip')].some(c => !c.hidden); });
+      const q = e.target.value.trim(), ws = norm(q).split(/\s+/).filter(Boolean), P = S.ui.pantry || {};
+      const more = $('#pMore');
+      document.querySelectorAll('#c-desp .pgrp:not(#pMore) .pchip').forEach(c => { const t = norm(c.dataset.n); c.hidden = !!ws.length && !ws.every(w => t.includes(w)); });
+      document.querySelectorAll('#c-desp .pgrp:not(#pMore)').forEach(g => { g.hidden = ![...g.querySelectorAll('.pchip')].some(c => !c.hidden); });
+      const shown = new Set([...document.querySelectorAll('#c-desp .pgrp:not(#pMore) .pchip:not([hidden])')].map(c => c.dataset.n));
+      const hits = ws.length ? foodSearch(q, TACO_FOODS, 16).map(([f]) => f.n).filter(n => !shown.has(n)) : [];
+      more.hidden = !hits.length; more.querySelector('.pchips').innerHTML = hits.map(n => pchip(n, P)).join('');
+    });
+    $('#shopSearch')?.addEventListener('input', e => {
+      const P = S.ui.pantry || {}, hits = foodSearch(e.target.value, ALLFOODS, 12).filter(([f]) => P[f.n] !== 'comprar');
+      $('#shopHits').innerHTML = hits.map(([f]) => `<button class="chipbtn" data-act="shopAdd" data-n="${esc(f.n)}">+ ${esc(shortName(f.n))} <i>${fmt(f.k, 0)} kcal/100 g</i></button>`).join('') || (e.target.value.trim() ? '<span class="small muted">Nada com esse nome.</span>' : '');
     });
     document.querySelectorAll('[data-shop]').forEach(i => i.addEventListener('change', () => {
       S.ui.shop.done ||= {}; if (i.checked) S.ui.shop.done[i.dataset.shop] = true; else delete S.ui.shop.done[i.dataset.shop];
@@ -3242,9 +3393,11 @@ function bindAfter(v, arg) {
     const show = () => {
       if (!res) return;
       const q = norm(inp.value);
-      const list = FOODS.map((f, i) => [f, i]).filter(([f]) => (!foodCat || (f.cat || 'base') === foodCat) && (!q || norm(f.n).includes(q))).slice(0, q || foodCat ? 20 : 10);
+      // digitou: busca na base inteira (app + TACO); sem texto: sugestões da categoria
+      const list = q ? foodSearch(inp.value, foodCat ? ALLFOODS.filter(f => (f.cat || 'base') === foodCat || f.taco) : ALLFOODS, 24).map(([f]) => [f, ALLFOODS.indexOf(f)])
+        : FOODS.map((f, i) => [f, i]).filter(([f]) => !foodCat || (f.cat || 'base') === foodCat).slice(0, foodCat ? 20 : 10);
       list.sort((a, b) => (hitsOf(a[0].n).length ? 1 : 0) - (hitsOf(b[0].n).length ? 1 : 0));
-      res.innerHTML = list.map(([f, i]) => { const h = hitsOf(f.n).length; return `<button class="chipbtn ${h ? 'bad' : ''}" data-act="pickFood" data-i="${i}">${h ? '⚠ ' : ''}${esc(f.n)}</button>`; }).join('');
+      res.innerHTML = list.map(([f, i]) => { const h = hitsOf(f.n).length; return `<button class="chipbtn ${h ? 'bad' : ''}" data-act="pickFood" data-i="${i}">${h ? '⚠ ' : ''}${esc(f.n)}${f.taco ? ` <i>${fmt(f.k, 0)} kcal/100 g</i>` : ''}</button>`; }).join('') || (q ? '<span class="small muted">Nada com esse nome. Tente outra palavra ou adicione manualmente abaixo.</span>' : '');
       const rc = $('#foodRecent'); if (rc) { const r = q || foodCat ? [] : recentFoods(); rc.innerHTML = r.length ? `<small class="muted">Recentes (toque pra repetir a mesma quantidade)</small><div class="chips">${r.map((x, j) => `<button class="chipbtn rec ${hitsOf(x.it).length ? 'bad' : ''}" data-act="reAdd" data-r="${j}">${hitsOf(x.it).length ? '⚠ ' : ''}${esc(x.it.n)} <i>${fmt(amtOf(x.it), 0)} ${esc(unitOf(x.it))}</i></button>`).join('')}</div><small class="muted">Sugestões</small>` : ''; }
     };
     if (inp) {
@@ -3447,6 +3600,8 @@ document.addEventListener('click', async e => {
     S.ui.shop = { n: 7, done: S.ui.shop?.done || {} }; shopOpen = true; save(true); render(); toast('7 dias planejados');
     requestAnimationFrame(() => $('#c-lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
+  if (a === 'shopAdd') { const n = el.dataset.n; if (!anyFood(n)) return; S.ui.pantry ||= {}; S.ui.pantry[n] = 'comprar'; shopOpen = true; save(true); render(); toast(`${shortName(n)} na lista`); return; }
+  if (a === 'shopDel') { const n = el.dataset.n; if (S.ui.pantry?.[n] === 'comprar') delete S.ui.pantry[n]; if (S.ui.shop?.done) delete S.ui.shop.done[n]; shopOpen = true; save(true); render(); return; }
   if (a === 'shopN') { S.ui.shop = { ...(S.ui.shop || {}), n: +el.dataset.v }; shopOpen = true; save(true); render(); return; }
   if (a === 'pStrict') { S.ui.pStrict = el.checked; save(true); }
   if (a === 'shopShare') {
@@ -3466,10 +3621,10 @@ document.addEventListener('click', async e => {
   if (a === 'pickFood') {
     const i = +el.dataset.i; if ($('#pickForm')?.dataset.i === String(i)) { $('#foodPick').innerHTML = ''; return; } $('#foodPick').innerHTML = foodPickHTML(i);
     const f = $('#pickForm'), info = $('#pickInfo');
-    const upd = () => { const g = num(f.g.value) || 0, fd = FOODS[i], m = g / 100; info.textContent = `${fmt(fd.k * m, 0)} kcal · P ${fmt(fd.p * m)} · C ${fmt(fd.c * m)} · G ${fmt(fd.f * m)} · Fibra ${fmt(fd.fb * m)}`; };
+    const upd = () => { const g = num(f.g.value) || 0, fd = ALLFOODS[i], m = g / 100; info.textContent = `${fmt(fd.k * m, 0)} kcal · P ${fmt(fd.p * m)} · C ${fmt(fd.c * m)} · G ${fmt(fd.f * m)} · Fibra ${fmt(fd.fb * m)}`; };
     f.g.addEventListener('input', upd); upd(); f.g.focus({ preventScroll: true }); f.g.select();
     f.addEventListener('submit', ev2 => {
-      ev2.preventDefault(); const g = num(f.g.value) || 0, fd = FOODS[i], m = g / 100;
+      ev2.preventDefault(); const g = num(f.g.value) || 0, fd = ALLFOODS[i], m = g / 100;
       const st = fd.g <= 60 ? fd.g : Math.max(10, Math.round(fd.g / 3 / 10) * 10);
       addFood({ n: fd.n, g, u: /\(ml\)/.test(fd.n) ? 'ml' : 'g', st, k: fd.k * m, p: fd.p * m, c: fd.c * m, f: fd.f * m, fb: fd.fb * m });
     });
@@ -3568,6 +3723,8 @@ document.addEventListener('click', async e => {
   if (a === 'genShut') { S.ui.genShut = !S.ui.genShut; save(true); render(); }
   if (a === 'mobOpt') { const k = el.dataset.k, v = el.dataset.v; if (k === 'moment' && MOMENTS[v] || k === 'min' && [5, 10, 15, 20, 30].includes(+v)) { S.ui.mobOpt = { ...mobOpt(), [k]: k === 'min' ? +v : v }; mobR = null; save(true); render(); } }
   if (a === 'mobMake') { mobR = mobBuild(); render(); }
+  if (a === 'mobRecSp') { S.ui.mobRecSp = el.dataset.v; save(true); render(); }
+  if (a === 'mobRec' && REC_MOB.includes(el.dataset.k)) { const sp = mobRecSport(); mobStart(mobRec(el.dataset.k, sp), { from: sp === 'geral' ? '' : sp }); }
   if (a === 'mobGo' && mobR) mobStart(mobR);
   if (a === 'mobSave' && mobR) { const list = mobSaved(); list.unshift({ ...mobR, name: `${MOMENTS[mobR.moment]} · ${mobSportName(mobR.sport)} · ${mobMin(mobR)} min` }); S.ui.mobSaved = list.slice(0, 10); save(true); toast('Rotina salva'); render(); }
   if (a === 'mobSaveRun' && MRUN) { const R0 = MRUN.meta.R, list = mobSaved(); list.unshift({ ...R0, name: `${MOMENTS[R0.moment]} · ${mobSportName(R0.sport)} · ${mobMin(R0)} min` }); S.ui.mobSaved = list.slice(0, 10); MRUN.meta.R.name = list[0].name; save(true); toast('Rotina salva'); paintMob(); }
@@ -3584,7 +3741,7 @@ document.addEventListener('click', async e => {
   if (a === 'mobMin') { MV.min = true; paintMob(); }
   if (a === 'mobOpen') { MV.min = false; paintMob(); }
   if (a === 'mobPre') mobQuick('antes', el.dataset.sport || 'geral', el.dataset.sid);
-  if (a.startsWith('gps') && GACT[a]) { GACT[a](el); return; }
+  if ((a.startsWith('gps') || a.startsWith('photo')) && GACT[a]) { GACT[a](el); return; }
   if (a === 'logDel') { const k = el.dataset.k, id = el.dataset.id; if (!LOGK[k] || !Array.isArray(S.logs[k])) return;
     if (logArm !== k + ':' + id) { logArm = k + ':' + id; render(); setTimeout(() => { if (logArm === k + ':' + id) { logArm = ''; render(); } }, 3500); return; }
     logArm = ''; S.logs[k] = S.logs[k].filter(x => x.id !== id); S.del[id] = Date.now(); save(); render(); toast('Registro apagado'); return; }

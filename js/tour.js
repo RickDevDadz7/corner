@@ -16,6 +16,12 @@ export const TOUR = [
 ];
 // Novidades: um tour curtinho quando chega função nova (não pra correção). Quem faz o tour completo já vê tudo.
 export const NEWS = [
+  { id: 'n373', steps: [
+    { r: 'treino', s: '#t-rotina', t: 'Treinos diferentes entre si', d: 'No Full Body A, B e C (e no ABC), os exercícios complementares não se repetem mais de um treino pro outro. Os principais continuam fixos pra você progredir carga.' },
+    { r: 'mobilidade', s: '#m-rec', t: 'Aquecimento pronto', d: 'Aquecimento, desaceleração e flexibilidade montados pro seu esporte, na ordem certa. Toque em Começar. Eles mudam a cada ciclo.' },
+    { r: 'nutri', s: '#n-menu', t: 'Qualquer alimento', d: 'Na despensa e na lista de compras agora dá pra buscar qualquer alimento da tabela TACO, já com as calorias.' },
+    { r: 'esporte-corrida', s: '#g-hist', t: 'Foto com os dados', d: 'Terminou a corrida? Tire uma selfie ou escolha uma foto: o Tairen coloca distância, tempo e ritmo embaixo, pronta pra postar.' }
+  ] },
   { id: 'n349', steps: [
     { r: 'perfil', s: '#ps-forca', t: 'Academia e casa', d: 'Agora dá pra treinar nos dois lugares. Marque “Academia e casa” em Treino de força e, na tela Força, escolha onde vai treinar no dia: o Tairen monta o treino pro lugar.' },
     { r: 'treino', s: '#t-rotina', t: 'O porquê de cada exercício', d: 'Cada exercício tem “Por que este exercício?”, e cada treino abre com um resumo do que ele trabalha.' },

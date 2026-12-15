@@ -177,12 +177,23 @@ function pick(slot, ctx, j, used) {
   if (ctx.gym) { const g = ok.filter(id => !GYM_SKIP.has(id)); if (g.length) ok = g; }
   if (!ok.length) return null;
   const main = MAIN_SLOTS.has(slot); // principais ficam o ciclo todo (progressão de carga); acessórios trocam
+  // variedade na semana: nos complementares, treinos diferentes (Full Body A/B/C, ABC, PPL…) não repetem exercício entre si,
+  // e cada treino mantém o seu durante o ciclo (variação planejada: Fonseca 2014; Kassiano 2022). Superior 1 e 2 (e Inferior 1 e 2)
+  // são o mesmo treino alternando, então podem repetir. Os principais não entram nessa regra.
+  const elsewhere = id => [...(ctx.week?.get(id) || [])].some(f => f !== ctx.fam);
   // bloco 1 começa no padrão de cada vaga; principal alterna entre as 2 melhores opções a cada bloco; complementar gira a cada ciclo
-  let ex = main ? ok[(ctx.block - 1) % Math.min(2, ok.length)] : ok[(ctx.rot + (ctx.block - 1) * 2) % ok.length];
+  let ex;
+  if (main) ex = ok[(ctx.block - 1) % Math.min(2, ok.length)]; // principais: exatamente a regra revisada (fixos no bloco, pra progredir carga)
+  else {
+    const fresh = ok.filter(id => !elsewhere(id)), pool = fresh.length ? fresh : ok;
+    ex = pool[(ctx.rot + (ctx.block - 1) * 2) % pool.length];
+  }
   // troca feita pela pessoa (estagnação) vale enquanto o exercício novo for possível
   const sw = ctx.swap[ex]; if (sw && EXERCISES[sw] && !used.has(sw) && usable(sw, ctx.p, ctx.eq, ctx.avoid, ctx.caps)) ex = sw;
   return ex;
 }
+// família do treino: Superior 1/2 e Inferior 1/2 são o mesmo treino alternando
+export const famOf = key => /^[UL]\d$/.test(key || '') ? key[0] : key;
 // ---------- divisão escolhida pelo perfil (dias, nível, objetivo, esporte e tempo) ----------
 // Base: frequência 2x/semana por músculo rende mais que 1x com o mesmo volume (Schoenfeld 2016); com esporte,
 // Full Body espalha a fadiga e combina melhor (menos perna destruída antes do treino técnico).
@@ -208,7 +219,7 @@ export function planFor(p, prog = {}, opt = {}) {
   const cs = chooseSplit(p);
   if (!cs) return { split: 'Sem dias de força', days: [], none: true, swapped: [] };
   const split = { name: cs.name, days: cs.tpl }, gp = goalParams(p), eq = equipment(p), avoid = avoidSet(p);
-  const ctx = { p, eq, avoid, caps: caps(p), gym: isGym(p), rot: opt.rot || 0, swap: opt.swap || {}, block: opt.block || 1 };
+  const ctx = { p, eq, avoid, caps: caps(p), gym: isGym(p), rot: opt.rot || 0, swap: opt.swap || {}, block: opt.block || 1, week: new Map(), fam: '' };
   const extra = [];
   for (const id of Object.keys(sportsOf(p))) for (const x of (SPORTS[id]?.sc || [])) if (!extra.some(e => e[0] === x[0])) extra.push(x);
   // objetivos na luta (potência, footwork, pegada…) entram quando o treino de força é "Força pra luta"
@@ -217,23 +228,29 @@ export function planFor(p, prog = {}, opt = {}) {
   const gp2 = TGOALS[p.tgoal2] && p.tgoal2 !== gp.g ? goalParams(p, p.tgoal2) : null;
   // core: na luta e na saúde segue o modelo; nos outros objetivos 2 séries bastam (sem evidência de que mais abdominal ajude em gordura, músculo ou corrida)
   const combat = Object.keys(sportsOf(p)).some(id => SPORTS[id]?.combat), coreCap = gp.g === 'luta' || gp.g === 'saude' || p.tgoal2 === 'luta' || combat ? 99 : 2;
-  const startLvl = p.experience === 'iniciante' ? 0 : 1, swapped = [];
-  const days = split.days.map((key, i) => {
+  const startLvl = p.experience === 'iniciante' ? 0 : 1;
+  let swapped = [];
+  // 2 passadas: a 1ª só descobre os principais de cada treino; a 2ª monta com eles reservados, pra um complementar
+  // de um treino não pegar o principal de outro (ex.: flexora deslizando no A e no B como terra).
+  const build = reserve => { ctx.week = new Map([...reserve].map(([k, v]) => [k, new Set(v)])); swapped = []; return split.days.map((key, i) => {
     const t = TEMPLATES[key], used = new Set(), items = [];
-    let j = 0;
+    let j = 0; ctx.fam = famOf(key);
     for (const [slot, sets, lo, hi] of [...t.list, ...(i % 2 === 0 ? extra : [])]) {
       // lesão tirou o exercício padrão? registra pra explicar
       const first = (SLOTS[slot] || []).find(id => canDo(id, eq) && !used.has(id) && !EXERCISES[id].adapt);
       const ex = pick(slot, ctx, j, used); j++;
       if (!ex) continue;
       if (first && first !== ex && (avoid.has(first) || !bodyOk(first, p, ctx.caps))) swapped.push([first, ex]);
-      used.add(ex);
+      used.add(ex); if (!ctx.week.has(ex)) ctx.week.set(ex, new Set()); ctx.week.get(ex).add(ctx.fam);
       const gpd = gp2 && i % 2 === 1 ? gp2 : gp, e = EXERCISES[ex], [rlo, rhi] = repsFor(e, e.r || [lo, hi], gpd);
       const lvl = e.vars ? Math.min(e.vars.length - 1, prog[ex] ?? startLvl) : null;
       items.push({ ex, slot, sets: e.t === 'core' ? Math.min(sets, coreCap) : sets, lo: rlo, hi: rhi, lvl, rest: restFor(e, gpd) });
     }
     return { key, idx: i, name: t.name + (gp2 ? ` · foco ${(i % 2 === 1 ? TGOALS[gp2.g] : TGOALS[gp.g]).s}` : ''), items };
-  });
+  }); };
+  const reserve = new Map();
+  for (const d of build(new Map())) for (const it of d.items) if (MAIN_SLOTS.has(it.slot)) { if (!reserve.has(it.ex)) reserve.set(it.ex, new Set()); reserve.get(it.ex).add(famOf(d.key)); }
+  const days = build(reserve);
   return { split: split.name, days, none: false, swapped, freq: cs.freq, splitKey: cs.key, why: cs.why };
 }
 

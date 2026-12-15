@@ -3,7 +3,8 @@
 import { EXERCISES, TEMPLATES, SLOTS, MUSCLES } from './data.js';
 import { equipment, canDo, sportDays, sportsOf } from './calc.js';
 import { SPORTS } from './sports.js';
-import { avoidSet, goalParams, repsFor, restFor, usable, chooseSplit } from './periodize.js';
+import { avoidSet, goalParams, repsFor, restFor, usable, chooseSplit, famOf } from './periodize.js';
+const MAIN = new Set(['squat', 'hinge', 'hpush', 'vpull', 'vpush', 'hpull', 'glute']);
 import { caps, bodyOk } from './health.js';
 
 export const SPLIT_DEFS = {
@@ -22,13 +23,16 @@ export const fmtRest = s => s >= 60 ? `${Math.floor(s / 60)}${s % 60 ? ':' + Str
 export const repsOf = (it) => it.lo === it.hi ? `${it.lo}` : `${it.lo}–${it.hi}`;
 
 // monta uma sessão a partir de um modelo, escolhendo o exercício possível com o equipamento da pessoa
-function fromTemplate(p, key, extra = []) {
+// week: exercícios já usados nos outros treinos da rotina (treinos diferentes não repetem complementar; Superior 1/2 podem)
+function fromTemplate(p, key, extra = [], week = new Map()) {
   const t = TEMPLATES[key], eq = equipment(p), used = new Set(), items = [], avoid = avoidSet(p), gp = goalParams(p);
   const reduce = p.experience === 'iniciante' || sportDays(p) >= 4;
   for (const [slot, sets, lo, hi] of [...t.list, ...extra]) {
     const c = caps(p), ok = (SLOTS[slot] || []).filter(id => !used.has(id) && usable(id, p, eq, avoid, c)); // lesão, condição e corpo tiram o exercício
-    const ex = ok.find(id => !EXERCISES[id].adapt && !(EXERCISES[id].adv && p.experience === 'iniciante')) || ok[0]; if (!ex) continue;
-    used.add(ex); const e = EXERCISES[ex];
+    const fam = famOf(key), elsewhere = id => [...(week.get(id) || [])].some(f => f !== fam);
+    const good = ok.filter(id => !EXERCISES[id].adapt && !(EXERCISES[id].adv && p.experience === 'iniciante'));
+    const ex = (!MAIN.has(slot) && good.find(id => !elsewhere(id))) || good[0] || ok[0]; if (!ex) continue;
+    used.add(ex); if (!week.has(ex)) week.set(ex, new Set()); week.get(ex).add(fam); const e = EXERCISES[ex];
     const [rlo, rhi] = repsFor(e, e.r || [lo, hi], gp);
     items.push({ ex, slot, sets: reduce && e.t !== 'power' && sets >= 3 ? sets - 1 : sets, lo: rlo, hi: rhi, rest: restFor(e, gp) });
   }
@@ -41,10 +45,10 @@ function sportExtras(p) {
 }
 export function genRoutine(p, split, days, name) {
   const def = SPLIT_DEFS[split]; const keys = def.opts[days] || Object.values(def.opts)[0];
-  const ex = sportExtras(p), seen = {};
+  const ex = sportExtras(p), seen = {}, week = new Map();
   const sessions = split === 'custom' ? [{ id: sid(), name: 'Treino 1', items: [] }] : keys.map((k, i) => {
     // extras do esporte (pegada, pescoço, adutor…) a cada duas sessões, pra não lotar a semana
-    const s = fromTemplate(p, k, i % 2 === 0 ? ex : []);
+    const s = fromTemplate(p, k, i % 2 === 0 ? ex : [], week);
     seen[k] = (seen[k] || 0) + 1; if (keys.filter(x => x === k).length > 1) s.name += ` ${seen[k]}`;
     return s;
   });

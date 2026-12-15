@@ -1135,3 +1135,18 @@ html.tourlock,html.tourlock body{overflow:hidden!important;overscroll-behavior:n
 .cq .cqq{margin:8px 0}.cq .cqq p{margin:0 0 6px}.cq .cqo{display:flex;gap:8px}
 .noex{margin-top:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .wcfg .grid2 fieldset{grid-column:1/-1}
+
+/* foto com os dados da corrida */
+.phview{background:var(--paper2);border:2.5px solid var(--ink);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px;text-align:center}
+.phview img{width:calc(100% + 24px);height:calc(100% + 24px);margin:-12px;object-fit:cover;display:block}
+/* aquecimento, desaceleração e flexibilidade recomendados */
+.mrec{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mrec>li{border-top:2px solid var(--line, rgba(0,0,0,.12));padding-top:10px}
+.mrec>li small{display:block}
+.mrec p{margin:6px 0}
+/* despensa e lista: alimentos da TACO */
+.pchip i,.chipbtn i{font-style:normal;opacity:.65;font-size:.85em;margin-left:4px}
+.shopadd{margin:8px 0}
+.shopadd .chips{margin-top:6px}
+.list.shop li .x{margin-left:6px}
+.tacosrc{display:block}
