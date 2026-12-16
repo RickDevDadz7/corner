@@ -4587,5 +4587,10 @@ export default {
 "{0} itens, tudo pego": "{0} items, all picked",
 "{0} marcado": "{0} marked",
 "{0} marcados": "{0} marked",
-"Mais na tabela TACO (kcal/100 g)": "More in the TACO table (kcal/100 g)"
+"Mais na tabela TACO (kcal/100 g)": "More in the TACO table (kcal/100 g)",
+"Não achou?": "Can't find it?",
+"Falta algo?": "Missing something?",
+"Não está na lista?": "Not on the list?",
+"Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Search by name: there are {0} foods, all with calories.",
+"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Search and add: there are {0} foods, all with calories."
 };

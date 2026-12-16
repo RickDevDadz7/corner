@@ -4401,5 +4401,10 @@ export default {
 "✓ Tudo no carrinho.": "✓ Todo en el carrito.",
 "faltam {0} de {1}": "faltan {0} de {1}",
 "{0} itens, tudo pego": "{0} ítems, todo listo",
-"Mais na tabela TACO (kcal/100 g)": "Más en la tabla TACO (kcal/100 g)"
+"Mais na tabela TACO (kcal/100 g)": "Más en la tabla TACO (kcal/100 g)",
+"Não achou?": "¿No lo encuentras?",
+"Falta algo?": "¿Falta algo?",
+"Não está na lista?": "¿No está en la lista?",
+"Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Busca por nombre: son {0} alimentos, todos con calorías.",
+"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Busca y agrega: son {0} alimentos, todos con calorías."
 };

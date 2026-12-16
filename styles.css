@@ -1169,3 +1169,6 @@ details.pgrp .pchips{padding-bottom:8px}
 #c-lista .cat{margin-top:8px}
 .shopfold{margin-top:8px}
 #c-lista .shopfold>summary{cursor:pointer;padding:6px 0;flex-direction:row;display:block}
+
+/* aviso de que a busca acha qualquer alimento */
+.srchint{margin:6px 0 4px;padding:6px 10px;border-left:4px solid var(--acc);background:rgba(195,19,27,.07);font-size:13px;line-height:1.35}

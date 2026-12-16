@@ -1040,6 +1040,7 @@ function pantryBox() {
   return `<details class="card" id="c-desp" ${pantryOpen ? 'open' : ''}><summary><h3>Despensa e gostos</h3><small class="muted" id="pSum">${esc(pantrySummary())}</small></summary>
     <p class="small muted">Toque pra marcar: <b>tenho</b> → <b class="pq">vou comprar</b> → <s>não gosto</s> → limpar.</p>
     <label class="switch"><input type="checkbox" data-act="pStrict" ${S.ui.pStrict ? 'checked' : ''}> Montar só com o que tenho ou vou comprar</label>
+    <p class="srchint">🔎 <b>Não achou?</b> Pesquise pelo nome: são ${ALLFOODS.length} alimentos, todos com calorias.</p>
     <input id="pSearch" type="search" placeholder="Buscar qualquer alimento (ex.: pera, tofu, sardinha)" autocomplete="off">
     ${extra.length ? pgrpBox('Outros que você marcou', extra, P) : ''}
     ${PANTRY_ROLES.map(([r, lab]) => { const list = FOODS.filter(f => f.r === r && !hitsOf(f.n).length).map(f => f.n); return list.length ? pgrpBox(lab, list, P) : ''; }).join('')}
@@ -1067,7 +1068,7 @@ function shopBox() {
   return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${todo.length + exTodo.length ? `faltam ${todo.length + exTodo.length} de ${buy.length + extras.length}` : `${buy.length + extras.length} itens, tudo pego`}</small></summary>
     <div class="segs small">${[[1, 'Hoje'], [3, '3 dias'], [7, '7 dias']].map(([v, l]) => `<button class="${n === v ? 'on' : ''}" data-act="shopN" data-v="${v}">${l}</button>`).join('')}</div>
     <p class="small muted">Segue o cardápio. Arroz, feijão e carnes no peso cru.</p>
-    <div class="form shopadd"><input id="shopSearch" type="search" placeholder="+ Adicionar qualquer alimento à lista" autocomplete="off"><div id="shopHits" class="chips"></div></div>
+    <div class="form shopadd"><p class="srchint">🔎 <b>Falta algo?</b> Pesquise e adicione: são ${ALLFOODS.length} alimentos, todos com calorias.</p><input id="shopSearch" type="search" placeholder="+ Adicionar qualquer alimento à lista" autocomplete="off"><div id="shopHits" class="chips"></div></div>
     ${groups.map(g => { const it = todo.filter(x => x.group === g); return it.length ? `<small class="cat">${g} · ${it.length}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
     ${exTodo.length ? `<small class="cat">Você adicionou · ${exTodo.length}</small><ul class="list shop">${exTodo.map(xrow).join('')}</ul>` : ''}
     ${!todo.length && !exTodo.length ? '<p class="small okline">✓ Tudo no carrinho.</p>' : ''}
@@ -1144,6 +1145,7 @@ function mealCard(m, list) {
       <div class="msum"><span>Total</span><b class="mono">${fmt(tot.k, 0)} kcal</b><span class="mono">P ${fmt(tot.p, 0)}g</span><span class="mono">C ${fmt(tot.c, 0)}g</span><span class="mono">G ${fmt(tot.f, 0)}g</span><span class="mono">Fibra ${fmt(tot.fb, 0)}g</span></div>` : ''}
     ${adding ? `<div class="addbox">
       <button class="btn small block scanbtn" data-act="scanOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg> Escanear código de barras</button>
+      <p class="srchint">🔎 <b>Não está na lista?</b> Pesquise pelo nome: são ${ALLFOODS.length} alimentos, todos com calorias.</p>
       <input id="foodSearch" placeholder="Buscar (ovo, banana, arroz, chocolate…)" autocomplete="off">
       <div class="segs small">${Object.entries(FOOD_CATS).map(([k, v]) => `<button class="${foodCat === k ? 'on' : ''}" data-act="foodCat" data-c="${k}">${v}</button>`).join('')}</div>
       <div id="foodRecent"></div>
