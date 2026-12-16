@@ -1019,6 +1019,18 @@ function pantrySummary() {
 // chip da despensa: alimento do app ou da TACO (mostra kcal/100 g pra comparar)
 const pchip = (n, P) => { const f = anyFood(n); return `<button type="button" class="pchip ${pst(P[n])}" data-n="${esc(n)}">${esc(shortName(n))}${f?.taco ? ` <i>${fmt(f.k, 0)} kcal</i>` : ''}</button>`; };
 // grupo da despensa fechado, com quantos estão marcados: a lista inteira não ocupa a tela
+// sanfona: quando a pessoa abre um, os outros do grupo fecham. Só reage a toque
+// (abrir por código, como a busca da despensa abrindo os grupos com resultado, não fecha nada).
+function accordion(list) {
+  const secs = list.filter(Boolean); if (secs.length < 2) return;
+  secs.forEach(d => d.querySelector(':scope > summary')?.addEventListener('click', () => { d.dataset.u = '1'; }));
+  secs.forEach(d => d.addEventListener('toggle', () => {
+    const user = d.dataset.u === '1'; delete d.dataset.u;
+    if (!d.open || !user) return;
+    let shut = false; for (const o of secs) if (o !== d && o.open) { o.open = false; shut = true; }
+    if (shut) requestAnimationFrame(() => { if (d.getBoundingClientRect().top < 60) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  }));
+}
 function pgrpBox(lab, names, P) {
   const m = names.filter(n => P[n]).length;
   return `<details class="pgrp"><summary><span>${lab}</span><small>${names.length}${m ? ` · <b>${m} marcado${m > 1 ? 's' : ''}</b>` : ''}</small></summary><div class="pchips">${names.map(n => pchip(n, P)).join('')}</div></details>`;
@@ -3371,6 +3383,10 @@ function bindAfter(v, arg) {
   if (v === 'cardapio') {
     $('#c-desp')?.addEventListener('toggle', e => { pantryOpen = e.target.open; });
     $('#c-lista')?.addEventListener('toggle', e => { shopOpen = e.target.open; });
+    // sanfona, igual ao perfil: despensa x lista, um grupo da despensa por vez, uma pasta da lista por vez
+    accordion([$('#c-desp'), $('#c-lista')]);
+    accordion([...document.querySelectorAll('#c-desp details.pgrp')]);
+    accordion([...document.querySelectorAll('#c-lista details.shopfold')]);
     $('#c-desp')?.addEventListener('click', e => {
       const c = e.target.closest('.pchip'); if (!c) return;
       const n = c.dataset.n; if (!anyFood(n)) return;
