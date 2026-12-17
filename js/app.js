@@ -3560,7 +3560,7 @@ document.addEventListener('click', async e => {
   }
   if (a === 'planY') { S.ui.planY = el.dataset.v === '1'; save(true); render(); return; }
   if (a === 'subscribe') { toast('A assinatura abre na versão da Play Store.'); return; }
-  if (a === 'theme') { const dark = window.roninTheme?.isDark(); window.roninTheme?.set(dark ? 'light' : 'dark'); toast(dark ? 'Modo claro' : 'Modo escuro'); if (location.hash === '#perfil') render(); return; }
+  if (a === 'theme') { const dark = window.roninTheme?.isDark(); window.roninTheme?.set(dark ? 'light' : 'dark'); if (location.hash === '#perfil') render(); return; }
   if (a === 'langSet') { setLang(el.dataset.v); return; }
   if (a === 'themeSet') { window.roninTheme?.set(el.dataset.v); render(); return; }
   if (a === 'water') addWater(+el.dataset.v);
@@ -3735,7 +3735,12 @@ document.addEventListener('click', async e => {
   if (a === 'stagSwap') { swapOpen = null;
     const from = el.dataset.ex, to = el.dataset.to, sid = el.dataset.sid; if (!EXERCISES[from] || !EXERCISES[to]) return;
     const R = routinesState();
-    if (R.active === 'auto' || !R.list[R.active]) { R.swap = { ...swapsOf(), [from]: to }; delete R.swap[to]; save(true); render(); }
+    if (R.active === 'auto' || !R.list[R.active]) {
+      // a troca vale pro exercício original do plano: se este já era uma troca (A→B), trocar B por C grava A→C
+      const sw = swapsOf(), orig = Object.keys(sw).find(k => sw[k] === from) || from;
+      if (to === orig) delete sw[orig]; else sw[orig] = to;
+      if (orig !== from) delete sw[from]; delete sw[to]; R.swap = sw; save(true); render();
+    }
     else editRoutine(rr => { const it = rr.sessions.find(x => x.id === sid)?.items.find(x => x.ex === from); if (it) { it.ex = to; const e = EXERCISES[to]; if (e.r) [it.lo, it.hi] = e.r; } });
     toast(`Trocado: ${EXERCISES[to].n}`);
   }

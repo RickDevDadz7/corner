@@ -189,7 +189,8 @@ function pick(slot, ctx, j, used) {
     ex = pool[(ctx.rot + (ctx.block - 1) * 2) % pool.length];
   }
   // troca feita pela pessoa (estagnação) vale enquanto o exercício novo for possível
-  const sw = ctx.swap[ex]; if (sw && EXERCISES[sw] && !used.has(sw) && usable(sw, ctx.p, ctx.eq, ctx.avoid, ctx.caps)) ex = sw;
+  // segue trocas em sequência (A→B e depois B→C vira A→C) e usa a última que ainda for possível
+  for (let sw = ctx.swap[ex], seen = new Set([ex]); sw && !seen.has(sw); sw = ctx.swap[sw]) { seen.add(sw); if (EXERCISES[sw] && !used.has(sw) && usable(sw, ctx.p, ctx.eq, ctx.avoid, ctx.caps)) ex = sw; }
   return ex;
 }
 // família do treino: Superior 1/2 e Inferior 1/2 são o mesmo treino alternando
