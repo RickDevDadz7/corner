@@ -634,7 +634,7 @@ function flatAnimate(el, d, onStep) {
 
 // ==================== Complementares: coluna, postura e reabilitação (v3.27) ====================
 { // Dead bug: de costas, braços pro teto e pernas em 90°; estica braço e perna opostos
-  const tb = { ...SUP, p: [0, 0.11, 0], lean: -90, fL: [0.36, 0.5, -0.1], fR: [0.36, 0.5, 0.1], kL: [0, 1, 0], kR: [0, 1, 0], tL: [1, 0.3, 0], tR: [1, 0.3, 0], waL: [90, 0.556, -0.2], waR: [90, 0.556, 0.2], eL: [0.6, 1, 0], eR: [0.6, 1, 0] }; // braços retos pro teto, os dois com o mesmo ângulo
+  const tb = { ...SUP, p: [0, 0.11, 0], lean: -90, fL: [0.36, 0.5, -0.1], fR: [0.36, 0.5, 0.1], kL: [0, 1, 0], kR: [0, 1, 0], tL: [1, 0.3, 0], tR: [1, 0.3, 0], waL: [90, 0.556, -0.2], waR: [90, 0.556, 0.2], eL: [0.6, -1, 0], eR: [0.6, -1, 0] }; // braços pro teto, os dois com o mesmo ângulo; cotovelo dobra pro lado dos pés (dobrando, não quebrando)
   const a1 = P(tb, { waR: [174, 0.556, 0.2], fL: [0.86, 0.14, -0.1], tL: [1, 0, 0] }), a2 = P(tb, { waL: [174, 0.556, -0.2], fR: [0.86, 0.14, 0.1], tR: [1, 0, 0] });
   def('deadbug', { ox: 20, zoom: 0.92, act: ['armL', '-armR'], /* braço da frente sempre na frente da cabeça, o de trás sempre atrás (sem piscar quando passa pela cabeça) */ frames: [F(tb, 400, 0), F(a1, 1100, 0), F(tb, 900, 0), F(a2, 1100, 1), F(tb, 900, 1)], steps: ['Lombar colada no chão: estica um braço pra trás e a perna oposta, devagar', 'Volta e troca. Se a lombar sair do chão, encurta o movimento'] }); }
 { // Curl-up de McGill: só cabeça e ombros saem do chão
