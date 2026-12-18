@@ -4594,5 +4594,22 @@ export default {
 "Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Search by name: there are {0} foods, all with calories.",
 "Pesquise e adicione: são {0} alimentos, todos com calorias.": "Search and add: there are {0} foods, all with calories.",
 "é bem pouco: a medida está em gramas": "is very little: the amount is in grams",
-"é bem pouco: a medida está em mililitros": "is very little: the amount is in milliliters"
+"é bem pouco: a medida está em mililitros": "is very little: the amount is in milliliters",
+"Comprei": "Bought",
+"Confirmar?": "Confirm?",
+"↩ Desfazer": "↩ Undo",
+"Comprei tudo do carrinho": "I bought everything in the cart",
+"Já na despensa": "Already in the pantry",
+"O cardápio usa estes e você marcou que já tem em casa. Só compre se o que tem não der a quantidade.": "The menu uses these and you marked that you have them at home. Only buy if what you have isn't enough.",
+"Pagou? Toque em": "Paid? Tap",
+"e confirme: o item vai pra despensa como “tenho”.": "and confirm: the item goes to the pantry as “have”.",
+"{0} itens na despensa": "{0} items in the pantry",
+"Na despensa como “tenho”": "In the pantry as “have”",
+"Voltou pro carrinho": "Back in the cart",
+"+ Comprar": "+ Buy",
+"Já tenho": "I have it",
+"{0} foi pra lista": "{0} went to the list",
+"{0} voltou pra despensa": "{0} went back to the pantry",
+"O cardápio usa estes e você marcou que já tem em casa. Não vai dar? Toque em": "The menu uses these and you marked that you have them at home. Not enough? Tap",
+"e ele entra na lista.": "and it goes on the list."
 };

@@ -1061,19 +1061,30 @@ function shopBox() {
   const inList = new Set(list.flatMap(x => x.src)), extras = Object.keys(P).filter(n => P[n] === 'comprar' && !inList.has(n) && anyFood(n));
   const have = list.filter(x => x.src.some(n => P[n] === 'tem')), buy = list.filter(x => !have.includes(x));
   const groups = ['Hortifruti', 'Açougue e peixaria', 'Laticínios e ovos', 'Mercearia'];
-  const row = x => `<li class="${done[x.n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(x.n)}" ${done[x.n] ? 'checked' : ''}><span>${esc(x.n)}</span></label><span class="mono small">${esc(shopQty(x))}</span></li>`;
-  const xrow = n => `<li class="${done[n] ? 'got' : ''}"><label class="shoprow"><input type="checkbox" data-shop="${esc(n)}" ${done[n] ? 'checked' : ''}><span>${esc(shortName(n))}</span></label><span class="mono small">${fmt(anyFood(n).k, 0)} kcal/100 g</span><button class="x" data-act="shopDel" data-n="${esc(n)}" aria-label="Tirar da lista">×</button></li>`;
+  const bought = sh.bought && typeof sh.bought === 'object' ? sh.bought : {};
+  const fold = S.ui.shopFold && typeof S.ui.shopFold === 'object' ? S.ui.shopFold : {}; // pastas abertas continuam abertas depois de marcar um item
+  // botão da direita: no carrinho = "Comprei" (vai pra despensa, toque 2x pra confirmar); na despensa = desfazer
+  const need = sh.need && typeof sh.need === 'object' ? sh.need : {};
+  // na despensa: "+ Comprar" manda pra lista (ex.: os ovos de casa não dão); na lista, "Já tenho" devolve
+  const right = (k, src, inHave) => done[k] ? `<button class="btn small shopbuy" data-act="shopBought" data-k="${esc(k)}" data-src="${esc(src.join('|'))}">Comprei</button>`
+    : bought[k] ? `<button class="btn small ghost shopbuy" data-act="shopUndo" data-k="${esc(k)}">↩ Desfazer</button>`
+    : inHave ? `<button class="btn small ghost shopbuy" data-act="shopNeed" data-k="${esc(k)}" data-src="${esc(src.join('|'))}">+ Comprar</button>`
+    : need[k] ? `<button class="btn small ghost shopbuy" data-act="shopNeedUndo" data-k="${esc(k)}">Já tenho</button>` : '';
+  const row = (x, inHave) => `<li class="${done[x.n] ? 'got' : ''}">${inHave ? `<span class="shoprow"><span>${esc(x.n)}</span></span>` : `<label class="shoprow"><input type="checkbox" data-shop="${esc(x.n)}" ${done[x.n] ? 'checked' : ''}><span>${esc(x.n)}</span></label>`}<span class="mono small">${esc(shopQty(x))}</span>${right(x.n, x.src, inHave)}</li>`;
+  const xrow = (n, inHave) => `<li class="${done[n] ? 'got' : ''}">${inHave ? `<span class="shoprow"><span>${esc(shortName(n))}</span></span>` : `<label class="shoprow"><input type="checkbox" data-shop="${esc(n)}" ${done[n] ? 'checked' : ''}><span>${esc(shortName(n))}</span></label>`}<span class="mono small">${fmt(anyFood(n).k, 0)} kcal/100 g</span>${right(n, [n]) || (inHave ? '' : `<button class="x" data-act="shopDel" data-n="${esc(n)}" aria-label="Tirar da lista">×</button>`)}</li>`;
   // o que já foi pro carrinho desce pra um grupo fechado: a lista mostra só o que falta pegar
-  const todo = buy.filter(x => !done[x.n]), got = [...buy.filter(x => done[x.n]).map(row), ...extras.filter(n => done[n]).map(xrow)], exTodo = extras.filter(n => !done[n]);
+  const todo = buy.filter(x => !done[x.n]), cart = [...buy.filter(x => done[x.n]).map(x => [x.n, x.src]), ...extras.filter(n => done[n]).map(n => [n, [n]])];
+  const got = [...buy.filter(x => done[x.n]).map(x => row(x)), ...extras.filter(n => done[n]).map(n => xrow(n))], exTodo = extras.filter(n => !done[n]);
+  const haveX = Object.keys(bought).filter(k => !have.some(x => x.n === k) && !list.some(x => x.n === k) && anyFood(k)); // comprados fora do cardápio, pra poder desfazer
   return `<details class="card" id="c-lista" ${shopOpen ? 'open' : ''}><summary><h3>Lista de compras</h3><small class="muted">${n === 1 ? 'hoje' : `${n} dias a partir de hoje`} · ${todo.length + exTodo.length ? `faltam ${todo.length + exTodo.length} de ${buy.length + extras.length}` : `${buy.length + extras.length} itens, tudo pego`}</small></summary>
     <div class="segs small">${[[1, 'Hoje'], [3, '3 dias'], [7, '7 dias']].map(([v, l]) => `<button class="${n === v ? 'on' : ''}" data-act="shopN" data-v="${v}">${l}</button>`).join('')}</div>
     <p class="small muted">Segue o cardápio. Arroz, feijão e carnes no peso cru.</p>
     <div class="form shopadd"><p class="srchint">🔎 <b>Falta algo?</b> Pesquise e adicione: são ${ALLFOODS.length} alimentos, todos com calorias.</p><input id="shopSearch" type="search" placeholder="+ Adicionar qualquer alimento à lista" autocomplete="off"><div id="shopHits" class="chips"></div></div>
-    ${groups.map(g => { const it = todo.filter(x => x.group === g); return it.length ? `<small class="cat">${g} · ${it.length}</small><ul class="list shop">${it.map(row).join('')}</ul>` : ''; }).join('')}
-    ${exTodo.length ? `<small class="cat">Você adicionou · ${exTodo.length}</small><ul class="list shop">${exTodo.map(xrow).join('')}</ul>` : ''}
+    ${groups.map(g => { const it = todo.filter(x => x.group === g); return it.length ? `<small class="cat">${g} · ${it.length}</small><ul class="list shop">${it.map(x => row(x)).join('')}</ul>` : ''; }).join('')}
+    ${exTodo.length ? `<small class="cat">Você adicionou · ${exTodo.length}</small><ul class="list shop">${exTodo.map(n => xrow(n)).join('')}</ul>` : ''}
     ${!todo.length && !exTodo.length ? '<p class="small okline">✓ Tudo no carrinho.</p>' : ''}
-    ${got.length ? `<details class="shopfold"><summary class="small"><b>No carrinho · ${got.length}</b></summary><ul class="list shop">${got.join('')}</ul></details>` : ''}
-    ${have.length ? `<details class="shopfold"><summary class="small"><b>Você já tem · ${have.length}</b> (confira se dá)</summary><ul class="list shop">${have.map(row).join('')}</ul></details>` : ''}
+    ${got.length ? `<details class="shopfold" data-fold="cart" ${fold.cart ? 'open' : ''}><summary class="small"><b>No carrinho · ${got.length}</b></summary><p class="small muted">Pagou? Toque em <b>Comprei</b> e confirme: o item vai pra despensa como “tenho”.</p><ul class="list shop">${got.join('')}</ul>${cart.length > 1 ? `<button class="btn small block" data-act="shopBoughtAll" data-k="${esc(JSON.stringify(cart))}">Comprei tudo do carrinho</button>` : ''}</details>` : ''}
+    ${have.length + haveX.length ? `<details class="shopfold" data-fold="have" ${fold.have ? 'open' : ''}><summary class="small"><b>Já na despensa · ${have.length + haveX.length}</b></summary><p class="small muted">O cardápio usa estes e você marcou que já tem em casa. Não vai dar? Toque em <b>+ Comprar</b> e ele entra na lista.</p><ul class="list shop">${[...have.map(x => row(x, true)), ...haveX.map(n => xrow(n, true))].join('')}</ul></details>` : ''}
     <button class="btn small block" data-act="shopShare">Copiar / compartilhar lista</button>
   </details>`;
 }
@@ -3423,6 +3434,7 @@ function bindAfter(v, arg) {
       const P = S.ui.pantry || {}, hits = foodSearch(e.target.value, ALLFOODS, 12).filter(([f]) => P[f.n] !== 'comprar');
       $('#shopHits').innerHTML = hits.map(([f]) => `<button class="chipbtn" data-act="shopAdd" data-n="${esc(f.n)}">+ ${esc(shortName(f.n))} <i>${fmt(f.k, 0)} kcal/100 g</i></button>`).join('') || (e.target.value.trim() ? '<span class="small muted">Nada com esse nome.</span>' : '');
     });
+    document.querySelectorAll('#c-lista details.shopfold[data-fold]').forEach(d => d.addEventListener('toggle', () => { S.ui.shopFold = { ...(S.ui.shopFold || {}), [d.dataset.fold]: d.open }; if (d.open) for (const o of document.querySelectorAll('#c-lista details.shopfold[data-fold]')) if (o !== d) S.ui.shopFold[o.dataset.fold] = o.open; save(true); }));
     document.querySelectorAll('[data-shop]').forEach(i => i.addEventListener('change', () => {
       S.ui.shop.done ||= {}; if (i.checked) S.ui.shop.done[i.dataset.shop] = true; else delete S.ui.shop.done[i.dataset.shop];
       i.closest('li').classList.toggle('got', i.checked); save(true); shopOpen = true;
@@ -3642,12 +3654,44 @@ document.addEventListener('click', async e => {
     S.ui.shop = { n: 7, done: S.ui.shop?.done || {} }; shopOpen = true; save(true); render(); toast('7 dias planejados');
     requestAnimationFrame(() => $('#c-lista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
+  if (a === 'shopBought' || a === 'shopBoughtAll') {
+    // toque duplo: o 1º arma ("Confirmar?"), o 2º em até 3 s confirma
+    if (el.dataset.arm !== '1') { el.dataset.arm = '1'; el.dataset.txt = el.textContent; el.textContent = 'Confirmar?'; el.classList.add('arm'); setTimeout(() => { if (el.isConnected && el.dataset.arm === '1') { el.dataset.arm = ''; el.textContent = el.dataset.txt; el.classList.remove('arm'); } }, 3000); return; }
+    let items; try { items = a === 'shopBought' ? [[el.dataset.k, el.dataset.src.split('|')]] : JSON.parse(el.dataset.k); } catch (e) { return; }
+    const sh = S.ui.shop ||= { n: 3, done: {} }; sh.done ||= {}; sh.bought = sh.bought && typeof sh.bought === 'object' ? sh.bought : {}; S.ui.pantry ||= {};
+    for (const [k, src] of items) {
+      const names = (src || []).filter(n => anyFood(n)); if (!names.length) continue;
+      sh.bought[k] = { prev: Object.fromEntries(names.map(n => [n, S.ui.pantry[n] || ''])), t: Date.now() }; if (sh.need) delete sh.need[k];
+      for (const n of names) S.ui.pantry[n] = 'tem';
+      delete sh.done[k];
+    }
+    // guarda só os 40 mais recentes pra poder desfazer
+    const ks = Object.keys(sh.bought).sort((x, y) => sh.bought[y].t - sh.bought[x].t); for (const k of ks.slice(40)) delete sh.bought[k];
+    shopOpen = true; save(true); render(); toast(items.length > 1 ? `${items.length} itens na despensa` : 'Na despensa como “tenho”'); return;
+  }
+  if (a === 'shopNeed') {
+    const sh = S.ui.shop ||= { n: 3, done: {} }, k = el.dataset.k, names = (el.dataset.src || '').split('|').filter(n => anyFood(n)); if (!names.length) return;
+    S.ui.pantry ||= {}; sh.need = sh.need && typeof sh.need === 'object' ? sh.need : {};
+    sh.need[k] = { prev: Object.fromEntries(names.map(n => [n, S.ui.pantry[n] || ''])), t: Date.now() };
+    for (const n of names) S.ui.pantry[n] = 'comprar';
+    shopOpen = true; save(true); render(); toast(`${k} foi pra lista`); return;
+  }
+  if (a === 'shopNeedUndo') {
+    const sh = S.ui.shop || {}, k = el.dataset.k, b = sh.need?.[k]; if (!b) return; S.ui.pantry ||= {};
+    for (const [n, v] of Object.entries(b.prev || {})) { if (v) S.ui.pantry[n] = v; else delete S.ui.pantry[n]; }
+    delete sh.need[k]; if (sh.done) delete sh.done[k]; shopOpen = true; save(true); render(); toast(`${k} voltou pra despensa`); return;
+  }
+  if (a === 'shopUndo') {
+    const sh = S.ui.shop || {}, k = el.dataset.k, b = sh.bought?.[k]; if (!b) return; S.ui.pantry ||= {};
+    for (const [n, v] of Object.entries(b.prev || {})) { if (v) S.ui.pantry[n] = v; else delete S.ui.pantry[n]; }
+    (sh.done ||= {})[k] = true; delete sh.bought[k]; shopOpen = true; save(true); render(); toast('Voltou pro carrinho'); return;
+  }
   if (a === 'shopAdd') { const n = el.dataset.n; if (!anyFood(n)) return; S.ui.pantry ||= {}; S.ui.pantry[n] = 'comprar'; shopOpen = true; save(true); render(); toast(`${shortName(n)} na lista`); return; }
   if (a === 'shopDel') { const n = el.dataset.n; if (S.ui.pantry?.[n] === 'comprar') delete S.ui.pantry[n]; if (S.ui.shop?.done) delete S.ui.shop.done[n]; shopOpen = true; save(true); render(); return; }
   if (a === 'shopN') { S.ui.shop = { ...(S.ui.shop || {}), n: +el.dataset.v }; shopOpen = true; save(true); render(); return; }
   if (a === 'pStrict') { S.ui.pStrict = el.checked; save(true); }
   if (a === 'shopShare') {
-    const txt = [...document.querySelectorAll('#c-lista li')].filter(li => !li.classList.contains('got')).map(li => `• ${li.querySelector('span').textContent} — ${li.querySelector('.mono').textContent}`).join('\n');
+    const txt = [...document.querySelectorAll('#c-lista li')].filter(li => li.querySelector('input[data-shop]:not(:checked)')).map(li => `• ${li.querySelector('span').textContent} — ${li.querySelector('.mono').textContent}`).join('\n');
     const body = `Lista de compras (TAIREN)\n${txt}`;
     if (navigator.share) navigator.share({ text: body }).catch(() => { });
     else navigator.clipboard?.writeText(body).then(() => toast('Lista copiada'), () => toast('Não deu pra copiar'));

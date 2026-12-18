@@ -4408,5 +4408,21 @@ export default {
 "Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Busca por nombre: son {0} alimentos, todos con calorías.",
 "Pesquise e adicione: são {0} alimentos, todos com calorias.": "Busca y agrega: son {0} alimentos, todos con calorías.",
 "é bem pouco: a medida está em gramas": "es muy poco: la medida está en gramos",
-"é bem pouco: a medida está em mililitros": "es muy poco: la medida está en mililitros"
+"é bem pouco: a medida está em mililitros": "es muy poco: la medida está en mililitros",
+"Comprei": "Comprado",
+"Confirmar?": "¿Confirmar?",
+"↩ Desfazer": "↩ Deshacer",
+"Comprei tudo do carrinho": "Compré todo el carrito",
+"Já na despensa": "Ya en la despensa",
+"O cardápio usa estes e você marcou que já tem em casa. Só compre se o que tem não der a quantidade.": "El menú usa estos y marcaste que ya los tienes en casa. Solo compra si lo que tienes no alcanza.",
+"Pagou? Toque em": "¿Pagaste? Toca",
+"e confirme: o item vai pra despensa como “tenho”.": "y confirma: el ítem va a la despensa como “tengo”.",
+"{0} itens na despensa": "{0} ítems en la despensa",
+"Na despensa como “tenho”": "En la despensa como “tengo”",
+"Voltou pro carrinho": "Volvió al carrito",
+"Já tenho": "Ya lo tengo",
+"{0} foi pra lista": "{0} pasó a la lista",
+"{0} voltou pra despensa": "{0} volvió a la despensa",
+"O cardápio usa estes e você marcou que já tem em casa. Não vai dar? Toque em": "El menú usa estos y marcaste que ya los tienes en casa. ¿No alcanza? Toca",
+"e ele entra na lista.": "y entra en la lista."
 };

@@ -1176,3 +1176,11 @@ details.pgrp .pchips{padding-bottom:8px}
 /* registro: quantidade + medida */
 #pickForm select{min-width:0;flex:1 1 0;font:inherit;padding:8px;border:2.5px solid var(--ink);background:var(--paper2);color:var(--ink)}
 #pickForm input[name=g]{width:3.6em;flex:0 0 auto;text-align:center}
+
+/* lista: Comprei / Desfazer à direita */
+.list.shop li{display:flex;align-items:center;gap:8px}
+.list.shop li .shoprow{flex:1 1 auto;min-width:0}
+.list.shop li .mono{flex:0 0 auto}
+.shopbuy{flex:0 0 auto;padding:4px 8px;font-size:12px;text-decoration:none}
+.list.shop li.got .shopbuy{text-decoration:none;opacity:1}
+.shopbuy.arm{background:var(--acc);color:#fff;border-color:var(--acc)}
