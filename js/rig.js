@@ -66,7 +66,10 @@ export function solve(P) {
   const loc = v => add(chest, add(add(mul(Fa, v[0]), mul(Ua, v[1])), mul(La, v[2])));
   const locDir = v => add(add(mul(Fa, v[0]), mul(Ua, v[1])), mul(La, v[2]));
   for (const s of ['L', 'R']) {
-    const sh = J['sh' + s], h = P['w' + s] || loc(P['h' + s]); // w = mão em coordenadas do mundo (barra, banco, chão)
+    // wa = braço esticado girando em volta do ombro no plano X/Y do mundo: [ângulo (°; 90 = teto, 180 = atrás da cabeça), alcance, z].
+    // O ângulo é que é interpolado, então a mão faz arco e o braço não encolhe no meio do caminho.
+    const wa = P['wa' + s], sh = J['sh' + s];
+    const h = wa ? [sh[0] + Math.cos(wa[0] * D) * wa[1], sh[1] + Math.sin(wa[0] * D) * wa[1], wa[2]] : P['w' + s] || loc(P['h' + s]); // w = mão em coordenadas do mundo (barra, banco, chão)
     const pole = locDir(P['e' + s] || [-0.25, -1, s === 'L' ? 0.55 : -0.55]);
     [J['el' + s], J['ha' + s]] = ik2(sh, h, B.ua, B.fa, pole);
     const hip = J['hip' + s], f = P['f' + s];
