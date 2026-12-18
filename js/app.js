@@ -1123,7 +1123,9 @@ function recentFoods() {
   const seen = new Set(), out = [];
   for (const d of Object.keys(S.logs.food).sort().reverse()) {
     for (const it of [...S.logs.food[d]].reverse()) {
-      const k = norm(it.n); if (seen.has(k)) continue; seen.add(k);
+      const k = norm(it.n); if (seen.has(k)) continue;
+      if (unitOf(it) !== 'porção' && amtOf(it) < 5 && !/óleo|azeite|sal\b/i.test(it.n)) continue; // "1 g" de arroz foi engano de medida: não sugere repetir
+      seen.add(k);
       const i = ALLFOODS.findIndex(fd => norm(fd.n) === k);
       out.push({ it, i }); if (out.length >= 8) return out;
     }
@@ -1346,10 +1348,19 @@ function bindRestrBox(form) {
   });
 }
 
+// medidas do registro: unidade e medida caseira vêm primeiro (quem digita "2" pensando em 2 ovos não registra 2 g)
+function pickUnits(fd) {
+  const gu = /\(ml\)/.test(fd.n) ? 'ml' : 'g', out = [];
+  if (fd.un) out.push({ k: 'un', m: fd.un[0], lab: `un. · ${fd.un[0]} ${gu}` });
+  if (fd.md) out.push({ k: 'md', m: fd.md[1], lab: `${fd.md[0]} · ${fd.md[1]} ${gu}` });
+  if (!fd.taco && fd.g && !out.some(o => o.m === fd.g)) out.push({ k: 'por', m: fd.g, lab: `porção · ${fd.g} ${gu}` });
+  out.push({ k: 'g', m: 1, lab: gu });
+  return out;
+}
 function foodPickHTML(i) {
-  const fd = ALLFOODS[i];
+  const fd = ALLFOODS[i], us = pickUnits(fd), u0 = us[0];
   return `<form id="pickForm" class="pick" data-i="${i}"><div class="row"><b class="grow">${esc(fd.n)}</b><button class="btn small ghost pickx" type="button" data-act="pickClose" aria-label="Fechar">✕</button></div>
-    <div class="row gap"><input name="g" inputmode="decimal" value="${esc(fd.g)}" aria-label="quantidade"><span>${/\(ml\)/.test(fd.n) ? 'ml' : 'g'}</span><button class="btn small primary" type="submit">Adicionar</button></div>
+    <div class="row gap"><input name="g" inputmode="decimal" value="${u0.k === 'g' ? esc(fd.g) : 1}" aria-label="quantidade"><select name="u" aria-label="medida">${us.map(u => `<option value="${u.m}" data-k="${u.k}">${esc(u.lab)}</option>`).join('')}</select><button class="btn small primary" type="submit">Adicionar</button></div>
     <small class="muted" id="pickInfo"></small>${fd.taco ? '<small class="muted tacosrc">TACO · valores por 100 g</small>' : ''}${hitsOf(fd.n).length ? `<p class="rwarn small">⚠ Tem ${esc(hitsOf(fd.n).map(k => RESTR[k].n.toLowerCase()).join(' e '))}, que você está evitando.</p>` : ''}</form>`;
 }
 
@@ -3652,10 +3663,15 @@ document.addEventListener('click', async e => {
   if (a === 'pickFood') {
     const i = +el.dataset.i; if ($('#pickForm')?.dataset.i === String(i)) { $('#foodPick').innerHTML = ''; return; } $('#foodPick').innerHTML = foodPickHTML(i);
     const f = $('#pickForm'), info = $('#pickInfo');
-    const upd = () => { const g = num(f.g.value) || 0, fd = ALLFOODS[i], m = g / 100; info.textContent = `${fmt(fd.k * m, 0)} kcal · P ${fmt(fd.p * m)} · C ${fmt(fd.c * m)} · G ${fmt(fd.f * m)} · Fibra ${fmt(fd.fb * m)}`; };
+    const grams = () => (num(f.g.value) || 0) * (+f.u.value || 1), gu = /\(ml\)/.test(ALLFOODS[i].n) ? 'ml' : 'g';
+    const upd = () => { const g = grams(), fd = ALLFOODS[i], m = g / 100, isG = f.u.selectedOptions[0]?.dataset.k === 'g';
+      info.textContent = `${isG ? '' : `= ${fmt(g, 0)} ${gu} · `}${fmt(fd.k * m, 0)} kcal · P ${fmt(fd.p * m)} · C ${fmt(fd.c * m)} · G ${fmt(fd.f * m)} · Fibra ${fmt(fd.fb * m)}${isG && g > 0 && g < 10 && fd.r !== 'oleo' ? ` · ⚠ ${fmt(g, 0)} ${gu} é bem pouco: a medida está em ${gu === 'ml' ? 'mililitros' : 'gramas'}` : ''}`; };
+    // trocou a medida: converte o número pra mesma quantidade (100 g → 2 ovos), arredondando pra meia unidade
+    let last = +f.u.value || 1;
+    f.u.addEventListener('change', () => { const nu = +f.u.value || 1, g = (num(f.g.value) || 0) * last; last = nu; const q = g / nu; f.g.value = String(nu === 1 ? Math.round(q) : Math.max(0.5, Math.round(q * 2) / 2)).replace('.', ','); upd(); });
     f.g.addEventListener('input', upd); upd(); f.g.focus({ preventScroll: true }); f.g.select();
     f.addEventListener('submit', ev2 => {
-      ev2.preventDefault(); const g = num(f.g.value) || 0, fd = ALLFOODS[i], m = g / 100;
+      ev2.preventDefault(); const g = Math.round(grams() * 10) / 10, fd = ALLFOODS[i], m = g / 100; if (!(g > 0)) return;
       const st = fd.g <= 60 ? fd.g : Math.max(10, Math.round(fd.g / 3 / 10) * 10);
       addFood({ n: fd.n, g, u: /\(ml\)/.test(fd.n) ? 'ml' : 'g', st, k: fd.k * m, p: fd.p * m, c: fd.c * m, f: fd.f * m, fb: fd.fb * m });
     });

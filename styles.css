@@ -1172,3 +1172,7 @@ details.pgrp .pchips{padding-bottom:8px}
 
 /* aviso de que a busca acha qualquer alimento */
 .srchint{margin:6px 0 4px;padding:6px 10px;border-left:4px solid var(--acc);background:rgba(195,19,27,.07);font-size:13px;line-height:1.35}
+
+/* registro: quantidade + medida */
+#pickForm select{min-width:0;flex:1 1 0;font:inherit;padding:8px;border:2.5px solid var(--ink);background:var(--paper2);color:var(--ink)}
+#pickForm input[name=g]{width:3.6em;flex:0 0 auto;text-align:center}

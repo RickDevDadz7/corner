@@ -4592,5 +4592,7 @@ export default {
 "Falta algo?": "Missing something?",
 "Não está na lista?": "Not on the list?",
 "Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Search by name: there are {0} foods, all with calories.",
-"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Search and add: there are {0} foods, all with calories."
+"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Search and add: there are {0} foods, all with calories.",
+"é bem pouco: a medida está em gramas": "is very little: the amount is in grams",
+"é bem pouco: a medida está em mililitros": "is very little: the amount is in milliliters"
 };

@@ -4406,5 +4406,7 @@ export default {
 "Falta algo?": "¿Falta algo?",
 "Não está na lista?": "¿No está en la lista?",
 "Pesquise pelo nome: são {0} alimentos, todos com calorias.": "Busca por nombre: son {0} alimentos, todos con calorías.",
-"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Busca y agrega: son {0} alimentos, todos con calorías."
+"Pesquise e adicione: são {0} alimentos, todos com calorias.": "Busca y agrega: son {0} alimentos, todos con calorías.",
+"é bem pouco: a medida está em gramas": "es muy poco: la medida está en gramos",
+"é bem pouco: a medida está em mililitros": "es muy poco: la medida está en mililitros"
 };
